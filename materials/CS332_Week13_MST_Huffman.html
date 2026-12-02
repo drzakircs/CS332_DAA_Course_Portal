@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e21">
+<title>CS332 Week 13 | MST &amp; Huffman Coding</title>
+<style>
+:root{color-scheme:dark;--bg:#080f24;--ink:#eef6ff;--muted:#abc1d7;--teal:#45e3c2;--amber:#ffcc77;--pink:#ff8fa8;--purple:#b7a0ff;--blue:#7cc4ff;--green:#8be38b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#030814;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+#deck{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse 950px 620px at 92% -10%,#1d4031 0%,transparent 60%),radial-gradient(ellipse 700px 480px at 0% 100%,#133243 0%,transparent 60%),var(--bg);box-shadow:0 24px 90px #0009;border:1px solid #29354c}
+.topbar{position:absolute;top:0;left:0;right:0;height:76px;padding:0 36px 0 44px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff20;background:#071126b5;z-index:3}
+.brand{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#8be38b,#45e3c2);color:#05142c;display:grid;place-items:center;font-weight:1000;font-size:18px}.course{font-size:17px;font-weight:900;letter-spacing:.06em}.course-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.parts{display:flex;gap:6px;margin-left:auto}.parts button{border:1px solid #5a708c;background:#172541;color:#cfe0f5;border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px}.parts button.on{background:#8be38b;border-color:#8be38b;color:#05231d}
+.dots{display:flex;gap:5px}.dots button{width:28px;height:28px;border-radius:50%;border:1px solid #5a708c;background:#172541;color:#cfe0f5;font-weight:900;font-size:12px}.dots button.on{background:#8be38b;border-color:#8be38b;color:#05231d}.dots button.seen{border-color:#5fae73}
+.small-btn{border:1px solid #5a708c;background:#172541;border-radius:10px;color:var(--ink);font-size:16px;font-weight:850;padding:9px 14px;min-height:40px}.small-btn:hover{border-color:var(--teal)}.small-btn.go{background:#8be38b;border-color:#8be38b;color:#05231d}.small-btn.warning{border-color:#c38b59;color:#ffda9b}.small-btn.hintb{border-color:var(--amber);color:var(--amber)}.small-btn.on{background:#285d5c;border-color:var(--teal);color:#dffff7}.small-btn.bad{border-color:var(--pink);color:#ffd0dc}.small-btn:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+#timerBtn{font-variant-numeric:tabular-nums;min-width:88px}#timerBtn.running{border-color:var(--amber);color:var(--amber)}
+#slide{position:absolute;inset:92px 56px 92px;display:flex;flex-direction:column;min-height:0;z-index:1}
+.head{animation:rise .35s ease both}@keyframes rise{from{transform:translateY(10px)}}
+.kicker{color:var(--green);font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}.kicker .time{color:var(--amber)}
+.slide-title{font-size:46px;line-height:1.08;font-weight:930;letter-spacing:-1.4px;margin:0 0 16px}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:.82fr 1.18fr;gap:22px}
+.panel{border:1px solid #ffffff26;background:linear-gradient(152deg,#192842e6,#101b34eb);border-radius:22px;padding:20px 24px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase}.pips{display:flex;gap:6px}.pips i{width:28px;height:9px;border-radius:5px;background:#33496a}.pips i.on{background:var(--green)}
+.step{display:flex;gap:14px;align-items:flex-start;border:1px solid #2c4867;background:#14233b;border-radius:16px;padding:11px 15px;margin-bottom:9px;font-size:20px;line-height:1.4;color:#dbe7f5}.step .n{flex:0 0 32px;height:32px;border-radius:10px;background:#285d5c;color:#a6ffeb;display:grid;place-items:center;font-weight:900;font-size:16px;margin-top:1px}.step b{color:#fff}.step.new{border-color:var(--amber);background:#2d2a25;animation:pop .35s ease}.step.new .n{background:#ffcc77;color:#2a1c05}@keyframes pop{from{transform:translateX(-8px)}}
+.step.key{border-color:#5fae73;background:#173a2c}.step.key .n{background:#8be38b;color:#05231d}
+.more{margin-top:auto;font-size:16px;color:var(--muted);font-weight:800;display:flex;align-items:center;gap:8px}.more kbd{border:1px solid #5a708c;border-radius:6px;padding:2px 8px;background:#172541;color:#fff;font-family:inherit}
+.vis{align-items:center;justify-content:center}
+.big{font-size:40px;font-weight:1000;letter-spacing:-1px}.huge{font-size:58px;font-weight:1000;letter-spacing:-2px}.mid{font-size:23px;font-weight:850}
+.teal-text{color:var(--teal)}.amber-text{color:var(--amber)}.pink-text{color:var(--pink)}.green-text{color:var(--green)}.subtle{color:var(--muted)}
+.box{border-radius:16px;padding:11px 15px;border:2px solid #3c5675;background:#16253d;text-align:center}.box.good{border-color:var(--teal);background:#143c3d}.box.bad{border-color:var(--pink);background:#3b273b}.box.key{border-color:#5fae73;background:#173a2c}.box.win{border-color:var(--amber);background:#4f4024;box-shadow:0 0 0 4px #ffcc7733}
+.row{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.formula{font-family:"Cascadia Code",Consolas,monospace;font-size:21px;font-weight:700;padding:10px 16px;border-radius:14px;background:#173a2c;border:2px solid #5fae73;color:#e6fff0;text-align:center}
+.codebox{font-family:"Cascadia Code",Consolas,monospace;font-size:17px;line-height:1.5;background:#081326;border:1px solid #43536d;border-radius:14px;padding:12px 16px;white-space:pre;color:#d9f1ff;width:100%}.codebox .k{color:#7effde;font-weight:800}.codebox .ln{display:block;border-radius:6px;padding:0 6px;margin:0 -6px}.codebox .ln.hl{background:#4f4024;color:#ffe2a6}.codebox .cm{color:#ffcc77;font-weight:800}
+.feedback{border-radius:14px;border:1px solid #476984;background:#172c46;padding:9px 14px;font-size:18px;line-height:1.42;color:#e4f1ff;width:100%}.feedback.ok{border-color:var(--teal);background:#143c3d}.feedback.no{border-color:var(--pink);background:#3b273b}.feedback.hint{border-color:var(--amber);background:#3d3126}.feedback b{color:#fff}
+.qcard{display:flex;align-items:center;gap:14px;border:1px solid #3c5675;background:#16253d;border-radius:14px;padding:9px 14px;margin-bottom:8px;width:100%}.qcard .q{flex:1;font-size:18px;font-weight:800}.qcard .ans{font-size:16px;color:#d1dded;margin-top:4px;font-weight:600}
+.qrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:17px;font-weight:900;color:var(--muted)}
+.chip{min-width:40px;height:38px;padding:0 9px;border-radius:10px;display:inline-grid;place-items:center;font-weight:950;font-size:18px;border:2px solid #45e3c2;background:#16413d;color:#cffff4}.chip.amb{border-color:#ffcc77;background:#4f4024;color:#ffe2a6}.chip.empty{border-style:dashed;border-color:#5d7591;background:none;color:#5d7591}
+.elist{border-collapse:separate;border-spacing:0 4px;font-size:17px;min-width:230px}.elist td{padding:4px 10px;background:#16253d;border-top:1px solid #3c5675;border-bottom:1px solid #3c5675;font-weight:900}.elist td:first-child{border-left:1px solid #3c5675;border-radius:8px 0 0 8px}.elist td:last-child{border-right:1px solid #3c5675;border-radius:0 8px 8px 0;width:118px}.elist tr.cur td{background:#4f4024;border-color:#ffcc77;color:#ffe2a6}.elist tr.ok td{color:#7effde}.elist tr.rej td{color:#ff8fa8;text-decoration:line-through}.elist tr.skip td{color:#5d7591}
+.ctab{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:17px}.ctab th{font-size:19px;text-align:left;padding:4px 10px}.ctab td{background:#16253d;padding:7px 10px;border-top:1px solid #3c5675;border-bottom:1px solid #3c5675}.ctab td:first-child{color:var(--muted);font-weight:900;border-left:1px solid #3c5675;border-radius:10px 0 0 10px}.ctab td:last-child{border-right:1px solid #3c5675;border-radius:0 10px 10px 0}.ctab code{font-family:Consolas,monospace;color:#ffe2a6;font-size:17px}
+.bits{font-family:"Cascadia Code",Consolas,monospace;font-size:26px;font-weight:900;letter-spacing:2px;text-align:center;word-break:break-all}.bits .u{color:#5d7591}.bits .c{color:#ffcc77;text-decoration:underline}.bits .d{color:#45e3c2}
+.lt{display:inline-flex;flex-direction:column;align-items:center;margin:0 4px}.lt .s{width:42px;height:42px;border-radius:10px;display:grid;place-items:center;font-weight:1000;font-size:22px;border:2px solid #45e3c2;background:#16413d}.lt .b{font-family:Consolas,monospace;font-size:15px;color:#ffcc77;font-weight:900;margin-top:3px}
+.ctl{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}.ctl .cnt{font-size:16px;color:var(--muted);font-weight:900}
+input.ans{width:100px;background:#101d32;border:2px solid #8be38b;color:#fff;border-radius:11px;padding:6px 10px;font-size:22px;font-weight:900;text-align:center}
+.footer{position:absolute;bottom:0;left:0;right:0;height:76px;padding:0 56px;display:flex;align-items:center;gap:15px;border-top:1px solid #ffffff27;background:#071126e8;z-index:3}.foot-hint{color:#9bb3cb;font-size:15px;margin-right:auto}.page-count{color:#d5ebfa;font-size:16px;font-weight:850;min-width:190px;text-align:center}.nav-button{height:50px;min-width:130px;font-size:18px;font-weight:900;border-radius:12px;color:var(--ink);border:1px solid #617c9d;background:#1a2d4d}.nav-button.next{color:#05231d;background:#8be38b;border-color:#8be38b;min-width:190px}.nav-button.next.slide{background:#45e3c2;border-color:#45e3c2;color:#05142c}.nav-button:disabled{opacity:.35}
+.overlay{position:absolute;inset:0;background:#030a19e9;z-index:10;display:none;align-items:center;justify-content:center;padding:72px}.overlay.open{display:flex}.overlay-panel{width:100%;height:100%;background:#15213a;border:1px solid #7b9db2;border-radius:25px;padding:35px 45px;display:flex;flex-direction:column;gap:18px}.overlay-head{display:flex;align-items:center;gap:22px}.overlay-head h2{font-size:34px;margin:0}.notes-content{font-size:25px;line-height:1.58;white-space:pre-line;color:#dbeaf9;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck" role="application" aria-label="Week 13: minimum spanning trees and Huffman coding">
+ <header class="topbar"><div class="brand">CS</div><div><div class="course">CS332 · WEEK 13 · MST &amp; HUFFMAN CODING</div><div class="course-sub">Air University · Minimum spanning trees · Huffman coding · press Space for the next step</div></div><div class="parts" id="parts"></div><div class="dots" id="dots"></div><button class="small-btn" id="timerBtn" data-act="timer">⏱ 00:00</button><button class="small-btn" data-act="notes" title="Tutor notes (Ctrl+Shift+P)">☼</button><button class="small-btn" data-act="full" title="Full screen (F)">⛶</button></header>
+ <main id="slide" aria-live="polite"></main>
+ <footer class="footer"><div class="foot-hint"><b>Space</b> or <b>→</b> = next step &nbsp;·&nbsp; <b>←</b> = back &nbsp;·&nbsp; Part buttons at the top switch topic</div><div class="page-count" id="pageCount"></div><button class="nav-button" id="prevButton" data-act="prev">← Back</button><button class="nav-button next" id="nextButton" data-act="next">Next step ▸</button></footer>
+ <div id="notesOverlay" class="overlay" aria-hidden="true"><div class="overlay-panel"><div class="overlay-head"><h2>Tutor notes</h2><div style="margin-left:auto;color:var(--muted)" id="notesPosition"></div><button class="small-btn" data-act="close">✕ Close</button></div><div id="notesContent" class="notes-content"></div></div></div>
+</div>
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PARTS={1:'Minimum spanning trees',2:'Huffman coding'};
+
+/* ================= graph drawing ================= */
+const VC={norm:['#1e3d5c','#8fbfdd','#fff'],done:['#16413d','#45e3c2','#cffff4'],cur:['#ffcc77','#ffffff','#2a1c05'],sel:['#3a2f6e','#b7a0ff','#fff'],hint:['#ffcc77','#ffffff','#2a1c05'],
+ c1:['#3a2f6e','#b7a0ff','#fff'],c2:['#16413d','#45e3c2','#fff'],c3:['#5b3348','#ff8fa8','#fff'],c4:['#4f4024','#ffcc77','#fff'],c5:['#173f63','#7cc4ff','#fff'],gA:['#173f63','#7cc4ff','#fff'],gB:['#4f4024','#ffcc77','#fff']};
+const EC={norm:['#5f88a6',4,''],tree:['#45e3c2',8,''],cand:['#ffcc77',5,'10 7'],hl:['#ffcc77',9,''],rej:['#ff8fa8',4,'7 7'],dim:['#26354f',3,''],cut:['#ff8fa8',7,'']};
+const ek=(u,v)=>u<v?u+v:v+u;
+function svgGraph(o){const {pos,edges,vs={},es={},act=null,eact=null,W=700,H=400,r=30,maxw=600}=o;
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${maxw}px;display:block;margin:0 auto">`;
+ for(const [u,v,w] of edges){const [x1,y1]=pos[u],[x2,y2]=pos[v],k=ek(u,v),[col,sw,da]=EC[es[k]||'norm'],mx=(x1+x2)/2,my=(y1+y2)/2;
+  g+=`<g ${eact?`data-act="${eact}" data-e="${k}" style="cursor:pointer"`:''}>${eact?`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="transparent" stroke-width="26"/>`:''}<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  if(w!=null)g+=`<rect x="${mx-19}" y="${my-16}" width="38" height="32" rx="8" fill="#0d1a2e" stroke="${es[k]==='tree'?'#45e3c2':es[k]==='hl'||es[k]==='cand'?'#ffcc77':'#5f88a6'}" stroke-width="2"/><text x="${mx}" y="${my+7}" text-anchor="middle" font-size="19" font-weight="900" fill="${es[k]==='tree'?'#7effde':'#ffcc77'}">${w}</text>`;
+  g+='</g>';}
+ for(const v of Object.keys(pos)){const [x,y]=pos[v],[f,s,t]=VC[vs[v]||'norm'];
+  g+=`<g ${act?`data-act="${act}" data-v="${v}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-weight="1000" fill="${t}">${v}</text></g>`;}
+ return g+'</svg>';}
+function uf(V){const p={};V.forEach(v=>p[v]=v);const f=x=>p[x]===x?x:(p[x]=f(p[x]));return {f,u:(a,b)=>{p[f(a)]=f(b);}};}
+
+const GM1={pos:{A:[90,200],B:[250,70],C:[250,330],D:[450,70],E:[450,330],F:[610,200]},edges:[['A','B',4],['A','C',3],['B','C',5],['B','D',6],['C','D',8],['C','E',7],['D','E',9],['D','F',2],['E','F',10]]};
+const GM2={pos:{P:[100,120],Q:[350,60],R:[600,140],S:[180,330],T:[470,320]},edges:[['P','Q',4],['P','S',1],['Q','R',5],['Q','S',6],['Q','T',2],['R','T',7],['S','T',3]]};
+const EK=G=>{const m={};G.edges.forEach(e=>m[ek(e[0],e[1])]=e);return m;};
+const Vs=G=>Object.keys(G.pos);
+
+/* ================= MST labs ================= */
+function makePrim(G,start){const L={G,start,m:EK(G)};primReset(L);return L;}
+function primReset(L){L.inT=new Set([L.start]);L.chosen=[];L.hint=0;L.fb='';L.cls='';}
+const primCand=L=>L.G.edges.filter(([u,v])=>L.inT.has(u)!==L.inT.has(v));
+function primHtml(L,key){const V=Vs(L.G),done=L.inT.size===V.length,cand=primCand(L),mn=Math.min(...cand.map(e=>e[2])),vs={},es={};
+ L.inT.forEach(v=>vs[v]='done');if(!done)cand.forEach(e=>es[ek(e[0],e[1])]=L.hint>=3&&e[2]===mn?'hl':'cand');L.chosen.forEach(k=>es[k]='tree');
+ const cost=L.chosen.reduce((a,k)=>a+L.m[k][2],0);let fb=L.fb,cls=L.cls;
+ if(!fb){if(done){fb=`🎉 <b>MST complete!</b> Total cost = <b>${cost}</b> · order: ${L.chosen.map(k=>k[0]+'–'+k[1]).join(', ')}`;cls='ok';}
+  else if(L.hint===0)fb='Click the <b>cheapest dashed edge</b>: dashed = edges leaving the tree.';
+  else{cls='hint';fb=L.hint===1?'💡 Prim rule: only edges with <b>one end in the tree</b> (green) and one end outside. Pick the smallest weight.':`💡 Edges leaving the tree: ${cand.map(e=>`${e[0]}–${e[1]} (${e[2]})`).join(', ')}${L.hint>=3?' · the cheapest is highlighted.':''}`;}}
+ return svgGraph({pos:L.G.pos,edges:L.G.edges,vs,es,eact:done?null:'prim-e',maxw:560}).replace(/data-e="/g,`data-key="${key}" data-e="`)+
+ `<div class="qrow">Tree: ${[...L.inT].map(v=>`<span class="chip">${v}</span>`).join('')} · cost so far <span class="chip amb">${cost}</span></div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl"><button class="small-btn hintb" data-act="prim-hint" data-key="${key}" ${done||L.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,L.hint+1)}</button><button class="small-btn" data-act="prim-reset" data-key="${key}">↺ Restart</button></div>`;}
+function primPick(key,k){const L=LABS[key],e=L.m[k];if(!e||L.inT.size===Vs(L.G).length)return;const [u,v,w]=e,a=L.inT.has(u),b=L.inT.has(v),cand=primCand(L),mn=Math.min(...cand.map(x=>x[2]));
+ if(L.chosen.includes(k)){L.fb='That edge is already in the tree.';L.cls='hint';}
+ else if(a&&b){L.fb=`✗ Both ${u} and ${v} are already in the tree → adding ${u}–${v} makes a <b>cycle</b>.`;L.cls='no';}
+ else if(!a&&!b){L.fb=`✗ ${u}–${v} does not touch the tree. Prim grows <b>only from the tree</b>.`;L.cls='no';}
+ else if(w>mn){L.fb=`✗ ${u}–${v} (${w}) leaves the tree, but a <b>cheaper</b> dashed edge exists.`;L.cls='no';}
+ else{L.chosen.push(k);const nv=a?v:u;L.inT.add(nv);L.fb=`✓ ${L.hint?'':'⭐ '}Added ${u}–${v} (${w}). <b>${nv}</b> joins the tree.`;L.cls='ok';L.hint=0;if(L.inT.size===Vs(L.G).length)L.fb='';}
+ mountLab(key);}
+
+function makeKrus(G){const L={G,m:EK(G),sorted:[...G.edges].sort((a,b)=>a[2]-b[2])};krusReset(L);return L;}
+function krusReset(L){L.i=0;L.taken=[];L.rej=[];L.hint=0;L.fb='';L.cls='';}
+function krusUF(L){const V=Vs(L.G),U=uf(V);L.taken.forEach(k=>U.u(L.m[k][0],L.m[k][1]));return {U,V};}
+function krusHtml(L,key){const {U,V}=krusUF(L),done=L.taken.length===V.length-1,vs={},es={},col={};let ci=1;
+ const size={};V.forEach(v=>{const r=U.f(v);size[r]=(size[r]||0)+1;});V.forEach(v=>{const r=U.f(v);if(size[r]>1){if(!col[r])col[r]='c'+(ci++);vs[v]=col[r];}});
+ L.taken.forEach(k=>es[k]='tree');L.rej.forEach(k=>es[k]='rej');const curE=done?null:L.sorted[L.i];if(curE)es[ek(curE[0],curE[1])]='hl';
+ const groupOf=x=>V.filter(v=>U.f(v)===U.f(x)).join(', ');
+ const rows=L.sorted.map((e,i)=>{const k=ek(e[0],e[1]),st=L.taken.includes(k)?'ok':L.rej.includes(k)?'rej':done&&i>=L.i?'skip':i===L.i?'cur':'';return `<tr class="${st}"><td>${e[0]}–${e[1]}</td><td>${e[2]}</td><td>${st==='ok'?'✓ added':st==='rej'?'✗ cycle':st==='skip'?'not needed':st==='cur'?'◀ now':''}</td></tr>`;}).join('');
+ const cost=L.taken.reduce((a,k)=>a+L.m[k][2],0);let fb=L.fb,cls=L.cls;
+ if(!fb){if(done){fb=`🎉 <b>${V.length-1} edges = MST complete!</b> Total cost = <b>${cost}</b>. The rest are not needed.`;cls='ok';}
+  else if(L.hint===0)fb=`Next cheapest edge: <b>${curE[0]}–${curE[1]} (${curE[2]})</b>. Add it, or skip it because it makes a cycle?`;
+  else{cls='hint';const same=U.f(curE[0])===U.f(curE[1]);fb=L.hint===1?'💡 Same colour group = already connected → a cycle. Different groups = safe to add.':L.hint===2?`💡 ${curE[0]} is in {${groupOf(curE[0])}} · ${curE[1]} is in {${groupOf(curE[1])}}`:`💡 ${same?'Same group → <b>Skip</b>.':'Different groups → <b>Add</b>.'}`;}}
+ return `<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1">${svgGraph({pos:L.G.pos,edges:L.G.edges,vs,es,maxw:470})}</div><table class="elist">${rows}</table></div>
+ <div class="qrow">MST edges ${L.taken.length} / ${V.length-1} · cost <span class="chip amb">${cost}</span></div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl">${done?'':`<button class="small-btn go" data-act="k-add" data-key="${key}">✓ Add</button><button class="small-btn bad" data-act="k-skip" data-key="${key}">✗ Skip (cycle)</button><button class="small-btn hintb" data-act="k-hint" data-key="${key}" ${L.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,L.hint+1)}</button>`}<button class="small-btn" data-act="k-reset" data-key="${key}">↺ Restart</button></div>`;}
+function krusAct(key,choice){const L=LABS[key],{U,V}=krusUF(L);if(L.taken.length===V.length-1)return;const [u,v,w]=L.sorted[L.i],k=ek(u,v),same=U.f(u)===U.f(v),right=same?'skip':'add';
+ if(choice!==right){L.fb=choice==='add'?`✗ ${u} and ${v} are already connected (same colour). Adding ${u}–${v} makes a <b>cycle</b> → skip it.`:`✗ ${u} and ${v} are in <b>different</b> groups. ${u}–${v} is safe and cheapest → add it!`;L.cls='no';}
+ else{if(same){L.rej.push(k);L.fb=`✓ ${L.hint?'':'⭐ '}Skipped ${u}–${v}: it would close a cycle.`;}else{L.taken.push(k);L.fb=`✓ ${L.hint?'':'⭐ '}Added ${u}–${v} (${w}): two groups join.`;}L.cls='ok';L.i++;L.hint=0;if(L.taken.length===V.length-1)L.fb='';}
+ mountLab(key);}
+
+/* ================= Huffman ================= */
+const F_A=[['A',5],['B',2],['C',1],['D',1],['R',2]],F_B=[['E',10],['T',7],['A',5],['O',3],['N',2]];
+function initNodes(freq){return freq.map(([s,w],i)=>({id:'n'+i,w,sym:s,ord:i}));}
+const byWO=(a,b)=>a.w-b.w||a.ord-b.ord;
+function autoHuf(freq){let R=initNodes(freq),c=R.length;while(R.length>1){R.sort(byWO);const a=R.shift(),b=R.shift();R.push({id:'m'+c,w:a.w+b.w,l:a,r:b,ord:c++});}return R[0];}
+function codesOf(root){const m={};(function go(t,c){if(t.sym)m[t.sym]=c||'0';else{go(t.l,c+'0');go(t.r,c+'1');}})(root,'');return m;}
+function hufSvg(roots,o={}){const {sel=[],hl=[],bits=false,cur=null,path=new Set(),W=700,H=360,act=null,maxw=640}=o;
+ const dep=t=>t.sym?0:1+Math.max(dep(t.l),dep(t.r)),list=[...roots].sort(byWO),maxD=Math.max(1,...list.map(dep));
+ let xi=0;const P=new Map();const place=(t,d)=>{if(t.sym)P.set(t,{x:xi++,d});else{place(t.l,d+1);place(t.r,d+1);P.set(t,{x:(P.get(t.l).x+P.get(t.r).x)/2,d});}};
+ list.forEach((t,i)=>{place(t,0);if(i<list.length-1)xi+=0.5;});const span=Math.max(1,xi-1),X=x=>60+x*(W-120)/span,gy=Math.min(85,(H-80)/maxD),Y=d=>40+d*gy;
+ let e='',n='';const walk=t=>{const p=P.get(t);if(!t.sym)[[t.l,'0'],[t.r,'1']].forEach(([c,b])=>{const q=P.get(c),on=path.has(c);e+=`<line x1="${X(p.x)}" y1="${Y(p.d)}" x2="${X(q.x)}" y2="${Y(q.d)}" stroke="${on?'#ffcc77':'#5f88a6'}" stroke-width="${on?7:4}"/>`;if(bits)e+=`<text x="${(X(p.x)+X(q.x))/2+(b==='0'?-14:14)}" y="${(Y(p.d)+Y(q.d))/2+2}" text-anchor="middle" font-size="19" font-weight="1000" fill="${on?'#ffcc77':'#7effde'}">${b}</text>`;walk(c);});
+  const isRoot=roots.includes(t),k=sel.includes(t.id)?'sel':hl.includes(t.id)?'hint':cur===t?'cur':t.sym?'done':'norm',[f,s,tc]=VC[k];
+  n+=`<g ${act&&isRoot?`data-act="${act}" data-id="${t.id}" style="cursor:pointer"`:''}>`+(t.sym?`<rect x="${X(p.x)-27}" y="${Y(p.d)-27}" width="54" height="54" rx="12" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${X(p.x)}" y="${Y(p.d)+2}" text-anchor="middle" font-size="23" font-weight="1000" fill="${tc}">${t.sym}</text><text x="${X(p.x)}" y="${Y(p.d)+21}" text-anchor="middle" font-size="15" font-weight="900" fill="${tc}">${t.w}</text>`:
+   `<circle cx="${X(p.x)}" cy="${Y(p.d)}" r="24" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${X(p.x)}" y="${Y(p.d)+8}" text-anchor="middle" font-size="21" font-weight="1000" fill="${tc}">${t.w}</text>`)+(isRoot&&act?`<circle cx="${X(p.x)}" cy="${Y(p.d)}" r="34" fill="transparent"/>`:'')+'</g>';};
+ list.forEach(walk);return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${maxw}px;display:block;margin:0 auto">${e}${n}</svg>`;}
+function makeHuf(freq){const L={freq};hufReset(L);return L;}
+function hufReset(L){L.roots=initNodes(L.freq);L.cnt=L.roots.length;L.sel=[];L.hint=0;L.fb='';L.cls='';L.total=null;L.tfb='';L.tcls='';}
+function hufHtml(L,key){const done=L.roots.length===1,ws=[...L.roots].sort(byWO),two=ws.slice(0,2).map(t=>t.id);let fb=L.fb,cls=L.cls;
+ if(!fb){if(done){fb=`🎉 <b>Tree complete!</b> Root = ${L.roots[0].w} (all letters). Left = 0, right = 1.`;cls='ok';}
+  else if(L.hint===0)fb=L.sel.length?'Now click the <b>second</b> node to merge.':'Click the <b>two smallest</b> numbers to merge them.';
+  else{cls='hint';fb=L.hint===1?'💡 Huffman rule: always merge the <b>two smallest</b> weights. Ties? Either is fine.':L.hint===2?`💡 Weights now (smallest first): <b>${ws.map(t=>t.w).join(', ')}</b>`:`💡 Merge the highlighted pair: ${ws[0].w} + ${ws[1].w} = ${ws[0].w+ws[1].w}.`;}}
+ const codes=done?codesOf(L.roots[0]):null;
+ return hufSvg(L.roots,{sel:L.sel,hl:!done&&L.hint>=3?two:[],bits:done,act:done?null:'h-sel',maxw:key==='hB'?560:640}).replace(/data-id="/g,`data-key="${key}" data-id="`)+
+ `<div class="qrow">${done?'Codes: '+L.freq.map(([s])=>`<span class="chip">${s} = ${codes[s]}</span>`).join(''):`Queue (smallest first): ${ws.map(t=>`<span class="chip ${L.sel.includes(t.id)?'amb':''}">${t.sym?t.sym+':':''}${t.w}</span>`).join('')}`}</div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl">${done?'':`<button class="small-btn hintb" data-act="h-hint" data-key="${key}" ${L.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,L.hint+1)}</button>`}<button class="small-btn" data-act="h-reset" data-key="${key}">↺ Restart</button></div>`;}
+function hufSel(key,id){const L=LABS[key];if(L.roots.length===1)return;if(L.sel.includes(id)){L.sel=L.sel.filter(x=>x!==id);L.fb='';return mountLab(key);}L.sel.push(id);L.fb='';
+ if(L.sel.length===2){const ws=[...L.roots].sort(byWO),need=[ws[0].w,ws[1].w],a=L.roots.find(t=>t.id===L.sel[0]),b=L.roots.find(t=>t.id===L.sel[1]),got=[a.w,b.w].sort((x,y)=>x-y);
+  if(got[0]===need[0]&&got[1]===need[1]){const [l,r]=a.w<=b.w?[a,b]:[b,a];L.roots=L.roots.filter(t=>t!==a&&t!==b);L.roots.push({id:'m'+L.cnt,w:a.w+b.w,l,r,ord:L.cnt++});L.fb=`✓ ${L.hint?'':'⭐ '}Merged ${l.w} + ${r.w} = <b>${a.w+b.w}</b>. The new node goes back in the queue.`;L.cls='ok';L.hint=0;if(L.roots.length===1)L.fb='';}
+  else{L.fb=`✗ ${got.join(' + ')} is not the two smallest. Smallest weights are <b>${need.join(' and ')}</b>… find them!`;L.cls='no';}L.sel=[];}
+ mountLab(key);}
+
+const LABS={prim1:makePrim(GM1,'A'),krus1:makeKrus(GM1),prim2:makePrim(GM2,'P'),krus2:makeKrus(GM2),hA:makeHuf(F_A),hB:makeHuf(F_B)};
+function mountLab(key,focus){const el=$('#lab-'+key);if(!el)return;const L=LABS[key];
+ el.innerHTML=key.startsWith('prim')?primHtml(L,key):key.startsWith('krus')?krusHtml(L,key):hufHtml(L,key)+(key==='hB'?hufTotal(L):'');if(focus)$('#hufAns')?.focus();}
+function hufTotal(L){if(L.roots.length!==1)return '';return `<div class="ctl" style="margin-top:6px"><span class="mid" style="font-size:20px">Total bits for all 27 letters =</span><input class="ans" id="hufAns" inputmode="numeric" autocomplete="off" aria-label="Total bits"><button class="small-btn go" data-act="h-total">Check</button><button class="small-btn warning" data-act="h-tshow">Show</button></div>${L.tfb?`<div class="feedback ${L.tcls}" style="margin-top:6px">${L.tfb}</div>`:''}`;}
+function hufCheckTotal(show){const L=LABS.hB,c=codesOf(L.roots[0]),parts=L.freq.map(([s,w])=>`${w}×${c[s].length}`),tot=L.freq.reduce((a,[s,w])=>a+w*c[s].length,0);const v=parseInt(($('#hufAns')||{}).value,10);
+ if(show||v===tot){L.tfb=`${show?'👀':'✓ Correct!'} ${parts.join(' + ')} = <b>${tot} bits</b>. Fixed-length (3 bits each) = 81 bits → saves ${81-tot} bits (${Math.round((81-tot)/81*100)}%).`;L.tcls='ok';}
+ else if(v===81){L.tfb='✗ 81 is the <b>fixed-length</b> answer (27 × 3). Use the Huffman code lengths.';L.tcls='no';}
+ else if(v===27){L.tfb='✗ 27 is the number of letters. Multiply each frequency by its <b>code length</b>.';L.tcls='no';}
+ else{L.tfb='✗ Not quite. bits = Σ (frequency × code length). Count each code\'s length in the chips above.';L.tcls='no';}
+ mountLab('hB',!show&&v!==tot);}
+
+/* ================= slides ================= */
+const slides=[];const add=o=>slides.push(o);
+
+/* ---------- PART 1: MST ---------- */
+add({part:1,time:'00–03 min',title:'The problem: connect every city, cheaply',steps:[
+ ['Six towns need <b>internet cable</b>. Each line shows a possible cable and its <b>cost</b>.'],
+ ['Every town must be connected (directly or through others).'],
+ ['We want the <b>cheapest</b> set of cables that does that.'],
+ ['📌 That set is a <b>Minimum Spanning Tree (MST)</b>. Other uses: road networks, power grids, circuit design, clustering.','key']],
+ vis:s=>svgGraph({pos:GM1.pos,edges:GM1.edges,vs:s>=2?Object.fromEntries(Vs(GM1).map(v=>[v,'done'])):{}})+`<div class="formula" style="margin-top:12px">${s<3?'9 possible cables · weights = cost':s===3?'connect all 6 towns · minimum total cost':'MST = Minimum Spanning Tree'}</div>`,
+ notes:'Spend a minute letting students guess which cables to buy. Don\'t reveal the answer (22) yet: the next slide lets them try.'});
+
+const ST={sel:new Set(),best:null};
+add({part:1,time:'03–08 min',title:'Try it: build a spanning tree',steps:[
+ ['A <b>spanning tree</b> connects <b>all</b> vertices using edges with <b>no cycle</b>.'],
+ ['It always has exactly <b>V − 1</b> edges. Here: 6 − 1 = <b>5</b> edges.'],
+ ['👉 Click edges to choose them. Click again to remove. Watch the checks below.'],
+ ['Many spanning trees exist. The <b>minimum</b> one has the smallest total. Can you find cost <b>22</b>?','key']],
+ vis:()=>`<div id="stLab" style="width:100%"></div>`,mount:mountST,
+ notes:'MST = A–C 3, A–B 4, B–D 6, D–F 2, C–E 7 = 22. Many students first try a cycle (A–B–C): the lab warns them.'});
+function mountST(){const el=$('#stLab');if(!el)return;const m=EK(GM1),sel=[...ST.sel],U=uf(Vs(GM1));let cyc=false;sel.forEach(k=>{const [u,v]=m[k];if(U.f(u)===U.f(v))cyc=true;else U.u(u,v);});
+ const n=sel.length,cost=sel.reduce((a,k)=>a+m[k][2],0),vs={},es={};sel.forEach(k=>{es[k]='tree';vs[m[k][0]]='done';vs[m[k][1]]='done';});
+ let fb,cls='';if(cyc){fb='✗ Your edges make a <b>cycle</b>. A tree has no cycles: remove one.';cls='no';}
+ else if(n>5){fb='✗ Too many edges. A spanning tree of 6 vertices has exactly <b>5</b>.';cls='no';}
+ else if(n<5)fb=`Pick <b>${5-n}</b> more edge${5-n>1?'s':''}. Cost so far: <b>${cost}</b>.`;
+ else{ST.best=ST.best==null?cost:Math.min(ST.best,cost);fb=cost===22?'🎉 <b>Spanning tree with cost 22 = the minimum!</b> This is the MST.':`✓ A spanning tree of cost <b>${cost}</b>. Can you find a cheaper one? (best so far ${ST.best})`;cls=cost===22?'ok':'hint';}
+ el.innerHTML=svgGraph({pos:GM1.pos,edges:GM1.edges,vs,es,eact:'st-e',maxw:580})+`<div class="row" style="margin-top:10px"><div class="box ${n===5&&!cyc?'good':''}"><div class="mid">${n} / 5</div><div class="subtle" style="font-size:15px">edges</div></div><div class="box ${cyc?'bad':'good'}"><div class="mid">${cyc?'✗ cycle':'✓ no cycle'}</div><div class="subtle" style="font-size:15px">tree check</div></div><div class="box win"><div class="mid amber-text">${cost}</div><div class="subtle" style="font-size:15px">total cost</div></div></div>
+ <div class="feedback ${cls}" style="margin-top:10px">${fb}</div><div class="ctl"><button class="small-btn" data-act="st-reset">↺ Clear</button></div>`;}
+
+add({part:1,time:'08–12 min',title:'The key idea: the cut property',steps:[
+ ['A <b>cut</b> splits the vertices into two groups. Here: {A, B, C} and {D, E, F}.'],
+ ['Some edges <b>cross</b> the cut: B–D 6, C–E 7, C–D 8.'],
+ ['📌 <b>Cut property</b>: the <b>cheapest crossing edge</b> (B–D, 6) is always safe: it belongs to an MST.','key'],
+ ['Why? Any tree must cross the cut somewhere. Swapping in the cheapest crossing edge never costs more.'],
+ ['Prim and Kruskal are both <b>greedy</b>: they keep adding safe edges (Week 10 idea!).']],
+ vis:s=>{const vs={},es={};['A','B','C'].forEach(v=>vs[v]='gA');['D','E','F'].forEach(v=>vs[v]='gB');if(s>=2)['BD','CE','CD'].forEach(k=>es[k]='cand');if(s>=3)es.BD='hl';
+  return svgGraph({pos:GM1.pos,edges:GM1.edges,vs,es,maxw:560}).replace('</svg>',`<line x1="350" y1="10" x2="350" y2="390" stroke="#ff8fa8" stroke-width="4" stroke-dasharray="12 8"/><text x="360" y="30" font-size="18" font-weight="900" fill="#ff8fa8">cut</text></svg>`)+
+  `<div class="row" style="margin-top:10px"><div class="box" style="border-color:#7cc4ff">group 1: A, B, C</div><div class="box" style="border-color:#ffcc77">group 2: D, E, F</div></div>${s>=3?`<div class="formula" style="margin-top:10px">cheapest crossing edge = B–D (6) ✓ safe</div>`:''}`;},
+ notes:'Proof sketch (exchange argument): take an MST T without the cheapest crossing edge e. Adding e makes a cycle that crosses the cut again through some edge f with w(f) ≥ w(e). Swap f for e: still a spanning tree, cost not larger.'});
+
+add({part:1,time:'12–19 min',title:'Prim\'s algorithm: grow one tree',steps:[
+ ['Start with one vertex: <b>A</b>. The green part is "the tree".'],
+ ['The <b>dashed</b> edges have one end in the tree and one end outside (a cut!).'],
+ ['Rule: add the <b>cheapest dashed edge</b>. Its new vertex joins the tree. Repeat.'],
+ ['👉 Click edges to run Prim yourself. Stop when all 6 vertices are green.','key']],
+ vis:()=>`<div id="lab-prim1" style="width:100%"></div>`,mount:()=>mountLab('prim1'),
+ notes:'Prim from A: A–C 3, A–B 4, B–D 6, D–F 2, C–E 7. Total 22. Point out: D–F (2) is the cheapest edge overall but Prim only takes it once D is in the tree.'});
+
+const PRIMC=['<span class="k">PRIM</span>(G, r)','  key[v] ← ∞ for every v ;  key[r] ← 0','  Q ← all vertices   <span class="cm">← min-priority queue on key</span>','  <span class="k">while</span> Q not empty:','    u ← EXTRACT-MIN(Q)   <span class="cm">← u joins the tree</span>','    <span class="k">for</span> each neighbour v of u:','      <span class="k">if</span> v in Q <span class="k">and</span> w(u,v) &lt; key[v]:','        key[v] ← w(u,v) ;  parent[v] ← u   <span class="cm">← DECREASE-KEY</span>'];
+add({part:1,time:'19–22 min',title:'Prim in pseudocode, and its cost',steps:[
+ ['<b>key[v]</b> = cheapest edge connecting v to the tree so far. Start: ∞, except the root = 0.'],
+ ['A <b>min-priority queue</b> gives the vertex with the smallest key quickly.'],
+ ['Take the smallest (it joins the tree), then <b>update</b> its neighbours\' keys.'],
+ ['📌 With a binary heap: <b>O(E log V)</b>. With a simple array: O(V²), good for dense graphs.','key']],
+ vis:s=>{const hl=[[1],[2],[4,5,6,7],[]][s-1];return `<div class="codebox">${PRIMC.map((l,i)=>`<span class="ln ${hl.includes(i)?'hl':''}">${l}</span>`).join('')}</div>${s>=4?`<div class="row" style="margin-top:14px"><div class="box key"><div class="mid">V × EXTRACT-MIN</div><div class="subtle">V · log V</div></div><div class="box key"><div class="mid">E × DECREASE-KEY</div><div class="subtle">E · log V</div></div><div class="box win"><div class="mid amber-text">O(E log V)</div></div></div>`:''}`;},
+ notes:'The lab on the last slide is exactly this: the dashed edges are the keys, the cheapest dashed edge is EXTRACT-MIN.'});
+
+add({part:1,time:'22–29 min',title:'Kruskal\'s algorithm: cheapest edges first',steps:[
+ ['Sort <b>all</b> edges from cheapest to most expensive (list on the right).'],
+ ['Look at each edge in order. If it joins two <b>different</b> groups → <b>Add</b> it.'],
+ ['If both ends are already in the <b>same</b> group (same colour) → it makes a cycle → <b>Skip</b>.'],
+ ['👉 Decide for each edge with ✓ Add or ✗ Skip. Stop at V − 1 = 5 edges.','key']],
+ vis:()=>`<div id="lab-krus1" style="width:100%"></div>`,mount:()=>mountLab('krus1'),
+ notes:'Kruskal: D–F 2 ✓, A–C 3 ✓, A–B 4 ✓, B–C 5 ✗ (cycle A-B-C), B–D 6 ✓, C–E 7 ✓ → 5 edges, stop. Total 22, same as Prim.'});
+
+const KRC=['<span class="k">KRUSKAL</span>(G)','  sort edges by weight','  <span class="k">for</span> each vertex v:  MAKE-SET(v)','  <span class="k">for</span> each edge (u, v) in sorted order:','    <span class="k">if</span> FIND(u) ≠ FIND(v):   <span class="cm">← different groups?</span>','      add (u, v) to the MST','      UNION(u, v)            <span class="cm">← merge the groups</span>'];
+add({part:1,time:'29–32 min',title:'Kruskal\'s cycle check: disjoint sets',steps:[
+ ['Each vertex starts in its <b>own set</b> (its own colour): MAKE-SET.'],
+ ['<b>FIND(u)</b> tells which set u is in. Same set for u and v → cycle.'],
+ ['When we add an edge, <b>UNION</b> merges the two sets into one.'],
+ ['📌 Sorting costs <b>O(E log E)</b>. FIND/UNION are almost O(1) each → total <b>O(E log E)</b>.','key']],
+ vis:s=>{const hl=[[2],[4],[5,6],[1]][s-1];return `<div class="codebox">${KRC.map((l,i)=>`<span class="ln ${hl.includes(i)?'hl':''}">${l}</span>`).join('')}</div>
+ <div class="qrow" style="margin-top:14px">${s===1?['{A}','{B}','{C}','{D}','{E}','{F}'].map(x=>`<span class="chip">${x}</span>`).join(''):s===2?'FIND(B) = FIND(C) = {A, B, C} → <span class="chip amb">B–C skipped</span>':s===3?'<span class="chip">{A, B, C}</span> ∪ <span class="chip">{D, F}</span> = <span class="chip amb">{A, B, C, D, F}</span> via B–D':'<span class="chip amb">O(E log E)</span> = O(E log V), because E ≤ V²'}</div>`;},
+ notes:'Only the concept of disjoint sets is needed here; the union-by-rank / path-compression details are beyond this course.'});
+
+const PK=[['Idea','grow ONE tree from a start vertex','join a FOREST of small trees'],['Each step picks','cheapest edge leaving the tree','cheapest edge overall with no cycle'],['Needs','priority queue','sorting + disjoint sets'],['Time','O(E log V)','O(E log E)'],['Best for','dense graphs','sparse graphs'],['Our graph','A–C, A–B, B–D, D–F, C–E','D–F, A–C, A–B, B–D, C–E'],['Total','22','22']];
+add({part:1,time:'32–35 min',title:'Prim vs Kruskal',steps:[
+ ['Prim grows <b>one</b> tree. Kruskal joins <b>many</b> small trees.'],
+ ['Different tools: priority queue vs sorting + disjoint sets.'],
+ ['Similar speed: O(E log V) vs O(E log E).'],
+ ['📌 Different <b>order</b>, same <b>total</b> cost: both build an MST.','key']],
+ vis:s=>`<table class="ctab"><tr><th></th><th>🌱 Prim</th><th>🧩 Kruskal</th></tr>${PK.slice(0,[2,3,5,7][s-1]).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`,
+ notes:'If all weights are different, the MST is unique, so both algorithms must find the same edges (just in a different order).'});
+
+let pTab1='prim2';
+add({part:1,time:'35–45 min',title:'Your turn: build an MST both ways',steps:[
+ ['A new graph with 5 vertices → the MST has <b>4</b> edges.'],
+ ['Tab 🌱 <b>Prim</b>: start at P, click the cheapest dashed edge each time.'],
+ ['Tab 🧩 <b>Kruskal</b>: go down the sorted list: Add or Skip.'],
+ ['Compare: is the <b>total</b> the same? Is the <b>order</b> the same?','key']],
+ vis:()=>`<div id="act1" style="width:100%"></div>`,mount:mountAct1,
+ notes:'Prim from P: P–S 1, S–T 3, Q–T 2, Q–R 5 → 11.\nKruskal: P–S 1 ✓, Q–T 2 ✓, S–T 3 ✓, P–Q 4 ✗ (cycle P-S-T-Q), Q–R 5 ✓ → 11. Same edges, different order.'});
+function mountAct1(){const el=$('#act1');if(!el)return;el.innerHTML=`<div class="row" style="margin-bottom:4px"><button class="small-btn ${pTab1==='prim2'?'on':''}" data-act="tab1" data-t="prim2">🌱 Prim</button><button class="small-btn ${pTab1==='krus2'?'on':''}" data-act="tab1" data-t="krus2">🧩 Kruskal</button></div><div id="lab-${pTab1}"></div>`;mountLab(pTab1);}
+
+add({part:1,time:'45–50 min',title:'Minimum spanning trees: summary',steps:[
+ ['An <b>MST</b> connects all V vertices with V − 1 edges at minimum total weight.'],
+ ['<b>Cut property</b>: the cheapest edge across any cut is safe.'],
+ ['<b>Prim</b>: grow one tree, cheapest edge leaving it · O(E log V).'],
+ ['<b>Kruskal</b>: sorted edges, skip cycles with disjoint sets · O(E log E).','key']],
+ vis:s=>`<div style="width:100%"><div class="mid" style="margin-bottom:10px">✍ Exit ticket</div>${[['An MST of 10 vertices has how many edges?','9 (V − 1).'],['All edge weights are different. Is the MST unique?','Yes.'],['Which algorithm needs a start vertex?','Prim. Kruskal just sorts all edges.'],['Kruskal: edge u–v with FIND(u) = FIND(v). Add or skip?','Skip: it would make a cycle.']].slice(0,s).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="ea${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="ea${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Assignment 4 is issued this week (see the weekly plan). Next: Part 2, Huffman coding, another greedy algorithm.'});
+
+/* ---------- PART 2: HUFFMAN ---------- */
+const MSG='ABRACADABRA';
+const HA=autoHuf(F_A),CA=codesOf(HA);
+add({part:2,time:'00–04 min',title:'Why compress data?',steps:[
+ ['Every file is just <b>bits</b> (0s and 1s). Fewer bits = faster downloads, less storage.'],
+ ['<b>Lossless</b> compression gives back <b>exactly</b> the same data (zip, png). <b>Lossy</b> throws some detail away (jpg, mp3).'],
+ ['<b>Huffman coding</b> is lossless. It is used inside zip, png and jpeg.'],
+ ['Our message today: <b>ABRACADABRA</b> (11 letters). Let\'s count the letters.','key']],
+ vis:s=>s<=3?`<div class="row">${[['📦','zip'],['🖼️','png'],['📷','jpeg'],['🎵','mp3']].map(([e,t],i)=>`<div class="box ${s===3&&i<3?'win':s===2?(i<2?'good':'bad'):''}" style="width:140px"><div class="huge" style="font-size:48px">${e}</div><div class="mid">${t}</div>${s>=2?`<div class="subtle" style="font-size:15px">${i<2?'lossless':i===2?'lossy + Huffman':'lossy'}</div>`:''}</div>`).join('')}</div>${s===1?`<div class="bits" style="margin-top:22px">01000001 01000010 …</div>`:''}`:
+  `<div class="bits" style="font-size:44px;letter-spacing:6px">${MSG}</div><div style="width:100%;margin-top:20px">${F_A.map(([c,w])=>`<div style="display:flex;align-items:center;gap:12px;margin:6px 0"><span class="mid" style="width:40px">${c}</span><div style="height:30px;width:${w*80}px;background:linear-gradient(90deg,#2ca692,#45e3c2);border-radius:8px"></div><span class="mid amber-text">${w}</span></div>`).join('')}</div>`,
+ notes:'Huffman (1952) invented it as an MIT student, as a term-paper alternative to an exam.'});
+
+add({part:2,time:'04–08 min',title:'Fixed-length vs variable-length codes',steps:[
+ ['5 different letters → we need <b>3 bits</b> per letter (2³ = 8 ≥ 5).'],
+ ['11 letters × 3 bits = <b>33 bits</b>.'],
+ ['But A appears <b>5 times</b>, C and D only <b>once</b>! Same length for all is wasteful.'],
+ ['💡 Give <b>frequent</b> letters <b>short</b> codes and rare letters long codes (like Morse code: E = ·).','key']],
+ vis:s=>`<table class="ctab"><tr><th>letter</th><th>count</th><th>fixed code</th>${s>=4?'<th>Huffman (later)</th>':''}</tr>${F_A.map(([c,w],i)=>`<tr><td>${c}</td><td>${w}</td><td><code>${i.toString(2).padStart(3,'0')}</code></td>${s>=4?`<td><code>${CA[c]}</code></td>`:''}</tr>`).join('')}</table>
+ ${s>=2?`<div class="row" style="margin-top:12px"><div class="box bad"><div class="mid">Fixed</div><div class="big pink-text">33 bits</div></div>${s>=4?`<div class="box good"><div class="mid">Huffman</div><div class="big teal-text">23 bits</div></div>`:''}</div>`:''}`,
+ notes:'Morse code is an early variable-length code: common letters (E, T) are short, rare ones (Q, Z) are long.'});
+
+add({part:2,time:'08–12 min',title:'Prefix codes: no confusion when decoding',steps:[
+ ['Try these codes: <b>A = 0, B = 01, C = 1</b>.'],
+ ['Decode <b>01</b>: is it "A then C" or just "B"? 😕 <b>Ambiguous!</b>'],
+ ['The problem: A\'s code <b>0</b> is the <b>start</b> (prefix) of B\'s code <b>01</b>.'],
+ ['📌 <b>Prefix code</b>: no code is the start of another code → decoding is never ambiguous.','key'],
+ ['Trick: put letters <b>only at the leaves</b> of a binary tree (left = 0, right = 1). That is always a prefix code.']],
+ vis:s=>s<=3?`<div class="row">${[['A','0'],['B','01'],['C','1']].map(([c,b])=>`<div class="lt"><span class="s">${c}</span><span class="b">${s===3&&c!=='C'?`<span class="pink-text">${b}</span>`:b}</span></div>`).join('')}</div>${s>=2?`<div class="bits" style="margin-top:24px">0 1</div><div class="row" style="margin-top:14px"><div class="box bad"><div class="mid">0 | 1 → A C</div></div><div class="box bad"><div class="mid">01 → B</div></div></div>`:''}${s===3?`<div class="feedback no" style="margin-top:14px">"0" is a prefix of "01" ✗</div>`:''}`:
+  hufSvg([HA],{bits:true,maxw:560})+`<div class="qrow">${F_A.map(([c])=>`<span class="chip">${c} = ${CA[c]}</span>`).join('')}</div>${s>=5?'':`<div class="feedback ok" style="margin-top:8px">No code starts another code ✓</div>`}`,
+ notes:'Ask: is {0, 10, 110, 111} a prefix code? Yes. Is {1, 10, 11}? No: 1 is a prefix of 10 and 11.'});
+
+add({part:2,time:'12–20 min',title:'Build the Huffman tree yourself',steps:[
+ ['Start: every letter is a little tree with its count (a <b>min-priority queue</b>).'],
+ ['Rule: take the <b>two smallest</b>, join them under a new node = their sum.'],
+ ['Put the new node back. Repeat until <b>one tree</b> is left.'],
+ ['👉 Click two nodes to merge them. The smaller one goes on the left.','key']],
+ vis:()=>`<div id="lab-hA" style="width:100%"></div>`,mount:()=>mountLab('hA'),
+ notes:'Merges: 1 + 1 = 2 (C, D), then 2 + 2 = 4 (any two of B, R, CD), then 2 + 4 = 6, then 5 + 6 = 11. Ties give different trees, but every one costs 23 bits.'});
+
+add({part:2,time:'20–24 min',title:'Read the codes from the tree',steps:[
+ ['Label every <b>left</b> edge 0 and every <b>right</b> edge 1.'],
+ ['A letter\'s code = the bits on the path from the <b>root</b> to that letter.'],
+ ['Frequent <b>A</b> is near the top → short code <b>0</b>. Rare C and D are deep → long codes.'],
+ ['Total = Σ count × code length = 5×1 + 2×3 + 1×3 + 1×3 + 2×3 = <b>23 bits</b> (vs 33).','key']],
+ vis:s=>{const path=new Set();if(s>=2){let t=HA;for(const b of CA.B){t=b==='0'?t.l:t.r;path.add(t);}}
+  return hufSvg([HA],{bits:true,path,maxw:540})+`<table class="ctab" style="margin-top:6px"><tr><th>letter</th><th>count</th><th>code</th><th>bits</th></tr>${F_A.map(([c,w])=>`<tr><td>${c}</td><td>${w}</td><td><code>${s>=2?CA[c]:'?'}</code></td><td>${s>=4?`${w} × ${CA[c].length} = ${w*CA[c].length}`:''}</td></tr>`).join('')}</table>`;},
+ notes:'On step 2 the path to B is highlighted: right (1), right (1), left (0) → 110. Your lab tree may differ with ties; total is still 23.'});
+
+const ENC={w:'ABRACADABRA'};
+add({part:2,time:'24–28 min',title:'Encode: letters → bits',steps:[
+ ['To encode, replace each letter by its code.'],
+ ['👉 Pick a word. Watch the bits, and compare with fixed-length 3 bits per letter.'],
+ ['The encoded file is just the bits joined together. No separators needed (prefix code!).','key']],
+ vis:()=>`<div id="encLab" style="width:100%"></div>`,mount:mountEnc,
+ notes:'ABRACADABRA = 0 110 111 0 100 0 101 0 110 111 0 → 23 bits. RADAR = 111 0 101 0 111 → 11 bits vs 15.'});
+function mountEnc(){const el=$('#encLab');if(!el)return;const w=ENC.w,bits=[...w].map(c=>CA[c]).join('');
+ el.innerHTML=`<div class="row" style="margin-bottom:12px">${['ABRACADABRA','RADAR','CAB','BRA'].map(x=>`<button class="small-btn ${x===w?'on':''}" data-act="enc" data-w="${x}">${x}</button>`).join('')}</div>
+ <div class="row" style="gap:2px">${[...w].map(c=>`<div class="lt"><span class="s">${c}</span><span class="b">${CA[c]}</span></div>`).join('')}</div>
+ <div class="bits" style="margin-top:18px">${bits}</div>
+ <div class="row" style="margin-top:16px"><div class="box good"><div class="mid teal-text">Huffman</div><div class="big">${bits.length} bits</div></div><div class="box bad"><div class="mid pink-text">Fixed 3-bit</div><div class="big">${w.length*3} bits</div></div><div class="box win"><div class="mid amber-text">saved</div><div class="big">${Math.round((1-bits.length/(w.length*3))*100)}%</div></div></div>`;}
+
+const DEC={bits:'1001110110',i:0,out:'',node:HA,log:''};
+add({part:2,time:'28–33 min',title:'Decode: bits → letters',steps:[
+ ['Start at the <b>root</b>. Read one bit: 0 = go <b>left</b>, 1 = go <b>right</b>.'],
+ ['Reach a <b>leaf</b>? Write its letter, then jump back to the root.'],
+ ['👉 Press <b>Next bit ▶</b> to decode <b>1001110110</b>. What word is it?','key']],
+ vis:()=>`<div id="decLab" style="width:100%"></div>`,mount:mountDec,
+ notes:'1001110110 = 100 | 111 | 0 | 110 = C R A B. Because it is a prefix code, we never need to look ahead.'});
+function mountDec(){const el=$('#decLab');if(!el)return;const D=DEC,path=new Set();let t=HA,j=D.i;
+ // path from root to current node: replay bits since last leaf
+ const start=D.i-D.since;for(let k=start;k<D.i;k++){t=D.bits[k]==='0'?t.l:t.r;path.add(t);}
+ const done=D.i>=D.bits.length;
+ el.innerHTML=hufSvg([HA],{bits:true,path,cur:D.node,maxw:520})+
+ `<div class="bits" style="margin-top:6px">${[...D.bits].map((b,k)=>`<span class="${k<start?'d':k<D.i?'c':'u'}">${b}</span>`).join('')}</div>
+ <div class="qrow">Decoded: ${D.out?[...D.out].map(c=>`<span class="chip">${c}</span>`).join(''):'<span class="chip empty">…</span>'}</div>
+ <div class="feedback ${done?'ok':'hint'}" style="margin-top:6px">${done?`🎉 The word is <b>${D.out}</b>!`:D.log||'At the root. Read the first bit.'}</div>
+ <div class="ctl"><button class="small-btn" data-act="dec-reset">⏮ Reset</button><button class="small-btn go" data-act="dec-next" ${done?'disabled':''}>Next bit ▶</button><button class="small-btn" data-act="dec-all" ${done?'disabled':''}>Decode all ⏭</button></div>`;}
+function decReset(){Object.assign(DEC,{i:0,out:'',node:HA,log:'',since:0});}
+function decNext(){const D=DEC;if(D.i>=D.bits.length)return;const b=D.bits[D.i++];D.node=b==='0'?D.node.l:D.node.r;D.since++;
+ if(D.node.sym){D.out+=D.node.sym;D.log=`Bit ${b} → ${b==='0'?'left':'right'} → leaf <b>${D.node.sym}</b>! Write it, back to the root.`;D.node=HA;D.since=0;}
+ else D.log=`Bit ${b} → go ${b==='0'?'left':'right'}. Not a leaf yet, keep reading.`;}
+decReset();
+
+add({part:2,time:'33–37 min',title:'Why greedy works, and how fast',steps:[
+ ['Rare letters should get the <b>longest</b> codes (deepest leaves): they are used least.'],
+ ['So the <b>two rarest</b> letters can be siblings at the very bottom → merge them first.'],
+ ['Exchange argument (Week 10): swapping a rare deep letter with a frequent shallow one never helps.'],
+ ['n letters → <b>n − 1 merges</b>. With a min-heap each merge is O(log n).'],
+ ['📌 Huffman = greedy, optimal prefix code, time <b>O(n log n)</b>.','key']],
+ vis:s=>`<div style="width:100%">${s<=3?hufSvg([HA],{bits:true,hl:s>=2?[HA.r.l.id]:[],maxw:520})+`<div class="feedback ${s>=3?'ok':'hint'}" style="margin-top:8px">${s===1?'Deep leaves C, D (count 1) have the longest codes.':s===2?'C and D were merged first → siblings at the bottom.':'Moving A deeper and C higher would make the file longer.'}</div>`:
+  `<div class="row"><div class="box key"><div class="big">n − 1</div><div class="subtle">merges</div></div><div class="mid" style="align-self:center">×</div><div class="box key"><div class="big">O(log n)</div><div class="subtle">heap ops</div></div>${s>=5?`<div class="mid" style="align-self:center">=</div><div class="box win"><div class="big amber-text">O(n log n)</div></div>`:''}</div>`}</div>`,
+ notes:'Huffman codes are optimal among prefix codes that assign whole bits to single symbols.'});
+
+let pTab2='hB';
+add({part:2,time:'37–46 min',title:'Your turn: Huffman codes for new frequencies',steps:[
+ ['Letters and counts: <b>E 10 · T 7 · A 5 · O 3 · N 2</b> (27 letters).'],
+ ['Build the tree: always merge the <b>two smallest</b>.'],
+ ['Read each code from the tree (left 0, right 1).'],
+ ['Then compute the <b>total bits</b> = Σ count × code length. Compare with 27 × 3 = 81.','key']],
+ vis:()=>`<div id="lab-hB" style="width:100%"></div>`,mount:()=>mountLab('hB'),
+ notes:'Merges: 2 + 3 = 5, 5 + 5 = 10, 7 + 10 = 17, 10 + 17 = 27. Total = 5 + 10 + 17 + 27 = 59 bits (sum of merged weights) = 22 bits saved (27%).\nShortcut to teach: total bits = sum of all internal node weights.'});
+
+add({part:2,time:'46–50 min',title:'Huffman coding: summary',steps:[
+ ['Variable-length codes: <b>frequent</b> letters get <b>short</b> codes.'],
+ ['<b>Prefix code</b>: no code starts another → easy, unique decoding.'],
+ ['Build: repeatedly merge the <b>two smallest</b> weights (greedy, min-heap).'],
+ ['Codes = paths from the root (left 0, right 1). Time <b>O(n log n)</b>. Next week: <b>shortest paths</b>.','key']],
+ vis:s=>`<div style="width:100%"><div class="mid" style="margin-bottom:10px">✍ Exit ticket</div>${[['Is {0, 10, 110, 111} a prefix code?','Yes, no code starts another one.'],['Fixed-length code for 6 letters needs how many bits?','3 bits (2³ = 8 ≥ 6).'],['Which two nodes does Huffman merge each time?','The two with the smallest weights.'],['Time with a min-heap for n letters?','O(n log n).']].slice(0,s).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="eb${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="eb${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Week 13 wrap-up: MST (Prim, Kruskal) and Huffman are all greedy algorithms with proofs based on exchange arguments.'});
+
+/* ---------- engine ---------- */
+let cur=0,step=1;const seen=new Set([0]);
+const partSlides=p=>slides.map((s,i)=>[s,i]).filter(([s])=>s.part===p);
+function renderSlide(){const s=slides[cur],ps=partSlides(s.part),k=ps.findIndex(([,i])=>i===cur);
+ $('#slide').innerHTML=`<div class="head"><div class="kicker">Week 13 · Part ${s.part} · ${PARTS[s.part]} · slide ${k+1} of ${ps.length} · <span class="time">⏱ ${s.time}</span></div><h1 class="slide-title">${s.title}</h1></div>
+ <div class="body"><div class="panel" id="stepsPanel"></div><div class="panel vis" id="visPanel"></div></div>`;
+ $('#parts').innerHTML=[1,2].map(p=>`<button class="${p===s.part?'on':''}" data-act="part" data-p="${p}">Part ${p} · ${p===1?'MST':'Huffman'}</button>`).join('');
+ $('#dots').innerHTML=ps.map(([x,i],j)=>`<button class="${i===cur?'on':seen.has(i)?'seen':''}" data-act="jump" data-t="${i}" title="${esc(x.title)}">${j+1}</button>`).join('');
+ renderStep(true);}
+function renderStep(full){const s=slides[cur],n=s.steps.length,ps=partSlides(s.part),k=ps.findIndex(([,i])=>i===cur);
+ $('#stepsPanel').innerHTML=`<div class="stephead">Step ${step} of ${n}<div class="pips">${s.steps.map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div></div>
+ ${s.steps.slice(0,step).map(([t,kk],i)=>`<div class="step ${i===step-1?'new':''} ${kk?'key':''}"><span class="n">${i+1}</span><div>${t}</div></div>`).join('')}
+ <div class="more">${step<n?'Press <kbd>Space</kbd> for the next step':'✓ Slide complete. Press <kbd>Space</kbd> for the next slide'}</div>`;
+ if(full||!s.mount){$('#visPanel').innerHTML=s.vis(step);if(s.mount)s.mount();}
+ const last=step>=n&&cur===slides.length-1,nb=$('#nextButton');nb.disabled=last;nb.textContent=step<n?'Next step ▸':(slides[cur+1]&&slides[cur+1].part!==s.part?'Part 2 →':'Next slide →');nb.classList.toggle('slide',step>=n);
+ $('#prevButton').disabled=cur===0&&step===1;$('#pageCount').textContent=`Part ${s.part} · slide ${k+1}/${ps.length} · step ${step}/${n}`;}
+function next(){const n=slides[cur].steps.length;if(step<n){step++;renderStep(false);}else if(cur<slides.length-1){cur++;step=1;seen.add(cur);renderSlide();}}
+function prev(){if(step>1){step--;renderStep(false);}else if(cur>0){cur--;step=slides[cur].steps.length;renderSlide();}}
+function jump(i){cur=i;step=1;seen.add(i);renderSlide();}
+function fitDeck(){const r=Math.min(innerWidth/1600,innerHeight/900),d=$('#deck');d.style.position='absolute';d.style.left='50%';d.style.top='50%';d.style.transform=`translate(-50%,-50%) scale(${r})`;}
+function closeNotes(){$('#notesOverlay').classList.remove('open');}
+function toggleNotes(){const o=$('#notesOverlay');if(o.classList.contains('open'))return closeNotes();$('#notesPosition').textContent=`Part ${slides[cur].part} · ${slides[cur].time}`;$('#notesContent').textContent=slides[cur].notes;o.classList.add('open');}
+let cs=null,ca=0,ct=null;const ctext=()=>{const t=Math.floor((ca+(cs?Date.now()-cs:0))/1000);return '⏱ '+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function toggleClock(){const b=$('#timerBtn');if(cs){ca+=Date.now()-cs;cs=null;clearInterval(ct);b.classList.remove('running');}else{cs=Date.now();ct=setInterval(()=>b.textContent=ctext(),1000);b.classList.add('running');}b.textContent=ctext();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,key=b.dataset.key;
+ if(a==='next')return next();if(a==='prev')return prev();if(a==='jump')return jump(+b.dataset.t);if(a==='part')return jump(partSlides(+b.dataset.p)[0][1]);
+ if(a==='timer')return toggleClock();if(a==='notes')return toggleNotes();if(a==='close')return closeNotes();
+ if(a==='full'){if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();return;}
+ if(a==='reveal'){const n=document.getElementById(b.dataset.id);if(n)n.hidden=!n.hidden;return;}
+ if(a==='st-e'){const k=b.dataset.e;ST.sel.has(k)?ST.sel.delete(k):ST.sel.add(k);return mountST();}if(a==='st-reset'){ST.sel.clear();return mountST();}
+ if(a==='prim-e')return primPick(key,b.dataset.e);if(a==='prim-hint'){LABS[key].hint++;LABS[key].fb='';return mountLab(key);}if(a==='prim-reset'){primReset(LABS[key]);return mountLab(key);}
+ if(a==='k-add')return krusAct(key,'add');if(a==='k-skip')return krusAct(key,'skip');if(a==='k-hint'){LABS[key].hint++;LABS[key].fb='';return mountLab(key);}if(a==='k-reset'){krusReset(LABS[key]);return mountLab(key);}
+ if(a==='tab1'){pTab1=b.dataset.t;return mountAct1();}
+ if(a==='h-sel')return hufSel(key,b.dataset.id);if(a==='h-hint'){LABS[key].hint++;LABS[key].fb='';return mountLab(key);}if(a==='h-reset'){hufReset(LABS[key]);return mountLab(key);}
+ if(a==='h-total')return hufCheckTotal(false);if(a==='h-tshow')return hufCheckTotal(true);
+ if(a==='enc'){ENC.w=b.dataset.w;return mountEnc();}
+ if(a==='dec-next'){decNext();return mountDec();}if(a==='dec-all'){while(DEC.i<DEC.bits.length)decNext();return mountDec();}if(a==='dec-reset'){decReset();return mountDec();}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();return toggleNotes();}
+ const ae=document.activeElement;
+ if(ae&&ae.classList.contains('ans')){if(ev.key==='Enter'){ev.preventDefault();return hufCheckTotal(false);}if(ev.key==='Escape'){ae.blur();return;}if(ev.key!=='PageDown'&&ev.key!=='PageUp')return;}
+ if(ev.key==='Escape')return closeNotes();
+ if($('#notesOverlay').classList.contains('open'))return;
+ if(ev.key==='ArrowRight'||ev.key==='PageDown'||ev.key===' '){ev.preventDefault();return next();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){ev.preventDefault();return prev();}
+ if(ev.key.toLowerCase()==='f'){ev.preventDefault();if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();}});
+addEventListener('resize',fitDeck);document.addEventListener('fullscreenchange',fitDeck);fitDeck();renderSlide();
+</script>
+</body>
+</html>

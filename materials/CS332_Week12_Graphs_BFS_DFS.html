@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e21">
+<title>CS332 Week 12 | Graphs, BFS &amp; DFS</title>
+<style>
+:root{color-scheme:dark;--bg:#080f24;--ink:#eef6ff;--muted:#abc1d7;--teal:#45e3c2;--amber:#ffcc77;--pink:#ff8fa8;--purple:#b7a0ff;--blue:#7cc4ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#030814;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+#deck{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse 950px 620px at 92% -10%,#16365a 0%,transparent 60%),radial-gradient(ellipse 700px 480px at 0% 100%,#133243 0%,transparent 60%),var(--bg);box-shadow:0 24px 90px #0009;border:1px solid #29354c}
+.topbar{position:absolute;top:0;left:0;right:0;height:76px;padding:0 40px 0 48px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #ffffff20;background:#071126b5;z-index:3}
+.brand{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#7cc4ff,#45e3c2);color:#05142c;display:grid;place-items:center;font-weight:1000;font-size:18px}.course{font-size:17px;font-weight:900;letter-spacing:.06em}.course-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:6px;margin-left:auto}.dots button{width:30px;height:30px;border-radius:50%;border:1px solid #5a708c;background:#172541;color:#cfe0f5;font-weight:900;font-size:13px}.dots button.on{background:#7cc4ff;border-color:#7cc4ff;color:#05142c}.dots button.seen{border-color:#4f8fc4}
+.small-btn{border:1px solid #5a708c;background:#172541;border-radius:10px;color:var(--ink);font-size:16px;font-weight:850;padding:9px 14px;min-height:40px}.small-btn:hover{border-color:var(--teal)}.small-btn.blue{background:#7cc4ff;border-color:#7cc4ff;color:#05142c}.small-btn.warning{border-color:#c38b59;color:#ffda9b}.small-btn.hintb{border-color:var(--amber);color:var(--amber)}.small-btn.on{background:#285d5c;border-color:var(--teal);color:#dffff7}.small-btn:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+#timerBtn{font-variant-numeric:tabular-nums;min-width:92px}#timerBtn.running{border-color:var(--amber);color:var(--amber)}
+#slide{position:absolute;inset:92px 56px 92px;display:flex;flex-direction:column;min-height:0;z-index:1}
+.head{animation:rise .35s ease both}@keyframes rise{from{transform:translateY(10px)}}
+.kicker{color:var(--blue);font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}.kicker .time{color:var(--amber)}
+.slide-title{font-size:46px;line-height:1.08;font-weight:930;letter-spacing:-1.4px;margin:0 0 16px}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:.84fr 1.16fr;gap:22px}
+.panel{border:1px solid #ffffff26;background:linear-gradient(152deg,#192842e6,#101b34eb);border-radius:22px;padding:20px 24px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase}.pips{display:flex;gap:6px}.pips i{width:28px;height:9px;border-radius:5px;background:#33496a}.pips i.on{background:var(--blue)}
+.step{display:flex;gap:14px;align-items:flex-start;border:1px solid #2c4867;background:#14233b;border-radius:16px;padding:12px 16px;margin-bottom:10px;font-size:21px;line-height:1.4;color:#dbe7f5}.step .n{flex:0 0 34px;height:34px;border-radius:10px;background:#285d5c;color:#a6ffeb;display:grid;place-items:center;font-weight:900;font-size:17px;margin-top:1px}.step b{color:#fff}.step.new{border-color:var(--amber);background:#2d2a25;animation:pop .35s ease}.step.new .n{background:#ffcc77;color:#2a1c05}@keyframes pop{from{transform:translateX(-8px)}}
+.step.key{border-color:#4f8fc4;background:#15304f}.step.key .n{background:#7cc4ff;color:#05142c}
+.more{margin-top:auto;font-size:16px;color:var(--muted);font-weight:800;display:flex;align-items:center;gap:8px}.more kbd{border:1px solid #5a708c;border-radius:6px;padding:2px 8px;background:#172541;color:#fff;font-family:inherit}
+.vis{align-items:center;justify-content:center}
+.big{font-size:42px;font-weight:1000;letter-spacing:-1px}.huge{font-size:60px;font-weight:1000;letter-spacing:-2px}.mid{font-size:24px;font-weight:850}
+.teal-text{color:var(--teal)}.amber-text{color:var(--amber)}.pink-text{color:var(--pink)}.blue-text{color:var(--blue)}.subtle{color:var(--muted)}
+.box{border-radius:16px;padding:12px 16px;border:2px solid #3c5675;background:#16253d;text-align:center}.box.good{border-color:var(--teal);background:#143c3d}.box.bad{border-color:var(--pink);background:#3b273b}.box.key{border-color:var(--blue);background:#15304f}.box.win{border-color:var(--amber);background:#4f4024;box-shadow:0 0 0 4px #ffcc7733}
+.row{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.formula{font-family:"Cascadia Code",Consolas,monospace;font-size:22px;font-weight:700;padding:10px 18px;border-radius:14px;background:#15304f;border:2px solid #4f8fc4;color:#e6f3ff;text-align:center}
+.feedback{border-radius:14px;border:1px solid #476984;background:#172c46;padding:10px 15px;font-size:19px;line-height:1.42;color:#e4f1ff;width:100%}.feedback.ok{border-color:var(--teal);background:#143c3d}.feedback.no{border-color:var(--pink);background:#3b273b}.feedback.hint{border-color:var(--amber);background:#3d3126}.feedback b{color:#fff}
+.qcard{display:flex;align-items:center;gap:14px;border:1px solid #3c5675;background:#16253d;border-radius:14px;padding:10px 14px;margin-bottom:9px;width:100%}.qcard .q{flex:1;font-size:19px;font-weight:800}.qcard .ans{font-size:16px;color:#d1dded;margin-top:4px;font-weight:600}
+.gridtab{border-collapse:separate;border-spacing:4px;margin:0 auto}.gridtab td{width:42px;height:30px;text-align:center;border:2px solid #3c5675;background:#16253d;border-radius:8px;font-weight:950;font-size:17px}.gridtab th{color:var(--muted);font-size:15px;font-weight:900}
+.gridtab td.one{border-color:#2ca692;background:#16413d;color:#cffff4}.gridtab td.zero{color:#5d7591}.gridtab td.diag{background:#0d1a2e;color:#33496a;border-color:#1f2d44}.gridtab td.click{cursor:pointer}.gridtab td.click:hover{border-color:var(--amber)}.gridtab td.hl{border-color:var(--purple)}.gridtab td.chg{border-color:var(--amber);background:#4f4024;color:#ffe2a6}
+.adjlist{font-family:"Cascadia Code",Consolas,monospace;font-size:18px;line-height:1.5;background:#081326;border:1px solid #43536d;border-radius:12px;padding:10px 14px;white-space:pre;min-width:250px}.adjlist .hl{color:var(--purple);font-weight:900}
+.qrow{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:18px;font-weight:900;color:var(--muted)}
+.qbox{min-width:44px;height:42px;padding:0 8px;border-radius:10px;display:inline-grid;place-items:center;font-weight:950;font-size:21px;border:2px solid #ffcc77;background:#4f4024;color:#ffe2a6}.qbox.done{border-color:#45e3c2;background:#16413d;color:#cffff4}.qbox.empty{border-style:dashed;border-color:#5d7591;background:none;color:#5d7591}
+.legend{display:flex;gap:14px;justify-content:center;font-size:15px;color:var(--muted);font-weight:800;margin-top:4px;flex-wrap:wrap}.legend i{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:5px;vertical-align:-2px;border:2px solid}
+.ctl{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:8px}.ctl .cnt{font-size:16px;color:var(--muted);font-weight:900;min-width:90px;text-align:center}
+.cmptab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px}.cmptab th{font-size:21px;text-align:left;padding:4px 10px}.cmptab td{background:#16253d;padding:8px 10px;border-top:1px solid #3c5675;border-bottom:1px solid #3c5675}.cmptab td:first-child{color:var(--muted);font-weight:900;border-left:1px solid #3c5675;border-radius:10px 0 0 10px;width:170px}.cmptab td:last-child{border-right:1px solid #3c5675;border-radius:0 10px 10px 0}
+.footer{position:absolute;bottom:0;left:0;right:0;height:76px;padding:0 56px;display:flex;align-items:center;gap:15px;border-top:1px solid #ffffff27;background:#071126e8;z-index:3}.foot-hint{color:#9bb3cb;font-size:15px;margin-right:auto}.page-count{color:#d5ebfa;font-size:16px;font-weight:850;min-width:150px;text-align:center}.nav-button{height:50px;min-width:130px;font-size:18px;font-weight:900;border-radius:12px;color:var(--ink);border:1px solid #617c9d;background:#1a2d4d}.nav-button.next{color:#05142c;background:#7cc4ff;border-color:#7cc4ff;min-width:190px}.nav-button.next.slide{background:#45e3c2;border-color:#45e3c2;color:#05142c}.nav-button:disabled{opacity:.35}
+.overlay{position:absolute;inset:0;background:#030a19e9;z-index:10;display:none;align-items:center;justify-content:center;padding:72px}.overlay.open{display:flex}.overlay-panel{width:100%;height:100%;background:#15213a;border:1px solid #7b9db2;border-radius:25px;padding:35px 45px;display:flex;flex-direction:column;gap:18px}.overlay-head{display:flex;align-items:center;gap:22px}.overlay-head h2{font-size:34px;margin:0}.notes-content{font-size:25px;line-height:1.58;white-space:pre-line;color:#dbeaf9;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck" role="application" aria-label="Week 12: graphs, BFS and DFS">
+ <header class="topbar"><div class="brand">CS</div><div><div class="course">CS332 · WEEK 12 · GRAPHS, BFS &amp; DFS</div><div class="course-sub">Air University · Graph representation, breadth-first and depth-first search · press Space for the next step</div></div><div class="dots" id="dots"></div><button class="small-btn" id="timerBtn" data-act="timer">⏱ 00:00</button><button class="small-btn" data-act="notes" title="Tutor notes (Ctrl+Shift+P)">☼ Notes</button><button class="small-btn" data-act="full" title="Full screen (F)">⛶</button></header>
+ <main id="slide" aria-live="polite"></main>
+ <footer class="footer"><div class="foot-hint"><b>Space</b> or <b>→</b> = next step &nbsp;·&nbsp; <b>←</b> = back &nbsp;·&nbsp; dots at the top jump to a slide</div><div class="page-count" id="pageCount"></div><button class="nav-button" id="prevButton" data-act="prev">← Back</button><button class="nav-button next" id="nextButton" data-act="next">Next step ▸</button></footer>
+ <div id="notesOverlay" class="overlay" aria-hidden="true"><div class="overlay-panel"><div class="overlay-head"><h2>Tutor notes</h2><div style="margin-left:auto;color:var(--muted)" id="notesPosition"></div><button class="small-btn" data-act="close">✕ Close</button></div><div id="notesContent" class="notes-content"></div></div></div>
+</div>
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= graph drawing ================= */
+const VC={norm:['#1e3d5c','#8fbfdd','#fff'],seen:['#4f4024','#ffcc77','#ffe2a6'],cur:['#ffcc77','#ffffff','#2a1c05'],done:['#16413d','#45e3c2','#cffff4'],sel:['#3a2f6e','#b7a0ff','#fff'],nb:['#4f4024','#ffcc77','#fff'],dim:['#121c30','#33496a','#5d7591'],c1:['#3a2f6e','#b7a0ff','#fff'],c2:['#16413d','#45e3c2','#fff'],c3:['#5b3348','#ff8fa8','#fff'],hint:['#ffcc77','#ffffff','#2a1c05']};
+const EC={norm:['#5f88a6',4],tree:['#45e3c2',7],hl:['#ffcc77',7],dim:['#26354f',3],sel:['#b7a0ff',6]};
+const ek=(u,v)=>u<v?u+v:v+u;
+function svgGraph(o){const {pos,edges,vs={},es={},labels={},weights=false,directed=false,act=null,W=700,H=400,r=30,maxw=600}=o;
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${maxw}px;display:block;margin:0 auto">`;
+ if(directed)g+=`<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="#cfe0f5"/></marker></defs>`;
+ for(const [u,v,w] of edges){const [x1,y1]=pos[u],[x2,y2]=pos[v],[col,sw]=EC[es[ek(u,v)]||'norm'];let ax=x1,ay=y1,bx=x2,by=y2;
+  if(directed){const dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy);ax=x1+dx/L*r;ay=y1+dy/L*r;bx=x2-dx/L*(r+5);by=y2-dy/L*(r+5);}
+  g+=`<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${directed?'marker-end="url(#arr)"':''}/>`;
+  if(weights&&w!=null){const mx=(x1+x2)/2,my=(y1+y2)/2;g+=`<rect x="${mx-19}" y="${my-16}" width="38" height="32" rx="8" fill="#0d1a2e" stroke="#ffcc77" stroke-width="2"/><text x="${mx}" y="${my+7}" text-anchor="middle" font-size="19" font-weight="900" fill="#ffcc77">${w}</text>`;}}
+ for(const v of Object.keys(pos)){const [x,y]=pos[v],[f,s,t]=VC[vs[v]||'norm'];
+  g+=`<g ${act?`data-act="${act}" data-v="${v}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="26" font-weight="1000" fill="${t}">${v}</text></g>`;
+  if(labels[v]!=null)g+=`<text x="${x}" y="${y+r+24}" text-anchor="middle" font-size="20" font-weight="900" fill="#ffcc77">${labels[v]}</text>`;}
+ return g+'</svg>';}
+function adjOf(V,edges){const a={};V.forEach(v=>a[v]=[]);edges.forEach(([u,v])=>{a[u].push(v);a[v].push(u);});V.forEach(v=>a[v].sort());return a;}
+
+/* main graph */
+const POS1={A:[90,200],B:[250,80],C:[250,310],D:[450,80],E:[450,310],F:[610,200]};
+const E1=[['A','B',4],['A','C',2],['B','D',5],['C','D',8],['C','E',10],['D','F',2],['E','F',3]];
+const V1=Object.keys(POS1),ADJ1=adjOf(V1,E1);
+/* practice graph */
+const POS2={S:[80,200],B:[250,90],D:[250,310],A:[440,50],C:[440,200],E:[440,350],F:[620,270]};
+const E2=[['S','B'],['S','D'],['B','A'],['B','C'],['D','C'],['D','E'],['C','F'],['E','F']];
+const ADJ2=adjOf(Object.keys(POS2),E2);
+/* components graph */
+const POS3={A:[90,110],B:[240,60],C:[180,250],D:[360,90],E:[480,190],F:[380,320],G:[580,70],H:[630,290]};
+const E3=[['A','B'],['B','C'],['A','C'],['D','E'],['E','F'],['G','H']];
+const ADJ3=adjOf(Object.keys(POS3),E3);
+
+/* ================= BFS / DFS traces ================= */
+function bfsFrames(adj,s){const F=[],dist={},par={},st={},order=[],q=[s];dist[s]=0;st[s]='seen';
+ const snap=(cur,msg)=>F.push({cur,msg,q:[...q],dist:{...dist},par:{...par},st:{...st},order:[...order]});
+ snap(null,`Start at <b>${s}</b>: dist[${s}] = 0. Put ${s} in the queue.`);
+ while(q.length){const u=q.shift();order.push(u);st[u]='cur';const parts=[];
+  for(const v of adj[u]){if(dist[v]===undefined){dist[v]=dist[u]+1;par[v]=u;st[v]='seen';q.push(v);parts.push(`<b>${v}</b> is new → dist ${dist[v]}, join the back`);}else parts.push(`${v} already seen`);}
+  snap(u,`Take <b>${u}</b> from the front. ${parts.join(' · ')}.`);st[u]='done';}
+ snap(null,`Queue is empty → <b>BFS done!</b> Visit order: ${order.join(' → ')}`);return F;}
+function dfsEvents(adj,s){const ev=[],seen=new Set(),stack=[],order=[],par={};
+ (function go(v,p){seen.add(v);stack.push(v);order.push(v);if(p)par[v]=p;ev.push({t:'v',v,p,stack:[...stack],order:[...order],par:{...par}});
+  for(const w of adj[v])if(!seen.has(w))go(w,v);
+  stack.pop();ev.push({t:'f',v,stack:[...stack],order:[...order],par:{...par}});})(s,null);return ev;}
+function dfsFrames(adj,s){const ev=dfsEvents(adj,s),F=[],fin=new Set();
+ for(let i=0;i<ev.length;i++){const e=ev[i];
+  if(e.t==='v')F.push({cur:e.v,stack:e.stack,order:e.order,par:e.par,fin:new Set(fin),msg:e.p?`From <b>${e.p}</b>, go deeper to its first unvisited neighbour <b>${e.v}</b> (#${e.order.length}). Push ${e.v}.`:`Start at <b>${e.v}</b> (#1). Push it on the stack.`});
+  else{const grp=[];let j=i;while(j<ev.length&&ev[j].t==='f'){grp.push(ev[j].v);fin.add(ev[j].v);j++;}const last=ev[j-1];i=j-1;
+   F.push({cur:last.stack.at(-1)||null,stack:last.stack,order:last.order,par:last.par,fin:new Set(fin),msg:`${grp.join(', ')}: no unvisited neighbours → <b>backtrack</b> (pop). `+(last.stack.length?`Back at <b>${last.stack.at(-1)}</b>.`:`Stack empty → <b>DFS done!</b> Order: ${last.order.join(' → ')}`)});}}
+ return F;}
+const TR={bfs:{F:bfsFrames(ADJ1,'A'),i:0},dfs:{F:dfsFrames(ADJ1,'A'),i:0}};
+const treeEs=par=>{const es={};for(const v in par)es[ek(v,par[v])]='tree';return es;};
+const boxes=(arr,cls='')=>arr.length?arr.map(x=>`<span class="qbox ${cls}">${x}</span>`).join(''):'<span class="qbox empty">empty</span>';
+
+/* ================= slides ================= */
+const slides=[];const add=o=>slides.push(o);
+let vocabSel='C';
+
+/* 1 */
+add({time:'00–03 min',title:'What is a graph?',steps:[
+ ['A <b>graph</b> = <b>things</b> + the <b>connections</b> between them.'],
+ ['The things are <b>vertices</b> (V). The connections are <b>edges</b> (E).'],
+ ['We write <b>G = (V, E)</b>. Here V = {A, B, C, D, E, F} and there are 7 edges.'],
+ ['This week: <b>store</b> a graph in memory, then <b>explore</b> it with BFS and DFS.','key']],
+ vis:s=>s===1?`<div class="row">${[['🗺️','Cities','roads'],['👥','People','friendships'],['🌐','Web pages','links'],['✈️','Airports','flights']].map(([e,a,b])=>`<div class="box" style="width:165px"><div class="huge" style="font-size:52px">${e}</div><div class="mid" style="font-size:20px">${a}</div><div class="subtle" style="font-size:16px">+ ${b}</div></div>`).join('')}</div>`:
+  svgGraph({pos:POS1,edges:s===2?[]:E1})+(s===2?`<div class="mid" style="text-align:center;margin-top:10px">6 vertices · <span class="subtle">edges next…</span></div>`:`<div class="formula" style="margin-top:12px">G = (V, E) · |V| = 6 · |E| = 7</div>`),
+ notes:'Ask for examples from students: Google Maps, Facebook friends, course prerequisites, computer networks. All are graphs.'});
+
+/* 2 vocab */
+add({time:'03–07 min',title:'Graph words you need',steps:[
+ ['<b>Vertex</b> (node) = a circle. <b>Edge</b> = a line joining two vertices.'],
+ ['<b>Neighbours</b>: vertices joined by an edge. <b>Degree</b> = how many neighbours. 👉 <b>Click any vertex!</b>'],
+ ['<b>Path</b>: a walk along edges, e.g. A → B → D → F (length 3).'],
+ ['<b>Cycle</b>: a path that comes back to its start, e.g. A → B → D → C → A.'],
+ ['<b>Connected</b>: there is a path between <b>every</b> pair of vertices. This graph is connected ✓','key']],
+ vis:s=>{let vs={},es={},info='';
+  if(s===2){vs[vocabSel]='sel';ADJ1[vocabSel].forEach(v=>{vs[v]='nb';es[ek(vocabSel,v)]='hl';});info=`Neighbours of <b>${vocabSel}</b>: ${ADJ1[vocabSel].join(', ')} · degree = <b class="amber-text">${ADJ1[vocabSel].length}</b>`;}
+  if(s===3){['A','B','D','F'].forEach(v=>vs[v]='nb');[['A','B'],['B','D'],['D','F']].forEach(([u,v])=>es[ek(u,v)]='hl');info='Path A → B → D → F · 3 edges';}
+  if(s===4){['A','B','D','C'].forEach(v=>vs[v]='sel');[['A','B'],['B','D'],['D','C'],['C','A']].forEach(([u,v])=>es[ek(u,v)]='sel');info='Cycle A → B → D → C → A';}
+  if(s===5){V1.forEach(v=>vs[v]='done');info='Every vertex can reach every other ✓';}
+  return svgGraph({pos:POS1,edges:E1,vs,es,act:s===2?'vsel':null})+`<div class="feedback ${s===1?'':'hint'}" style="margin-top:12px;text-align:center">${s===1?'6 vertices (circles) · 7 edges (lines)':info}</div>`;},
+ notes:'On step 2 let students click. Degrees: A 2, B 2, C 3, D 3, E 2, F 2. Sum = 14 = 2 × 7 edges (handshake rule: every edge adds 2 to the total degree).'});
+
+/* 3 types */
+const DIRE=E1.map(([u,v,w])=>[u,v,w]);
+add({time:'07–10 min',title:'Three kinds of graphs',steps:[
+ ['<b>Undirected</b>: edges go <b>both ways</b>. Friendship: if A knows B, B knows A.'],
+ ['<b>Directed</b> (digraph): edges are <b>one-way arrows</b>. Social-media follows, one-way streets.'],
+ ['<b>Weighted</b>: every edge has a <b>number</b>: distance, time or cost.'],
+ ['A graph can be <b>both</b>: a road map with one-way streets <b>and</b> kilometres = directed + weighted.','key']],
+ vis:s=>svgGraph({pos:POS1,edges:DIRE,directed:s===2||s===4,weights:s>=3})+`<div class="row" style="margin-top:10px">${['Undirected','Directed','Weighted','Directed + weighted'].map((t,i)=>`<div class="box ${i===s-1?'win':''}" style="font-size:18px;font-weight:900;padding:8px 12px">${t}</div>`).join('')}</div>`,
+ notes:'Weighted graphs come back in Week 13 (MST) and Week 14 (shortest paths). BFS and DFS this week ignore weights.'});
+
+/* 4 representation lab */
+const REP={E:new Set(E1.map(([u,v])=>ek(u,v))),sel:null,last:null,fb:''};
+add({time:'10–15 min',title:'Storing a graph: matrix and list',steps:[
+ ['<b>Adjacency matrix</b>: a V × V table. <b>M[u][v] = 1</b> if there is an edge u–v, else 0.'],
+ ['Undirected graph → the matrix is <b>symmetric</b>: M[u][v] = M[v][u] (a mirror across the diagonal).'],
+ ['<b>Adjacency list</b>: each vertex keeps a list of its <b>neighbours</b>.'],
+ ['👉 Try it: click <b>two vertices</b> (or a matrix cell) to add or remove an edge. Both views update.','key']],
+ vis:()=>`<div id="repLab" style="width:100%"></div>`,mount:mountRep,
+ notes:'Activity "represent the same graph in multiple forms": add edge B–E and ask a student to say which TWO matrix cells change and which TWO lists change.'});
+function mountRep(){const el=$('#repLab');if(!el)return;const edges=[...REP.E].map(k=>[k[0],k[1]]),adj=adjOf(V1,edges),vs={};if(REP.sel){vs[REP.sel]='sel';}
+ const chg=(u,v)=>REP.last&&((REP.last[0]===u&&REP.last[1]===v)||(REP.last[0]===v&&REP.last[1]===u));
+ let m=`<table class="gridtab"><tr><th></th>${V1.map(v=>`<th>${v}</th>`).join('')}</tr>`;
+ V1.forEach(u=>{m+=`<tr><th class="${u===REP.sel?'blue-text':''}">${u}</th>`;V1.forEach(v=>{const on=REP.E.has(ek(u,v));m+=u===v?`<td class="diag">0</td>`:`<td class="click ${chg(u,v)?'chg':on?'one':'zero'} ${REP.sel&&(u===REP.sel||v===REP.sel)&&!chg(u,v)?'hl':''}" data-act="mcell" data-u="${u}" data-v="${v}">${on?1:0}</td>`;});m+='</tr>';});m+='</table>';
+ const list=V1.map(v=>`<span class="${v===REP.sel||(REP.last&&REP.last.includes(v))?'hl':''}">${v} → ${adj[v].join(', ')||'∅'}</span>`).join('\n');
+ el.innerHTML=`<div class="row" style="align-items:center;flex-wrap:nowrap">${`<div style="flex:1">${svgGraph({pos:POS1,edges,vs,act:'rsel',maxw:370})}</div>`}<div class="adjlist">${list}</div></div>
+ <div style="margin-top:10px">${m}</div>
+ <div class="feedback ${REP.fb?'hint':''}" style="margin-top:10px">${REP.fb||(REP.sel?`Selected <b>${REP.sel}</b>. Now click another vertex to add/remove an edge.`:`${REP.E.size} edges → matrix has <b>${REP.E.size*2}</b> ones (each edge appears twice).`)}</div>
+ <div class="ctl"><button class="small-btn" data-act="rep-reset">↺ Original graph</button></div>`;}
+function repToggle(u,v){const k=ek(u,v);const had=REP.E.has(k);had?REP.E.delete(k):REP.E.add(k);REP.last=[u,v];REP.sel=null;REP.fb=`${had?'Removed':'Added'} edge <b>${u}–${v}</b>: 2 matrix cells change (amber) and 2 lists change.`;mountRep();}
+
+/* 5 compare */
+const CMP=[['Memory','V² cells','V + E entries'],['Is u–v an edge?','O(1): look at one cell','O(degree): scan u\'s list'],['List all neighbours of u','O(V): read a whole row','O(degree): just the list'],['Best for','dense graphs (many edges)','sparse graphs (few edges)']];
+add({time:'15–18 min',title:'Matrix or list? Which is better?',steps:[
+ ['<b>Memory</b>: the matrix always needs V² cells. The list needs only V + E.'],
+ ['<b>Is there an edge u–v?</b> Matrix: one look, O(1). List: scan u\'s list.'],
+ ['<b>All neighbours of u?</b> Matrix: read a whole row, O(V). List: just the list.'],
+ ['Matrix is good for <b>dense</b> graphs; list is good for <b>sparse</b> graphs.'],
+ ['Example: 1 million users × 100 friends each. Matrix = 10¹² cells 😱. List ≈ 2 × 10⁸ entries ✓ → <b>lists win</b> for real graphs.','key']],
+ vis:s=>`<table class="cmptab"><tr><th></th><th>Adjacency matrix</th><th>Adjacency list</th></tr>${CMP.slice(0,Math.min(4,s)).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
+ ${s>=5?`<div class="row" style="margin-top:16px;width:100%"><div class="box bad" style="flex:1"><div class="mid pink-text">Matrix</div><div class="big">10¹²</div><div class="subtle">cells</div></div><div class="box good" style="flex:1"><div class="mid teal-text">List</div><div class="big">≈ 2 × 10⁸</div><div class="subtle">entries</div></div></div>`:''}`,
+ notes:'BFS and DFS are O(V + E) with adjacency lists, but O(V²) with a matrix (each vertex scans a whole row).'});
+
+/* 6 why search */
+add({time:'18–21 min',title:'Exploring a graph: two strategies',steps:[
+ ['<b>Graph search</b> = visit every vertex we can reach from a start, in a smart order.'],
+ ['Uses: find a path, fewest hops, is the network connected?, web crawlers, maze solving.'],
+ ['🌊 <b>BFS</b> (breadth-first) = ripples in a pond: spread <b>level by level</b>. Uses a <b>queue</b>.'],
+ ['🧗 <b>DFS</b> (depth-first) = a maze explorer: go <b>as deep as possible</b>, then backtrack. Uses a <b>stack</b>.'],
+ ['Golden rule for both: <b>mark vertices as visited</b>, so nothing is processed twice.','key']],
+ vis:s=>s<=2?`<div class="row">${['🛣️ find a path','🔢 fewest hops','🔗 connected?','🕷️ web crawler','🌀 maze'].map((t,i)=>`<div class="box ${s===2?'win':''}" style="font-size:20px;font-weight:900;opacity:${s===2||i===0?1:.35}">${t}</div>`).join('')}</div>`:
+  `<div class="row" style="width:100%"><div class="box ${s===3?'win':'key'}" style="flex:1"><div class="huge">🌊</div><div class="mid">BFS · Queue</div><div class="subtle" style="font-size:18px;margin:8px 0">first in, first out</div><div class="qrow">out ◀ ${boxes(['B','C','D'])} ◀ in</div></div>${s>=4?`<div class="box ${s===4?'win':'key'}" style="flex:1"><div class="huge">🧗</div><div class="mid">DFS · Stack</div><div class="subtle" style="font-size:18px;margin:8px 0">last in, first out</div><div class="qrow">bottom ${boxes(['A','B','D'])} top ⇅</div></div>`:''}</div>${s>=5?`<div class="feedback ok" style="margin-top:16px;text-align:center">✓ visited = a checklist. Each vertex is processed <b>once</b>.</div>`:''}`,
+ notes:'Queue = a line at the bank: the first to arrive is served first. Stack = a pile of plates: the last one placed is taken first.'});
+
+/* 7 BFS lab */
+add({time:'21–27 min',title:'BFS step by step',steps:[
+ ['Start at <b>A</b>: put it in the queue. Then repeat until the queue is empty:'],
+ ['① Take the vertex at the <b>front</b> of the queue.'],
+ ['② Each <b>new</b> neighbour: dist = dist + 1, then join the <b>back</b> of the queue.'],
+ ['👉 Press <b>Next ▶</b> under the graph to run BFS one move at a time. Neighbours are checked alphabetically.','key']],
+ vis:()=>`<div id="trav-bfs" style="width:100%"></div>`,mount:()=>mountTrav('bfs'),
+ notes:'Final: order A B C D E F; dist A0 B1 C1 D2 E2 F3; parents B←A, C←A, D←B, E←C, F←D. Ask students to PREDICT each next move before clicking.'});
+
+/* 8 BFS shortest path */
+const BF=TR.bfs.F.at(-1);
+add({time:'27–30 min',title:'BFS finds the shortest path',steps:[
+ ['BFS visits vertices in order of <b>distance</b> (number of edges) from A.'],
+ ['Level 0: A · Level 1: B, C · Level 2: D, E · Level 3: F.'],
+ ['Each vertex remembers its <b>parent</b> (who found it). Those edges form the <b>BFS tree</b>.'],
+ ['Path to F: follow parents back: F → D → B → A. Reverse it: <b>A → B → D → F</b>.'],
+ ['📌 In an <b>unweighted</b> graph, BFS gives the <b>shortest path</b> (fewest edges). Time = <b>O(V + E)</b>.','key']],
+ vis:s=>{const lv={A:0,B:1,C:1,D:2,E:2,F:3},col=['sel','nb','done','c3'],vs={},es=s>=3?treeEs(BF.par):{};
+  V1.forEach(v=>vs[v]=s>=2?col[lv[v]]:'norm');if(s>=4){[['A','B'],['B','D'],['D','F']].forEach(([u,v])=>es[ek(u,v)]='hl');}
+  const labels={};V1.forEach(v=>labels[v]=s>=2?'level '+lv[v]:'d='+lv[v]);
+  return svgGraph({pos:POS1,edges:E1,vs,es,labels})+(s>=3?`<div class="qrow" style="margin-top:8px">parent: ${['B','C','D','E','F'].map(v=>`<span class="qbox done" style="font-size:17px">${v}←${BF.par[v]}</span>`).join('')}</div>`:'')+(s>=4?`<div class="formula" style="margin-top:10px">shortest A → F = A → B → D → F (3 edges)</div>`:'');},
+ notes:'Why shortest? BFS finishes ALL vertices at distance k before any at distance k + 1, so the first time we reach a vertex is via the fewest edges. Not true for weighted graphs: that needs Dijkstra (Week 14).'});
+
+/* 9 DFS lab */
+add({time:'30–36 min',title:'DFS step by step',steps:[
+ ['Start at <b>A</b>: push it on the stack.'],
+ ['① From the vertex on <b>top</b>, go to its first <b>unvisited</b> neighbour and push it: go <b>deeper</b>.'],
+ ['② No unvisited neighbour? <b>Backtrack</b>: pop it off the stack.'],
+ ['👉 Press <b>Next ▶</b> to run DFS. Compare its order with BFS!','key']],
+ vis:()=>`<div id="trav-dfs" style="width:100%"></div>`,mount:()=>mountTrav('dfs'),
+ notes:'Order A B D C E F (BFS was A B C D E F). The stack here is the recursion call stack. DFS tree edges: A–B, B–D, D–C, C–E, E–F.'});
+function mountTrav(k){const el=$('#trav-'+k);if(!el)return;const T=TR[k],f=T.F[T.i],vs={},labels={};
+ if(k==='bfs'){for(const v in f.st)vs[v]=f.st[v];for(const v in f.dist)labels[v]='d='+f.dist[v];}
+ else{f.order.forEach((v,i)=>{labels[v]='#'+(i+1);vs[v]=f.fin.has(v)?'done':'seen';});if(f.cur)vs[f.cur]='cur';}
+ el.innerHTML=svgGraph({pos:POS1,edges:E1,vs,es:treeEs(f.par),labels,maxw:540})+
+ `<div class="legend"><span><i style="border-color:#8fbfdd"></i>not seen</span><span><i style="border-color:#ffcc77;background:#4f4024"></i>${k==='bfs'?'in queue':'on stack'}</span><span><i style="border-color:#fff;background:#ffcc77"></i>current</span><span><i style="border-color:#45e3c2;background:#16413d"></i>finished</span></div>
+ <div class="qrow">${k==='bfs'?`Queue: front ▶ ${boxes(f.q)} ◀ back`:`Stack: bottom ▶ ${boxes(f.stack)} ◀ top`}</div>
+ <div class="qrow">Visit order: ${boxes(f.order,'done')}</div>
+ <div class="feedback ${T.i===T.F.length-1?'ok':'hint'}" style="margin-top:8px">${f.msg}</div>
+ <div class="ctl"><button class="small-btn" data-act="tr-reset" data-k="${k}">⏮ Reset</button><button class="small-btn" data-act="tr-prev" data-k="${k}" ${T.i===0?'disabled':''}>◀ Back</button><span class="cnt">move ${T.i+1} / ${T.F.length}</span><button class="small-btn blue" data-act="tr-next" data-k="${k}" ${T.i===T.F.length-1?'disabled':''}>Next ▶</button></div>`;}
+
+/* 10 components */
+const COMP={assign:{},n:0,msg:''};
+add({time:'36–39 min',title:'Connected components',steps:[
+ ['Some graphs come in <b>separate pieces</b>. Each piece is a <b>connected component</b>.'],
+ ['Trick: run DFS from any unvisited vertex. Everything it reaches = <b>one component</b>.'],
+ ['Then pick the next unvisited vertex and run again. Count the runs!'],
+ ['👉 Click <b>Run DFS</b> until every vertex is coloured. Number of runs = number of components.','key']],
+ vis:()=>`<div id="compLab" style="width:100%"></div>`,mount:mountComp,
+ notes:'Answer: 3 components {A, B, C}, {D, E, F}, {G, H}. Total time is still O(V + E): each vertex and edge is touched once across all runs. BFS works too.'});
+function mountComp(){const el=$('#compLab');if(!el)return;const vs={};for(const v in COMP.assign)vs[v]='c'+COMP.assign[v];const left=Object.keys(POS3).filter(v=>!COMP.assign[v]);
+ el.innerHTML=svgGraph({pos:POS3,edges:E3,vs,maxw:520})+`<div class="row" style="margin-top:12px"><div class="box key"><div class="big">${COMP.n}</div><div class="subtle">components found</div></div></div>
+ <div class="feedback ${left.length?'hint':'ok'}" style="margin-top:12px">${left.length?(COMP.msg||'Every vertex is unvisited. Click <b>Run DFS</b> to start from the first one, A.'):COMP.msg+'<br>🎉 All vertices visited → this graph has <b>3 connected components</b>.'}</div>
+ <div class="ctl"><button class="small-btn blue" data-act="comp-run" ${left.length?'':'disabled'}>▶ Run DFS from ${left[0]||'–'}</button><button class="small-btn" data-act="comp-reset">↺ Reset</button></div>`;}
+function compRun(){const s=Object.keys(POS3).find(v=>!COMP.assign[v]);if(!s)return;COMP.n++;const got=[];(function go(v){COMP.assign[v]=COMP.n;got.push(v);ADJ3[v].forEach(w=>{if(!COMP.assign[w])go(w);});})(s);COMP.msg=`Run ${COMP.n} from <b>${s}</b> reached: ${got.join(', ')} → component ${COMP.n}.`;mountComp();}
+
+/* 11 compare */
+const BD=[['Uses a…','Queue (first in, first out)','Stack / recursion (last in, first out)'],['Explores','level by level, wide','one path deep, then backtrack'],['Shortest path?','✓ yes, in unweighted graphs','✗ no'],['Good for','fewest hops, nearest friend, web crawling','mazes, cycles, components, ordering tasks'],['Time (adj. list)','O(V + E)','O(V + E)'],['Order on our graph','A B C D E F','A B D C E F']];
+add({time:'39–42 min',title:'BFS vs DFS',steps:[
+ ['Different data structure: <b>queue</b> vs <b>stack</b>.'],
+ ['Different shape: <b>wide</b> vs <b>deep</b>.'],
+ ['Only BFS gives the <b>shortest path</b> (unweighted).'],
+ ['Each has favourite jobs.'],
+ ['📌 Same cost: every vertex once, every edge twice → <b>O(V + E)</b>.','key']],
+ vis:s=>`<table class="cmptab"><tr><th></th><th>🌊 BFS</th><th>🧗 DFS</th></tr>${BD.slice(0,[1,2,3,4,6][s-1]).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`,
+ notes:'Why O(V + E)? Each vertex enters the queue/stack once; each adjacency list is scanned once, and the lists have 2E entries in total.'});
+
+/* 12 activity */
+const ACT={tab:'bfs',bfs:{picked:[],hint:0,fb:'',cls:''},dfs:{picked:[],hint:0,fb:'',cls:''}};
+const BF2=bfsFrames(ADJ2,'S'),ORD={bfs:BF2.at(-1).order,dfs:dfsEvents(ADJ2,'S').filter(e=>e.t==='v').map(e=>e.v)};
+const DV2=dfsEvents(ADJ2,'S').filter(e=>e.t==='v');
+add({time:'42–48 min',title:'Your turn: trace BFS and DFS',steps:[
+ ['A new graph. Start at <b>S</b>. Neighbours are always tried in <b>alphabetical</b> order.'],
+ ['Click the vertices in the order <b>BFS</b> visits them. Then switch to the <b>DFS</b> tab.'],
+ ['Stuck? 💡 hint 1 = the rule · hint 2 = shows the queue/stack · hint 3 = shows the next vertex.','key']],
+ vis:()=>`<div id="actLab" style="width:100%"></div>`,mount:mountAct,
+ notes:'BFS from S: S B D A C E F. DFS from S: S B A C D E F.\nCommon BFS mistake: going A → C straight after B (that is DFS thinking). Common DFS mistake: visiting D right after B (that is BFS thinking).'});
+function actState(){const m=ACT.tab,A=ACT[m],k=A.picked.length,ord=ORD[m];
+ if(m==='bfs')return {m,A,k,ord,want:ord[k],box:k<ord.length?BF2[k].q:[]};
+ const e=DV2[k];return {m,A,k,ord,want:ord[k],box:e?e.stack.slice(0,-1):[],from:e?e.p:null};}
+function mountAct(){const el=$('#actLab');if(!el)return;const {m,A,k,ord,want,box,from}=actState(),done=k>=ord.length,vs={},labels={};
+ A.picked.forEach((v,i)=>{vs[v]='done';labels[v]='#'+(i+1);});if(!done&&A.hint>=3)vs[want]='hint';
+ let fb=A.fb,cls=A.cls;
+ if(!fb){if(done){fb=`🎉 <b>Correct ${m.toUpperCase()} order:</b> ${ord.join(' → ')}${m==='bfs'?' · now try the DFS tab!':' · compare with BFS!'}`;cls='ok';}
+  else if(A.hint===0)fb=`Click the vertex ${m.toUpperCase()} visits <b>#${k+1}</b>.`;
+  else{cls='hint';fb=m==='bfs'?(A.hint===1?'💡 BFS rule: take the vertex that has waited <b>longest</b> in the queue (the front).':`💡 Queue now: front ▶ <b>${box.join(', ')}</b> ◀ back`):(A.hint===1?'💡 DFS rule: go deeper from the <b>most recent</b> vertex that still has an unvisited neighbour.':`💡 Stack now: bottom ▶ <b>${box.join(', ')}</b> ◀ top. Go deeper from <b>${from}</b>.`);if(A.hint>=3)fb+=' · the highlighted vertex is next.';}}
+ el.innerHTML=`<div class="row" style="margin-bottom:6px"><button class="small-btn ${m==='bfs'?'on':''}" data-act="atab" data-t="bfs">🌊 BFS</button><button class="small-btn ${m==='dfs'?'on':''}" data-act="atab" data-t="dfs">🧗 DFS</button></div>
+ ${svgGraph({pos:POS2,edges:E2,vs,labels,act:done?null:'pick',maxw:540})}
+ <div class="qrow">Your order: ${boxes(A.picked,'done')}</div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl"><button class="small-btn hintb" data-act="ahint" ${done||A.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,A.hint+1)}</button><button class="small-btn" data-act="areset">↺ Restart ${m.toUpperCase()}</button></div>`;}
+function actPick(v){const {m,A,k,want,box,from}=actState();if(k>=ORD[m].length)return;
+ if(v===want){A.picked.push(v);A.fb=`✓ ${v} is #${k+1}.${A.hint?'':' ⭐'}`;A.cls='ok';A.hint=0;if(A.picked.length===ORD[m].length)A.fb='';}
+ else if(A.picked.includes(v)){A.fb=`✗ ${v} is already visited. Each vertex is visited only once.`;A.cls='no';}
+ else if(m==='bfs'){A.fb=box.includes(v)?`✗ ${v} is in the queue, but not at the front. BFS takes the vertex that waited <b>longest</b>.`:`✗ ${v} has not been reached yet. It is not in the queue.`;A.cls='no';}
+ else{const vis=new Set(A.picked),adjFrom=ADJ2[from]||[];A.fb=adjFrom.includes(v)?`✗ Right place to go deeper from (${from}), but try its neighbours in <b>alphabetical</b> order.`:[...vis].some(u=>ADJ2[u].includes(v))?`✗ That is BFS thinking! DFS goes deeper from the <b>most recent</b> vertex first.`:`✗ ${v} cannot be reached from the visited vertices yet.`;A.cls='no';}
+ mountAct();}
+
+/* 13 summary */
+add({time:'48–50 min',title:'What you learned this week',steps:[
+ ['A graph G = (V, E): <b>vertices</b> + <b>edges</b>; undirected, directed or weighted.'],
+ ['Store it as an <b>adjacency matrix</b> (V²) or an <b>adjacency list</b> (V + E).'],
+ ['<b>BFS</b> = queue, level by level → shortest path in unweighted graphs.'],
+ ['<b>DFS</b> = stack, go deep and backtrack → components, mazes, cycles.'],
+ ['Both run in <b>O(V + E)</b>. Next week: <b>minimum spanning trees</b> and <b>Huffman coding</b>.','key']],
+ vis:s=>`<div style="width:100%"><div class="mid" style="margin-bottom:10px">✍ Exit ticket</div>${[['Sparse graph, 1 million vertices: matrix or list?','Adjacency list (V + E memory).'],['Which search uses a queue?','BFS.'],['BFS from A on our graph: shortest path to F?','A → B → D → F (3 edges).'],['Time of BFS / DFS with adjacency lists?','O(V + E).']].slice(0,Math.max(1,s-1)).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="ex${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="ex${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Assignment 3 is due this week (see the weekly plan). Students should practise one BFS and one DFS trace by hand.'});
+
+/* ---------- engine ---------- */
+let cur=0,step=1;const seen=new Set([0]);
+function renderSlide(){const s=slides[cur];
+ $('#slide').innerHTML=`<div class="head"><div class="kicker">Week 12 · Graphs, BFS &amp; DFS · slide ${cur+1} of ${slides.length} · <span class="time">⏱ ${s.time}</span></div><h1 class="slide-title">${s.title}</h1></div>
+ <div class="body"><div class="panel" id="stepsPanel"></div><div class="panel vis" id="visPanel"></div></div>`;
+ $('#dots').innerHTML=slides.map((x,i)=>`<button class="${i===cur?'on':seen.has(i)?'seen':''}" data-act="jump" data-t="${i}" title="${esc(x.title)}">${i+1}</button>`).join('');
+ renderStep(true);}
+function renderStep(full){const s=slides[cur],n=s.steps.length;
+ $('#stepsPanel').innerHTML=`<div class="stephead">Step ${step} of ${n}<div class="pips">${s.steps.map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div></div>
+ ${s.steps.slice(0,step).map(([t,k],i)=>`<div class="step ${i===step-1?'new':''} ${k?'key':''}"><span class="n">${i+1}</span><div>${t}</div></div>`).join('')}
+ <div class="more">${step<n?'Press <kbd>Space</kbd> for the next step':'✓ Slide complete. Press <kbd>Space</kbd> for the next slide'}</div>`;
+ if(full||!s.mount){$('#visPanel').innerHTML=s.vis(step);if(s.mount)s.mount();}
+ const last=step>=n&&cur===slides.length-1,nb=$('#nextButton');nb.disabled=last;nb.textContent=step<n?'Next step ▸':'Next slide →';nb.classList.toggle('slide',step>=n);
+ $('#prevButton').disabled=cur===0&&step===1;$('#pageCount').textContent=`Slide ${cur+1}/${slides.length} · step ${step}/${n}`;}
+function next(){const n=slides[cur].steps.length;if(step<n){step++;renderStep(false);}else if(cur<slides.length-1){cur++;step=1;seen.add(cur);renderSlide();}}
+function prev(){if(step>1){step--;renderStep(false);}else if(cur>0){cur--;step=slides[cur].steps.length;renderSlide();}}
+function jump(i){cur=i;step=1;seen.add(i);renderSlide();}
+function fitDeck(){const r=Math.min(innerWidth/1600,innerHeight/900),d=$('#deck');d.style.position='absolute';d.style.left='50%';d.style.top='50%';d.style.transform=`translate(-50%,-50%) scale(${r})`;}
+function closeNotes(){$('#notesOverlay').classList.remove('open');}
+function toggleNotes(){const o=$('#notesOverlay');if(o.classList.contains('open'))return closeNotes();$('#notesPosition').textContent=`Slide ${cur+1} · ${slides[cur].time}`;$('#notesContent').textContent=slides[cur].notes;o.classList.add('open');}
+let cs=null,ca=0,ct=null;const ctext=()=>{const t=Math.floor((ca+(cs?Date.now()-cs:0))/1000);return '⏱ '+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function toggleClock(){const b=$('#timerBtn');if(cs){ca+=Date.now()-cs;cs=null;clearInterval(ct);b.classList.remove('running');}else{cs=Date.now();ct=setInterval(()=>b.textContent=ctext(),1000);b.classList.add('running');}b.textContent=ctext();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='next')return next();if(a==='prev')return prev();if(a==='jump')return jump(+b.dataset.t);
+ if(a==='timer')return toggleClock();if(a==='notes')return toggleNotes();if(a==='close')return closeNotes();
+ if(a==='full'){if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();return;}
+ if(a==='reveal'){const n=document.getElementById(b.dataset.id);if(n)n.hidden=!n.hidden;return;}
+ if(a==='vsel'){vocabSel=b.dataset.v;$('#visPanel').innerHTML=slides[cur].vis(step);return;}
+ if(a==='rsel'){const v=b.dataset.v;if(!REP.sel){REP.sel=v;REP.fb='';REP.last=null;return mountRep();}if(REP.sel===v){REP.sel=null;return mountRep();}return repToggle(REP.sel,v);}
+ if(a==='mcell')return repToggle(b.dataset.u,b.dataset.v);
+ if(a==='rep-reset'){REP.E=new Set(E1.map(([u,v])=>ek(u,v)));REP.sel=null;REP.last=null;REP.fb='';return mountRep();}
+ if(a.startsWith('tr-')){const T=TR[b.dataset.k];if(a==='tr-next')T.i=Math.min(T.F.length-1,T.i+1);if(a==='tr-prev')T.i=Math.max(0,T.i-1);if(a==='tr-reset')T.i=0;return mountTrav(b.dataset.k);}
+ if(a==='comp-run')return compRun();if(a==='comp-reset'){COMP.assign={};COMP.n=0;COMP.msg='';return mountComp();}
+ if(a==='atab'){ACT.tab=b.dataset.t;return mountAct();}if(a==='pick')return actPick(b.dataset.v);
+ if(a==='ahint'){const A=ACT[ACT.tab];A.hint=Math.min(3,A.hint+1);A.fb='';return mountAct();}
+ if(a==='areset'){Object.assign(ACT[ACT.tab],{picked:[],hint:0,fb:'',cls:''});return mountAct();}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();return toggleNotes();}
+ if(ev.key==='Escape')return closeNotes();
+ if($('#notesOverlay').classList.contains('open'))return;
+ if(ev.key==='ArrowRight'||ev.key==='PageDown'||ev.key===' '){ev.preventDefault();return next();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){ev.preventDefault();return prev();}
+ if(ev.key.toLowerCase()==='f'){ev.preventDefault();if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();}});
+addEventListener('resize',fitDeck);document.addEventListener('fullscreenchange',fitDeck);fitDeck();renderSlide();
+</script>
+</body>
+</html>
