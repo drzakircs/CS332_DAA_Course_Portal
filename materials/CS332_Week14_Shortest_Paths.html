@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0a22">
+<title>CS332 Week 14 | Shortest Paths</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b24;--ink:#f1efff;--muted:#b3b6d9;--teal:#45e3c2;--amber:#ffcc77;--pink:#ff8fa8;--purple:#c3a6ff;--blue:#7cc4ff;--green:#8be38b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#05041a;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+#deck{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse 950px 620px at 92% -10%,#33215a 0%,transparent 60%),radial-gradient(ellipse 700px 480px at 0% 100%,#172a4d 0%,transparent 60%),var(--bg);box-shadow:0 24px 90px #0009;border:1px solid #2e2f52}
+.topbar{position:absolute;top:0;left:0;right:0;height:76px;padding:0 36px 0 44px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff20;background:#0a0a26b5;z-index:3}
+.brand{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#c3a6ff,#7cc4ff);color:#120830;display:grid;place-items:center;font-weight:1000;font-size:18px}.course{font-size:17px;font-weight:900;letter-spacing:.06em}.course-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.parts{display:flex;gap:6px;margin-left:auto}.parts button{border:1px solid #63619a;background:#1d1c45;color:#dcd8f8;border-radius:999px;padding:7px 14px;font-weight:900;font-size:14px}.parts button.on{background:#c3a6ff;border-color:#c3a6ff;color:#1c0b3a}
+.dots{display:flex;gap:5px}.dots button{width:28px;height:28px;border-radius:50%;border:1px solid #63619a;background:#1d1c45;color:#dcd8f8;font-weight:900;font-size:12px}.dots button.on{background:#c3a6ff;border-color:#c3a6ff;color:#1c0b3a}.dots button.seen{border-color:#9a7fe0}
+.small-btn{border:1px solid #63619a;background:#1d1c45;border-radius:10px;color:var(--ink);font-size:16px;font-weight:850;padding:9px 14px;min-height:40px}.small-btn:hover{border-color:var(--purple)}.small-btn.go{background:#c3a6ff;border-color:#c3a6ff;color:#1c0b3a}.small-btn.warning{border-color:#c38b59;color:#ffda9b}.small-btn.hintb{border-color:var(--amber);color:var(--amber)}.small-btn.on{background:#3d2f74;border-color:var(--purple);color:#f0e8ff}.small-btn.bad{border-color:var(--pink);color:#ffd0dc}.small-btn.ok{border-color:var(--teal);color:#bffff0}.small-btn:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+#timerBtn{font-variant-numeric:tabular-nums;min-width:88px}#timerBtn.running{border-color:var(--amber);color:var(--amber)}
+#slide{position:absolute;inset:92px 56px 92px;display:flex;flex-direction:column;min-height:0;z-index:1}
+.head{animation:rise .35s ease both}@keyframes rise{from{transform:translateY(10px)}}
+.kicker{color:var(--purple);font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}.kicker .time{color:var(--amber)}
+.slide-title{font-size:46px;line-height:1.08;font-weight:930;letter-spacing:-1.4px;margin:0 0 16px}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:.82fr 1.18fr;gap:22px}
+.panel{border:1px solid #ffffff26;background:linear-gradient(152deg,#1f1d48e6,#13123aeb);border-radius:22px;padding:20px 24px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase}.pips{display:flex;gap:6px}.pips i{width:28px;height:9px;border-radius:5px;background:#37365f}.pips i.on{background:var(--purple)}
+.step{display:flex;gap:14px;align-items:flex-start;border:1px solid #34336a;background:#18173f;border-radius:16px;padding:11px 15px;margin-bottom:9px;font-size:20px;line-height:1.4;color:#e2def8}.step .n{flex:0 0 32px;height:32px;border-radius:10px;background:#3d2f74;color:#e4d8ff;display:grid;place-items:center;font-weight:900;font-size:16px;margin-top:1px}.step b{color:#fff}.step.new{border-color:var(--amber);background:#2f2a2a;animation:pop .35s ease}.step.new .n{background:#ffcc77;color:#2a1c05}@keyframes pop{from{transform:translateX(-8px)}}
+.step.key{border-color:#9a7fe0;background:#2a2157}.step.key .n{background:#c3a6ff;color:#1c0b3a}
+.more{margin-top:auto;font-size:16px;color:var(--muted);font-weight:800;display:flex;align-items:center;gap:8px}.more kbd{border:1px solid #63619a;border-radius:6px;padding:2px 8px;background:#1d1c45;color:#fff;font-family:inherit}
+.vis{align-items:center;justify-content:center}
+.big{font-size:40px;font-weight:1000;letter-spacing:-1px}.huge{font-size:58px;font-weight:1000;letter-spacing:-2px}.mid{font-size:23px;font-weight:850}
+.teal-text{color:var(--teal)}.amber-text{color:var(--amber)}.pink-text{color:var(--pink)}.purple-text{color:var(--purple)}.subtle{color:var(--muted)}
+.box{border-radius:16px;padding:11px 15px;border:2px solid #44437a;background:#1a1942;text-align:center}.box.good{border-color:var(--teal);background:#143c3d}.box.bad{border-color:var(--pink);background:#3b273b}.box.key{border-color:#9a7fe0;background:#2a2157}.box.win{border-color:var(--amber);background:#4f4024;box-shadow:0 0 0 4px #ffcc7733}
+.row{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.formula{font-family:"Cascadia Code",Consolas,monospace;font-size:21px;font-weight:700;padding:10px 16px;border-radius:14px;background:#2a2157;border:2px solid #9a7fe0;color:#f0e8ff;text-align:center}
+.codebox{font-family:"Cascadia Code",Consolas,monospace;font-size:17px;line-height:1.5;background:#0b0a24;border:1px solid #45446d;border-radius:14px;padding:12px 16px;white-space:pre;color:#e0ddff;width:100%}.codebox .k{color:#d4c0ff;font-weight:800}.codebox .ln{display:block;border-radius:6px;padding:0 6px;margin:0 -6px}.codebox .ln.hl{background:#4f4024;color:#ffe2a6}.codebox .cm{color:#ffcc77;font-weight:800}
+.feedback{border-radius:14px;border:1px solid #57568f;background:#1c1b48;padding:9px 14px;font-size:18px;line-height:1.42;color:#ebe8ff;width:100%}.feedback.ok{border-color:var(--teal);background:#143c3d}.feedback.no{border-color:var(--pink);background:#3b273b}.feedback.hint{border-color:var(--amber);background:#3d3126}.feedback b{color:#fff}
+.qcard{display:flex;align-items:center;gap:14px;border:1px solid #44437a;background:#1a1942;border-radius:14px;padding:9px 14px;margin-bottom:8px;width:100%}.qcard .q{flex:1;font-size:18px;font-weight:800}.qcard .ans{font-size:16px;color:#d8d4f0;margin-top:4px;font-weight:600}
+.qrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:17px;font-weight:900;color:var(--muted)}
+.chip{min-width:40px;height:36px;padding:0 9px;border-radius:10px;display:inline-grid;place-items:center;font-weight:950;font-size:17px;border:2px solid #7cc4ff;background:#173f63;color:#e1f2ff}.chip.amb{border-color:#ffcc77;background:#4f4024;color:#ffe2a6}.chip.fin{border-color:#45e3c2;background:#16413d;color:#cffff4}.chip.empty{border-style:dashed;border-color:#6a6a96;background:none;color:#6a6a96}
+.dtab{border-collapse:separate;border-spacing:0 4px;font-size:17px}.dtab th{font-size:14px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 9px;text-align:center}.dtab td{padding:4px 10px;background:#1a1942;border-top:1px solid #44437a;border-bottom:1px solid #44437a;font-weight:900;text-align:center;min-width:44px}.dtab td:first-child{border-left:1px solid #44437a;border-radius:8px 0 0 8px}.dtab td:last-child{border-right:1px solid #44437a;border-radius:0 8px 8px 0;min-width:96px;font-size:15px}.dtab tr.fin td{color:#7effde}.dtab tr.q td{color:#ffe2a6}.dtab tr.cur td{background:#4f4024;border-color:#ffcc77;color:#ffe2a6}.dtab tr.ok td{color:#7effde}.dtab tr.kp td{color:#8f8fb8}
+.mtx{border-collapse:separate;border-spacing:4px;margin:0 auto}.mtx th{font-size:17px;color:var(--muted);font-weight:900;width:40px;height:34px}.mtx td{width:62px;height:46px;border-radius:9px;text-align:center;font-size:21px;font-weight:950;background:#1a1942;border:2px solid #44437a;color:#e8e6ff;position:relative}.mtx td.click{cursor:pointer}.mtx td.click:hover{border-color:var(--purple)}.mtx td.diag{color:#6a6a96}.mtx td.kk{background:#2a2157;border-color:#9a7fe0}.mtx td.chg{background:#143c3d;border-color:var(--teal);color:#7effde}.mtx td.pick{background:#4f4024;border-color:var(--amber);color:#ffe2a6}.mtx td.hint{box-shadow:0 0 0 3px #ffcc77}.mtx td.why{outline:3px solid #fff}.mtx td .old{position:absolute;top:1px;right:4px;font-size:12px;color:#ff8fa8;text-decoration:line-through}.mtx th.kh{color:#c3a6ff}
+.ctl{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}.ctl .cnt{font-size:16px;color:var(--muted);font-weight:900}
+.ctab{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:17px}.ctab th{font-size:18px;text-align:left;padding:4px 10px}.ctab td{background:#1a1942;padding:7px 10px;border-top:1px solid #44437a;border-bottom:1px solid #44437a}.ctab td:first-child{font-weight:900;border-left:1px solid #44437a;border-radius:10px 0 0 10px}.ctab td:last-child{border-right:1px solid #44437a;border-radius:0 10px 10px 0}
+.footer{position:absolute;bottom:0;left:0;right:0;height:76px;padding:0 56px;display:flex;align-items:center;gap:15px;border-top:1px solid #ffffff27;background:#0a0a26e8;z-index:3}.foot-hint{color:#a5a6cf;font-size:15px;margin-right:auto}.page-count{color:#dedcf9;font-size:16px;font-weight:850;min-width:190px;text-align:center}.nav-button{height:50px;min-width:130px;font-size:18px;font-weight:900;border-radius:12px;color:var(--ink);border:1px solid #6c6aa3;background:#222152}.nav-button.next{color:#1c0b3a;background:#c3a6ff;border-color:#c3a6ff;min-width:190px}.nav-button.next.slide{background:#7cc4ff;border-color:#7cc4ff;color:#071a33}.nav-button:disabled{opacity:.35}
+.overlay{position:absolute;inset:0;background:#05041ae9;z-index:10;display:none;align-items:center;justify-content:center;padding:72px}.overlay.open{display:flex}.overlay-panel{width:100%;height:100%;background:#1a1942;border:1px solid #8c86c4;border-radius:25px;padding:35px 45px;display:flex;flex-direction:column;gap:18px}.overlay-head{display:flex;align-items:center;gap:22px}.overlay-head h2{font-size:34px;margin:0}.notes-content{font-size:25px;line-height:1.58;white-space:pre-line;color:#e4e1fa;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck" role="application" aria-label="Week 14: shortest-path algorithms">
+ <header class="topbar"><div class="brand">CS</div><div><div class="course">CS332 · WEEK 14 · SHORTEST PATHS</div><div class="course-sub">Air University · Dijkstra · Bellman–Ford · DAG · Floyd–Warshall · press Space for the next step</div></div><div class="parts" id="parts"></div><div class="dots" id="dots"></div><button class="small-btn" id="timerBtn" data-act="timer">⏱ 00:00</button><button class="small-btn" data-act="notes" title="Tutor notes (Ctrl+Shift+P)">☼</button><button class="small-btn" data-act="full" title="Full screen (F)">⛶</button></header>
+ <main id="slide" aria-live="polite"></main>
+ <footer class="footer"><div class="foot-hint"><b>Space</b> or <b>→</b> = next step &nbsp;·&nbsp; <b>←</b> = back &nbsp;·&nbsp; Part buttons at the top switch topic</div><div class="page-count" id="pageCount"></div><button class="nav-button" id="prevButton" data-act="prev">← Back</button><button class="nav-button next" id="nextButton" data-act="next">Next step ▸</button></footer>
+ <div id="notesOverlay" class="overlay" aria-hidden="true"><div class="overlay-panel"><div class="overlay-head"><h2>Tutor notes</h2><div style="margin-left:auto;color:var(--muted)" id="notesPosition"></div><button class="small-btn" data-act="close">✕ Close</button></div><div id="notesContent" class="notes-content"></div></div></div>
+</div>
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const PARTS={1:'Dijkstra',2:'Negative edges & all pairs'};
+const INF=Infinity;const fmt=x=>x===INF?'∞':x<0?'−'+(-x):String(x);const pw=w=>w<0?`(${fmt(w)})`:fmt(w);
+
+/* ================= directed graph drawing ================= */
+const VC={norm:['#25244f','#8f8fc8','#fff'],done:['#16413d','#45e3c2','#cffff4'],cur:['#ffcc77','#ffffff','#2a1c05'],hint:['#ffcc77','#ffffff','#2a1c05'],src:['#3d2f74','#c3a6ff','#fff'],q:['#173f63','#7cc4ff','#fff'],bad:['#5b3348','#ff8fa8','#fff']};
+const EC={norm:['#6f78a8',4,''],tree:['#45e3c2',6,''],path:['#ffcc77',8,''],good:['#8be38b',7,''],no:['#ff8fa8',4,'8 6'],hl:['#ffcc77',7,''],dim:['#2c2b55',3,'']};
+const unit=(x,y)=>{const l=Math.hypot(x,y)||1;return [x/l,y/l];};
+function svgG(o){const {pos,edges,vs={},es={},badges={},act=null,key='',W=700,H=400,r=28,maxw=600,below=false}=o;
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${maxw}px;display:block;margin:0 auto"><defs>${Object.entries(EC).map(([k,[c]])=>`<marker id="ah-${k}" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="17" markerHeight="17" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join('')}</defs>`;
+ let labels='';
+ for(const [u,v,w,bend=0] of edges){const [x1,y1]=pos[u],[x2,y2]=pos[v],st=es[u+v]||'norm',[col,sw,da]=EC[st];
+  const [nx,ny]=unit(-(y2-y1),x2-x1),cx=(x1+x2)/2+nx*bend,cy=(y1+y2)/2+ny*bend,[ax,ay]=unit(cx-x1,cy-y1),[bx,by]=unit(x2-cx,y2-cy);
+  const sx=x1+ax*r,sy=y1+ay*r,ex=x2-bx*(r+16),ey=y2-by*(r+16),lx=.25*x1+.5*cx+.25*x2,ly=.25*y1+.5*cy+.25*y2;
+  g+=`<path d="M${sx} ${sy} ${bend?`Q${cx} ${cy}`:'L'} ${ex} ${ey}" fill="none" stroke="${col}" stroke-width="${sw}" ${da?`stroke-dasharray="${da}"`:''} marker-end="url(#ah-${st})"/>`;
+  if(w!=null){const lc=st==='norm'||st==='dim'?(w<0?'#ff8fa8':'#ffcc77'):col;labels+=`<rect x="${lx-21}" y="${ly-16}" width="42" height="32" rx="8" fill="#0d0c26" stroke="${lc}" stroke-width="2"/><text x="${lx}" y="${ly+7}" text-anchor="middle" font-size="19" font-weight="900" fill="${lc}">${fmt(w)}</text>`;}}
+ g+=labels;
+ for(const v of Object.keys(pos)){const [x,y]=pos[v],[f,s,t]=VC[vs[v]||'norm'];
+  g+=`<g ${act?`data-act="${act}" data-key="${key}" data-v="${v}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="25" font-weight="1000" fill="${t}">${v}</text>`;
+  if(badges[v]){const [bt,bc]=badges[v],bw=Math.max(34,bt.length*12+16),bx=below?x-bw/2:x+r-10,by=below?y+r+5:y-r-24;g+=`<rect x="${bx}" y="${by}" width="${bw}" height="27" rx="8" fill="#0d0c26" stroke="${bc}" stroke-width="2"/><text x="${bx+bw/2}" y="${by+20}" text-anchor="middle" font-size="18" font-weight="1000" fill="${bc}">${bt}</text>`;}
+  g+='</g>';}
+ return g+'</svg>';}
+const Vs=G=>Object.keys(G.pos);
+const outE=(G,u)=>G.edges.filter(e=>e[0]===u);
+
+/* graphs */
+const D1={pos:{S:[80,200],A:[270,75],B:[270,325],C:[480,75],D:[480,325],T:[650,200]},edges:[['S','A',4],['S','B',2],['B','A',1],['A','C',5],['B','D',8],['C','D',1],['C','T',3],['D','T',1]]};
+const D2={pos:{S:[80,200],X:[300,75],Y:[300,325],Z:[560,75],W:[560,325]},edges:[['S','X',6],['S','Y',1],['Y','X',2],['X','Z',1],['X','W',5],['Y','W',9],['Z','W',1]]};
+const NG={pos:{S:[110,200],A:[420,80],B:[420,320]},edges:[['S','A',2],['S','B',3],['B','A',-2]]};
+const B1={pos:{S:[90,200],A:[340,75],B:[340,325],C:[600,200]},edges:[['A','C',3],['B','A',-2],['B','C',6],['S','A',5],['S','B',4]]};
+const NC={pos:{S:[90,200],A:[300,200],B:[560,80],C:[560,320]},edges:[['S','A',1],['A','B',2],['B','C',-4],['C','A',1]]};
+const DG={pos:{R:[55,195],S:[173,195],T:[291,195],X:[409,195],Y:[527,195],Z:[645,195]},edges:[['R','S',5],['R','T',3,-150],['S','T',2],['S','X',6,175],['T','X',7],['T','Y',4,-150],['T','Z',2,280],['X','Y',-1],['X','Z',1,-270],['Y','Z',-2]]};
+const F1={pos:{1:[90,80],2:[390,80],3:[390,320],4:[90,320]},edges:[['1','2',3,-72],['2','1',8,-72],['1','4',7,-72],['4','1',2,-72],['2','3',2],['3','4',1],['3','1',5]]};
+const F2={pos:{1:[90,80],2:[390,80],3:[390,320],4:[90,320]},edges:[['1','2',5],['1','4',10],['2','3',3],['3','4',1],['3','1',4,90],['4','2',2,90]]};
+
+/* ================= Dijkstra lab ================= */
+function makeDj(G,src){const L={G,src};djReset(L);return L;}
+function djReset(L){L.d={};L.par={};Vs(L.G).forEach(v=>{L.d[v]=INF;L.par[v]=null;});L.d[L.src]=0;L.done=new Set();L.order=[];L.rel={};L.hint=0;L.fb='';L.cls='';L.pathTo=null;}
+function djMin(L){let m=INF;Vs(L.G).forEach(v=>{if(!L.done.has(v)&&L.d[v]<m)m=L.d[v];});return m;}
+const djFin=L=>djMin(L)===INF;
+function djDo(L,v){L.done.add(v);L.order.push(v);L.rel={};const logs=[];
+ for(const [a,b,w] of outE(L.G,v)){if(L.done.has(b))continue;const nd=L.d[v]+w;
+  if(nd<L.d[b]){logs.push(`${b}: ${fmt(L.d[b])} → <b>${nd}</b> ✓`);L.d[b]=nd;L.par[b]=v;L.rel[a+b]='good';}else{logs.push(`${b}: ${L.d[v]}+${w} = ${nd} ≥ ${L.d[b]}, keep`);L.rel[a+b]='no';}}
+ return logs;}
+function djAuto(L){while(!djFin(L)){const m=djMin(L);djDo(L,Vs(L.G).find(x=>!L.done.has(x)&&L.d[x]===m));}L.rel={};return L;}
+function pathOf(L,v){if(L.d[v]===INF)return null;const p=[v];while(L.par[p[0]])p.unshift(L.par[p[0]]);return p;}
+function djHtml(L,key){const V=Vs(L.G),fin=djFin(L),vs={},es={},badges={};
+ V.forEach(v=>{vs[v]=L.done.has(v)?'done':L.d[v]<INF?'q':'norm';badges[v]=[fmt(L.d[v]),L.done.has(v)?'#7effde':L.d[v]<INF?'#ffcc77':'#8f8fc8'];if(L.par[v])es[L.par[v]+v]='tree';});
+ if(!fin)Object.assign(es,L.rel);
+ const m=djMin(L),best=V.find(x=>!L.done.has(x)&&L.d[x]===m);if(!fin&&L.hint>=3)vs[best]='hint';
+ let fb=L.fb,cls=L.cls,path=null;
+ if(fin&&L.pathTo){path=pathOf(L,L.pathTo);if(path){for(let i=1;i<path.length;i++)es[path[i-1]+path[i]]='path';path.forEach(x=>vs[x]='cur');}}
+ if(!fb){if(fin){cls='ok';fb=path?(path.length===1?`${L.src} is the source: d = 0.`:`🛣 Shortest path to <b>${L.pathTo}</b>: ${path.join(' → ')} = <b>${L.d[L.pathTo]}</b> (follow π backwards from ${L.pathTo}).`):`🎉 <b>All vertices final!</b> Order: ${L.order.join(', ')}. 👉 Click any vertex to see its shortest path.`;}
+  else if(L.hint===0)fb=L.done.size?'Click the next vertex: the <b>smallest d</b> that is not final yet.':`Start: d[${L.src}] = 0, all others ∞. Click the vertex with the <b>smallest d</b>.`;
+  else{cls='hint';const q=V.filter(x=>!L.done.has(x)&&L.d[x]<INF).sort((a,b)=>L.d[a]-L.d[b]);fb=L.hint===1?'💡 Dijkstra rule: among vertices that are <b>not final</b> (not green), pick the one with the <b>smallest d</b> (the number badge).':`💡 Queue: ${q.map(x=>`${x} = ${L.d[x]}`).join(', ')}${L.hint>=3?` → pick <b>${best}</b>.`:''}`;}}
+ const rows=V.map(v=>`<tr class="${L.done.has(v)?'fin':L.d[v]<INF?'q':''}"><td>${v}</td><td>${fmt(L.d[v])}</td><td>${L.par[v]||'–'}</td><td>${L.done.has(v)?'✓ final':L.d[v]<INF?'in queue':'not reached'}</td></tr>`).join('');
+ const q=V.filter(x=>!L.done.has(x)&&L.d[x]<INF).sort((a,b)=>L.d[a]-L.d[b]);
+ return `<div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1">${svgG({pos:L.G.pos,edges:L.G.edges,vs,es,badges,act:'dj-v',key,maxw:520})}</div><table class="dtab"><tr><th>v</th><th>d</th><th>π</th><th>status</th></tr>${rows}</table></div>
+ <div class="qrow">Priority queue (smallest d first): ${q.length?q.map((x,i)=>`<span class="chip ${i===0&&L.hint>=3?'amb':''}">${x} : ${L.d[x]}</span>`).join(''):'<span class="chip empty">empty</span>'} · final: ${L.order.length?L.order.map(x=>`<span class="chip fin">${x}</span>`).join(''):'<span class="chip empty">none</span>'}</div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl">${fin?'':`<button class="small-btn hintb" data-act="lab-hint" data-key="${key}" ${L.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,L.hint+1)}</button>`}<button class="small-btn" data-act="lab-reset" data-key="${key}">↺ Restart</button></div>`;}
+function djPick(key,v){const L=LABS[key],V=Vs(L.G);
+ if(djFin(L)){L.pathTo=v;L.fb='';return mountLab(key);}
+ if(L.done.has(v)){L.fb=`${v} is already <b>final</b> (d = ${fmt(L.d[v])}). Final vertices never change. Pick from the queue.`;L.cls='hint';}
+ else if(L.d[v]===INF){L.fb=`✗ d[${v}] = ∞: no path to ${v} has been found yet. Pick a vertex from the queue.`;L.cls='no';}
+ else{const m=djMin(L);if(L.d[v]>m){const w=V.find(x=>!L.done.has(x)&&L.d[x]===m);L.fb=`✗ d[${v}] = ${L.d[v]}, but <b>${w}</b> has a smaller d = ${m}. Dijkstra always takes the <b>smallest</b> first.`;L.cls='no';}
+  else{const logs=djDo(L,v);L.fb=djFin(L)?'':`✓ ${L.hint?'':'⭐ '}<b>${v}</b> is final (d = ${L.d[v]}). Relax its edges: ${logs.length?logs.join(' · '):'no edges to unfinished vertices'}.`;L.cls='ok';L.hint=0;}}
+ mountLab(key);}
+
+/* ================= Bellman–Ford lab ================= */
+function makeBf(G,src){const L={G,src,order:G.edges};bfReset(L);return L;}
+function bfReset(L){L.d={};L.par={};Vs(L.G).forEach(v=>{L.d[v]=INF;L.par[v]=null;});L.d[L.src]=0;L.round=1;L.i=0;L.hist={};L.prev={};L.hint=0;L.fb='';L.cls='';}
+const bfNd=(L,u,w)=>L.d[u]===INF?INF:L.d[u]+w;
+function bfHtml(L,key){const V=Vs(L.G),R=V.length-1,done=L.round>R,vs={},es={},badges={};
+ V.forEach(v=>{badges[v]=[fmt(L.d[v]),L.d[v]<INF?'#ffcc77':'#8f8fc8'];vs[v]=L.d[v]<INF?'q':'norm';if(L.par[v])es[L.par[v]+v]='tree';});vs[L.src]='src';
+ const curE=done?null:L.order[L.i];if(curE){es[curE[0]+curE[1]]='hl';vs[curE[0]]='cur';}
+ const rows=L.order.map((e,i)=>{const h=L.hist[i],c=!done&&i===L.i;return `<tr class="${c?'cur':h==='up'?'ok':h==='keep'?'kp':''}"><td>${e[0]}→${e[1]}</td><td>${fmt(e[2])}</td><td>${c?'◀ now':h==='up'?'✓ updated':h==='keep'?'no change':''}</td></tr>`;}).join('');
+ let fb=L.fb,cls=L.cls;
+ if(!fb){if(done){const bad=L.order.some(([u,v,w])=>bfNd(L,u,w)<L.d[v]);cls='ok';fb=`🎉 <b>${R} rounds done!</b> ${V.filter(v=>v!==L.src).map(v=>`d[${v}] = ${fmt(L.d[v])}`).join(', ')}. Check round: ${bad?'an edge still improves → negative cycle!':'no edge improves → <b>no negative cycle</b> ✓'}`;}
+  else{const [u,v,w]=curE,nd=bfNd(L,u,w);if(L.hint===0)fb=`Edge <b>${u}→${v}</b> (w = ${fmt(w)}): is d[${u}] + w <b>smaller</b> than d[${v}]?`;
+   else{cls='hint';fb=L.hint===1?'💡 Relax rule: update only if d[u] + w &lt; d[v]. If d[u] = ∞, nothing can improve.':`💡 d[${u}] + w = ${fmt(L.d[u])} + ${pw(w)} = <b>${fmt(nd)}</b> vs d[${v}] = <b>${fmt(L.d[v])}</b>${L.hint>=3?` → ${nd<L.d[v]?'<b>Update</b>':'<b>No change</b>'}.`:''}`;}}}
+ return `<div class="row" style="flex-wrap:nowrap;align-items:center"><div style="flex:1">${svgG({pos:L.G.pos,edges:L.G.edges,vs,es,badges,maxw:560})}</div><div><div class="qrow" style="margin:0 0 4px">${Array.from({length:R},(_,r)=>`<span class="chip ${r+1<L.round?'fin':r+1===L.round?'amb':'empty'}">R${r+1}</span>`).join('')}</div><table class="dtab"><tr><th>edge</th><th>w</th><th>round ${Math.min(L.round,R)}</th></tr>${rows}</table></div></div>
+ <div class="qrow">Round ${Math.min(L.round,R)} of V − 1 = ${R} · ${V.map(v=>`<span class="chip ${L.d[v]<INF?'amb':'empty'}">d[${v}] = ${fmt(L.d[v])}</span>`).join('')}</div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl">${done?'':`<button class="small-btn ok" data-act="bf-up" data-key="${key}">✓ Update d[${curE[1]}]</button><button class="small-btn bad" data-act="bf-keep" data-key="${key}">✗ No change</button><button class="small-btn hintb" data-act="lab-hint" data-key="${key}" ${L.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,L.hint+1)}</button>`}<button class="small-btn" data-act="lab-reset" data-key="${key}">↺ Restart</button></div>`;}
+function bfAct(key,c){const L=LABS[key],V=Vs(L.G),R=V.length-1;if(L.round>R)return;const [u,v,w]=L.order[L.i],nd=bfNd(L,u,w),right=nd<L.d[v]?'up':'keep';
+ if(c!==right){L.cls='no';L.fb=c==='up'?(L.d[u]===INF?`✗ d[${u}] = ∞: ${u} is not reached yet, so this edge can't help. <b>No change</b>.`:`✗ d[${u}] + w = ${fmt(L.d[u])} + ${pw(w)} = ${fmt(nd)}, which is <b>not smaller</b> than d[${v}] = ${fmt(L.d[v])}. No change.`):`✗ d[${u}] + w = ${fmt(L.d[u])} + ${pw(w)} = <b>${fmt(nd)}</b> &lt; d[${v}] = ${fmt(L.d[v])}. That's shorter → <b>update</b>!`;}
+ else{const star=L.hint?'':'⭐ ';if(right==='up'){L.fb=`✓ ${star}d[${v}]: ${fmt(L.d[v])} → <b>${fmt(nd)}</b> (via ${u}).`;L.d[v]=nd;L.par[v]=u;}else L.fb=`✓ ${star}No change for ${v}.`;
+  L.hist[L.i]=right;L.cls='ok';L.hint=0;L.i++;
+  if(L.i===L.order.length){const ch=Object.values(L.hist).filter(x=>x==='up').length;L.fb+=` <b>Round ${L.round} done</b> (${ch} update${ch===1?'':'s'}).${L.round<R?' Next round: same edges again.':''}`;L.i=0;L.round++;L.hist={};if(L.round>R)L.fb='';}}
+ mountLab(key);}
+
+const LABS={dj1:makeDj(D1,'S'),djP:djAuto(makeDj(D1,'S')),dj2:makeDj(D2,'S'),bf1:makeBf(B1,'S')};LABS.djP.pathTo='T';
+function mountLab(key){const el=$('#lab-'+key);if(!el)return;const L=LABS[key];el.innerHTML=key.startsWith('dj')?djHtml(L,key):bfHtml(L,key);}
+function labReset(key){key.startsWith('dj')?djReset(LABS[key]):bfReset(LABS[key]);if(key==='djP'){djAuto(LABS.djP);LABS.djP.pathTo='T';}mountLab(key);}
+
+/* ================= slides ================= */
+const slides=[];const add=o=>slides.push(o);
+
+/* ---------- PART 1: DIJKSTRA ---------- */
+add({part:1,time:'00–04 min',title:'The problem: the shortest route',steps:[
+ ['A map app must find the fastest route from <b>S</b> to <b>T</b>. Numbers = minutes on that road (one-way arrows).'],
+ ['Path weight = <b>sum</b> of its edges. S → A → C → T = 4 + 5 + 3 = <b>12</b>.'],
+ ['But S → B → A → C → D → T = 2 + 1 + 5 + 1 + 1 = <b>10</b>. Longer path, smaller total!'],
+ ['BFS (Week 12) finds the fewest <b>edges</b>. With weights we need the smallest <b>total</b>.'],
+ ['📌 <b>Single-source shortest paths</b>: find d[v] = shortest distance from S to <b>every</b> vertex v.','key']],
+ vis:s=>{const es={};if(s===2||s===4)['SA','AC','CT'].forEach(k=>es[k]='hl');if(s===3||s===5)['SB','BA','AC','CD','DT'].forEach(k=>es[k]='path');
+  return svgG({pos:D1.pos,edges:D1.edges,es,vs:{S:'src',T:s>=2?'cur':'norm'}})+(s===4?`<div class="row" style="margin-top:12px"><div class="box bad"><div class="mid">3 edges</div><div class="subtle">cost 12 (BFS answer)</div></div><div class="box good"><div class="mid">5 edges</div><div class="subtle">cost 10 (truly shortest)</div></div></div>`:s>=2?`<div class="formula" style="margin-top:12px">${s===2?'4 + 5 + 3 = 12':s===3?'2 + 1 + 5 + 1 + 1 = 10 ✓':'d[S]=0 · d[A]=3 · d[B]=2 · d[C]=8 · d[D]=9 · d[T]=10'}</div>`:'');},
+ notes:'Let students guess the best route before step 2. Most pick S→A→C→T (12). The real answer (10) goes through B.\nOther uses: network routing (OSPF), games (path-finding), flights.'});
+
+const RQC=[{du:3,w:5,dv:10},{du:6,w:4,dv:9},{du:2,w:7,dv:INF},{du:5,w:1,dv:6}];const RQ={i:0,fb:'',cls:'',ok:false,miss:false,stars:0};
+add({part:1,time:'04–09 min',title:'The basic move: relaxation',steps:[
+ ['We keep a guess <b>d[v]</b> for every vertex. Start: d[S] = 0, all others ∞.'],
+ ['<b>Relax</b> edge u → v: "Is going through u better?"'],
+ ['If d[u] + w(u, v) &lt; d[v], then <b>update</b> d[v] and remember the parent π[v] = u.'],
+ ['👉 Try 4 cases: Update or Keep? Every shortest-path algorithm today is built from this one move.','key']],
+ vis:s=>s<4?`<div style="width:100%">${rqSvg({du:3,w:5,dv:10},s>=3)}<div class="formula" style="margin-top:14px">${s===1?'d[v] = best distance found so far':s===2?'via u: d[u] + w = 3 + 5 = 8':'8 &lt; 10 → d[v] ← 8, π[v] ← u'}</div></div>`:`<div id="rqLab" style="width:100%"></div>`,mount:()=>{if($('#rqLab'))mountRQ();},
+ notes:'Cases: 3+5=8<10 update · 6+4=10≥9 keep · 2+7=9<∞ update · 5+1=6, not smaller than 6 → keep (equal is no improvement).'});
+function rqSvg(c,upd){const nd=c.du+c.w,nv=upd&&nd<c.dv?nd:c.dv;return `<svg viewBox="0 0 600 190" style="width:100%;max-width:560px;display:block;margin:0 auto"><defs><marker id="rqa" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="18" markerHeight="18" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc77"/></marker></defs>
+ <line x1="160" y1="90" x2="418" y2="90" stroke="#ffcc77" stroke-width="6" marker-end="url(#rqa)"/><rect x="266" y="56" width="66" height="34" rx="8" fill="#0d0c26" stroke="#ffcc77" stroke-width="2"/><text x="299" y="80" text-anchor="middle" font-size="20" font-weight="900" fill="#ffcc77">w = ${c.w}</text>
+ <circle cx="115" cy="90" r="44" fill="#16413d" stroke="#45e3c2" stroke-width="4"/><text x="115" y="100" text-anchor="middle" font-size="30" font-weight="1000" fill="#fff">u</text><text x="115" y="170" text-anchor="middle" font-size="22" font-weight="900" fill="#7effde">d[u] = ${fmt(c.du)}</text>
+ <circle cx="480" cy="90" r="44" fill="#173f63" stroke="#7cc4ff" stroke-width="4"/><text x="480" y="100" text-anchor="middle" font-size="30" font-weight="1000" fill="#fff">v</text><text x="480" y="170" text-anchor="middle" font-size="22" font-weight="900" fill="${nv!==c.dv?'#8be38b':'#ffe2a6'}">d[v] = ${nv!==c.dv?`<tspan fill="#ff8fa8" text-decoration="line-through">${fmt(c.dv)}</tspan> ${fmt(nv)}`:fmt(c.dv)}</text></svg>`;}
+function mountRQ(){const el=$('#rqLab');if(!el)return;const done=RQ.i>=RQC.length;
+ if(done){el.innerHTML=`<div class="big" style="text-align:center">🎉 ${RQ.stars} / ${RQC.length} ⭐</div><div class="feedback ok" style="margin-top:14px">Relax rule: update <b>only if strictly smaller</b>. ∞ can always be improved. Equal is <b>not</b> an improvement.</div><div class="ctl"><button class="small-btn" data-act="rq-reset">↺ Try again</button></div>`;return;}
+ const c=RQC[RQ.i];el.innerHTML=`<div class="qrow" style="margin:0 0 8px">Case ${RQ.i+1} of ${RQC.length} · ⭐ ${RQ.stars}</div>${rqSvg(c,RQ.ok)}
+ <div class="feedback ${RQ.cls}" style="margin-top:10px">${RQ.fb||`d[u] + w = ${c.du} + ${c.w}. Should d[v] change?`}</div>
+ <div class="ctl">${RQ.ok?`<button class="small-btn go" data-act="rq-next">Next case ▶</button>`:`<button class="small-btn ok" data-act="rq" data-c="up">✓ Update d[v]</button><button class="small-btn bad" data-act="rq" data-c="keep">✗ Keep d[v]</button>`}</div>`;}
+function rqAns(ch){const c=RQC[RQ.i],nd=c.du+c.w,right=nd<c.dv?'up':'keep';
+ if(ch===right){RQ.ok=true;RQ.cls='ok';if(!RQ.miss)RQ.stars++;RQ.fb=`✓ ${RQ.miss?'':'⭐ '}${right==='up'?`${nd} &lt; ${fmt(c.dv)} → d[v] becomes <b>${nd}</b>, π[v] = u.`:`${nd} is not smaller than ${fmt(c.dv)} → <b>keep</b> d[v] = ${fmt(c.dv)}.`}`;}
+ else{RQ.miss=true;RQ.cls='no';RQ.fb=right==='up'?`✗ ${c.du} + ${c.w} = ${nd}, and ${nd} &lt; ${fmt(c.dv)}. Going through u is <b>shorter</b>: update!`:nd===c.dv?`✗ ${nd} = ${c.dv}: <b>equal</b> is not better. Only update when strictly smaller.`:`✗ ${c.du} + ${c.w} = ${nd}, which is <b>bigger</b> than ${c.dv}. Keep the old value.`;}
+ mountRQ();}
+
+add({part:1,time:'09–19 min',title:'Dijkstra\'s algorithm: closest vertex first',steps:[
+ ['Start: d[S] = 0, every other d = ∞. Badges show d.'],
+ ['Rule 1: pick the vertex that is <b>not final</b> with the <b>smallest d</b>. It becomes <b>final</b> (green).'],
+ ['Rule 2: <b>relax</b> all its outgoing edges. Green arrow = improved, pink dashed = no change.'],
+ ['👉 Click vertices in Dijkstra order. Watch A improve from 4 to 3 (via B)!','key']],
+ vis:()=>`<div id="lab-dj1" style="width:100%"></div>`,mount:()=>mountLab('dj1'),
+ notes:'Order: S(0) → B(2) → A(3) → C(8) → D(9) → T(10).\nImprovements: A 4→3 via B, D 10→9 via C, T 11→10 via D.\nCommon mistake: clicking A after S (d=4) instead of B (d=2).'});
+
+add({part:1,time:'19–23 min',title:'Recover the path: follow the parents',steps:[
+ ['Each update also stores the <b>parent π[v]</b>: the vertex that gave v its best d.'],
+ ['The teal arrows (parent edges) form a <b>shortest-path tree</b> rooted at S.'],
+ ['To get the path to T, walk <b>backwards</b>: T ← D ← C ← A ← B ← S, then reverse it.'],
+ ['👉 Click any vertex to see its shortest path and cost.','key']],
+ vis:()=>`<div id="lab-djP" style="width:100%"></div>`,mount:()=>mountLab('djP'),
+ notes:'π: A=B, B=S, C=A, D=C, T=D. Path to T = S→B→A→C→D→T (10). Ask: path to D? S→B→A→C→D = 9, not S→B→D = 10.'});
+
+const DJC=['<span class="k">DIJKSTRA</span>(G, w, s)','  d[v] ← ∞, π[v] ← NIL for every v ;  d[s] ← 0','  Q ← all vertices   <span class="cm">← min-priority queue on d</span>','  <span class="k">while</span> Q not empty:','    u ← EXTRACT-MIN(Q)   <span class="cm">← u is final</span>','    <span class="k">for</span> each edge (u, v):','      RELAX(u, v, w)','','<span class="k">RELAX</span>(u, v, w)','  <span class="k">if</span> d[u] + w(u,v) &lt; d[v]:','    d[v] ← d[u] + w(u,v) ;  π[v] ← u   <span class="cm">← DECREASE-KEY</span>'];
+add({part:1,time:'23–28 min',title:'Dijkstra in pseudocode, and its cost',steps:[
+ ['Set up: all d = ∞ except the source. Put every vertex in a <b>min-priority queue</b>.'],
+ ['Repeat: EXTRACT-MIN gives the closest unfinished vertex. It is now final.'],
+ ['Relax each outgoing edge. A smaller d means a DECREASE-KEY in the queue.'],
+ ['📌 Binary heap: <b>O((V + E) log V)</b>. Simple array: O(V²), fine for dense graphs.','key']],
+ vis:s=>{const hl=[[1,2],[3,4],[5,6,9,10],[]][s-1];return `<div class="codebox">${DJC.map((l,i)=>`<span class="ln ${hl.includes(i)?'hl':''}">${l||' '}</span>`).join('')}</div>${s>=4?`<div class="row" style="margin-top:14px"><div class="box key"><div class="mid">V × EXTRACT-MIN</div><div class="subtle">V log V</div></div><div class="box key"><div class="mid">E × DECREASE-KEY</div><div class="subtle">E log V</div></div><div class="box win"><div class="mid amber-text">O((V+E) log V)</div></div></div>`:''}`;},
+ notes:'Compare with Prim (Week 13): same structure. Prim\'s key = one edge weight; Dijkstra\'s d = whole path length from s.'});
+
+add({part:1,time:'28–31 min',title:'Why is "closest first" always right?',steps:[
+ ['Say u is the unfinished vertex with the smallest d, for example d[u] = 8.'],
+ ['Any other route to u must leave the green (final) area through some unfinished vertex x.'],
+ ['But d[x] ≥ 8 already (u was the smallest), and the rest of the route adds edges that are ≥ 0.'],
+ ['📌 So no route can beat 8: d[u] is <b>final</b>. This needs <b>no negative edges</b>!','key']],
+ vis:s=>`<svg viewBox="0 0 700 330" style="width:100%;max-width:640px"><ellipse cx="190" cy="165" rx="160" ry="135" fill="#16413d55" stroke="#45e3c2" stroke-width="3" stroke-dasharray="10 7"/><text x="190" y="62" text-anchor="middle" font-size="20" font-weight="900" fill="#7effde">final vertices</text>
+ <circle cx="140" cy="175" r="30" fill="#16413d" stroke="#45e3c2" stroke-width="4"/><text x="140" y="184" text-anchor="middle" font-size="24" font-weight="1000" fill="#fff">S</text>
+ <circle cx="560" cy="95" r="34" fill="#ffcc77" stroke="#fff" stroke-width="4"/><text x="560" y="104" text-anchor="middle" font-size="24" font-weight="1000" fill="#2a1c05">u</text><text x="560" y="155" text-anchor="middle" font-size="20" font-weight="900" fill="#ffcc77">d = 8 (smallest)</text>
+ <line x1="290" y1="130" x2="520" y2="100" stroke="#45e3c2" stroke-width="6"/>
+ ${s>=2?`<circle cx="470" cy="255" r="30" fill="#173f63" stroke="#7cc4ff" stroke-width="4"/><text x="470" y="264" text-anchor="middle" font-size="24" font-weight="1000" fill="#fff">x</text><line x1="300" y1="215" x2="440" y2="250" stroke="#7cc4ff" stroke-width="5"/><path d="M500 240 Q590 200 565 132" fill="none" stroke="#ff8fa8" stroke-width="5" stroke-dasharray="9 7"/>`:''}
+ ${s>=3?`<text x="470" y="312" text-anchor="middle" font-size="20" font-weight="900" fill="#7cc4ff">d[x] ≥ 8</text><text x="625" y="215" text-anchor="middle" font-size="19" font-weight="900" fill="#ff8fa8">+ (≥ 0)</text>`:''}</svg>
+ ${s>=4?`<div class="formula" style="margin-top:6px">other route ≥ d[x] + 0 ≥ 8 = d[u] ✓</div>`:''}`,
+ notes:'This is the greedy-choice proof. It breaks exactly when an edge can be negative: the "+ (≥ 0)" part fails. Next slide shows it.'});
+
+add({part:1,time:'31–36 min',title:'When Dijkstra fails: a negative edge',steps:[
+ ['Start at S: relax both edges → d[A] = 2, d[B] = 3.'],
+ ['A has the smallest d (2) → Dijkstra marks A <b>final</b> 🔒.'],
+ ['Then B: edge B → A gives 3 + (−2) = <b>1</b> &lt; 2… but A is already final!'],
+ ['Dijkstra answers d[A] = 2. The true shortest path S → B → A costs <b>1</b>. ✗ Wrong!'],
+ ['📌 Negative edges break the greedy promise. Fix: <b>Bellman–Ford</b> (Part 2).','key']],
+ vis:s=>{const vs={S:'done'},es={SA:'good',SB:'good'},b={S:['0','#7effde'],A:['2','#ffcc77'],B:['3','#ffcc77']};
+  if(s>=2){vs.A='done';b.A=['2 🔒','#7effde'];es.SA='tree';es.SB='tree';}if(s>=3){vs.B='done';b.B=['3','#7effde'];es.BA='hl';}if(s>=4){es.BA='path';es.SB='path';vs.A='bad';b.A=['2 ✗','#ff8fa8'];}
+  return svgG({pos:NG.pos,edges:NG.edges,vs,es,badges:b,maxw:520})+(s>=3?`<div class="row" style="margin-top:10px"><div class="box bad"><div class="mid">Dijkstra</div><div class="big pink-text">d[A] = 2</div></div>${s>=4?`<div class="box good"><div class="mid">Truth</div><div class="big teal-text">d[A] = 1</div></div>`:''}</div>`:'');},
+ notes:'Negative edges appear in practice: cash-back on a route, energy regained downhill, currency exchange (log of rates).'});
+
+add({part:1,time:'36–46 min',title:'Your turn: run Dijkstra on a new graph',steps:[
+ ['New graph, source <b>S</b>. All weights are ≥ 0, so Dijkstra is safe.'],
+ ['Each time: click the smallest d that is not final, then watch the relaxations.'],
+ ['When all are final, click <b>W</b> to see its shortest path.'],
+ ['Check: is the direct edge S → X (6) part of the best route to X?','key']],
+ vis:()=>`<div id="lab-dj2" style="width:100%"></div>`,mount:()=>mountLab('dj2'),
+ notes:'Order: S(0), Y(1), X(3), Z(4), W(5).\nImprovements: X 6→3 via Y, W 10→8 via X, then 8→5 via Z.\nPath to W: S→Y→X→Z→W = 1+2+1+1 = 5. The direct S→X (6) is not used.'});
+
+add({part:1,time:'46–50 min',title:'Dijkstra: summary',steps:[
+ ['<b>Relax</b>: if d[u] + w &lt; d[v], update d[v] and π[v].'],
+ ['<b>Dijkstra</b>: always finalise the closest unfinished vertex (greedy + min-heap).'],
+ ['Time <b>O((V + E) log V)</b>. Paths come from following π backwards.'],
+ ['⚠ Only for <b>non-negative</b> edge weights. Next: negative edges and all-pairs.','key']],
+ vis:s=>`<div style="width:100%"><div class="mid" style="margin-bottom:10px">✍ Exit ticket</div>${[['d[u] = 4, w(u,v) = 3, d[v] = 9. New d[v]?','7 (4 + 3 < 9).'],['Which vertex does Dijkstra pick next?','The unfinished one with the smallest d.'],['Can Dijkstra handle negative edges?','No: a final vertex might still improve later.'],['Time with a binary heap?','O((V + E) log V).']].slice(0,s).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="ea${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="ea${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Next: Part 2, Bellman–Ford, shortest paths in DAGs and Floyd–Warshall.'});
+
+/* ---------- PART 2: BELLMAN–FORD, DAG, FLOYD–WARSHALL ---------- */
+add({part:2,time:'00–04 min',title:'Bellman–Ford: just relax everything',steps:[
+ ['Part 1: Dijkstra fails when an edge is <b>negative</b>. We need a safer method.'],
+ ['Bellman–Ford idea: relax <b>every edge</b>, in any fixed order. That is one <b>round</b>.'],
+ ['Repeat for <b>V − 1 rounds</b>. Why? A shortest path uses at most V − 1 edges.'],
+ ['📌 After round k, every shortest path that uses ≤ k edges is correct.','key']],
+ vis:s=>svgG({pos:B1.pos,edges:B1.edges,vs:{S:'src'},es:s===1?{BA:'hl'}:{},maxw:560})+`<div class="formula" style="margin-top:12px">${s===1?'B → A has weight −2':s===2?'1 round = relax all 5 edges once':s===3?'V = 4 → V − 1 = 3 rounds':'round 1 → 1 edge · round 2 → 2 edges · round 3 → 3 edges'}</div>`,
+ notes:'Shortest paths are simple (no repeated vertex) when there is no negative cycle, so at most V − 1 edges.'});
+
+add({part:2,time:'04–13 min',title:'Run Bellman–Ford yourself',steps:[
+ ['Edges are relaxed in the order of the table: A→C, B→A, B→C, S→A, S→B.'],
+ ['For each edge decide: <b>Update</b> (d[u] + w is smaller) or <b>No change</b>.'],
+ ['After all 5 edges, the next round starts with the same list again.'],
+ ['👉 Do 3 rounds. Watch d[A] drop from 5 to 2 because of the negative edge.','key']],
+ vis:()=>`<div id="lab-bf1" style="width:100%"></div>`,mount:()=>mountLab('bf1'),
+ notes:'Round 1: A→C no (A=∞), B→A no (B=∞), B→C no, S→A A=5, S→B B=4.\nRound 2: A→C C=8, B→A A=2, B→C 10≥8 no, S→A no, S→B no.\nRound 3: A→C C=5, all others no.\nFinal: A=2, B=4, C=5.\nThe order is deliberately "bad" so it needs all 3 rounds. Tip: if a whole round has no change, we can stop early.'});
+
+const BFC=['<span class="k">BELLMAN-FORD</span>(G, w, s)','  d[v] ← ∞ for every v ;  d[s] ← 0','  <span class="k">repeat</span> V − 1 times:          <span class="cm">← rounds</span>','    <span class="k">for</span> each edge (u, v):','      RELAX(u, v, w)','  <span class="k">for</span> each edge (u, v):            <span class="cm">← check round</span>','    <span class="k">if</span> d[u] + w(u,v) &lt; d[v]:','      <span class="k">return</span> "negative cycle!"','  <span class="k">return</span> d'];
+add({part:2,time:'13–17 min',title:'Bellman–Ford in pseudocode, and its cost',steps:[
+ ['Same start as Dijkstra: d = ∞, source = 0. No priority queue needed.'],
+ ['V − 1 rounds, each relaxes all E edges.'],
+ ['One extra <b>check round</b>: if anything still improves, there is a <b>negative cycle</b>.'],
+ ['📌 Time <b>O(V · E)</b>: slower than Dijkstra, but works with negative edges.','key']],
+ vis:s=>{const hl=[[1],[2,3,4],[5,6,7],[]][s-1];return `<div class="codebox">${BFC.map((l,i)=>`<span class="ln ${hl.includes(i)?'hl':''}">${l}</span>`).join('')}</div>${s>=4?`<div class="row" style="margin-top:14px"><div class="box key"><div class="mid">(V − 1) rounds</div></div><div class="mid" style="align-self:center">×</div><div class="box key"><div class="mid">E edges</div></div><div class="mid" style="align-self:center">=</div><div class="box win"><div class="mid amber-text">O(V · E)</div></div></div>`:''}`;},
+ notes:'Dense graph: E ≈ V² → O(V³). Dijkstra with a heap would be O(V² log V) there, so prefer Dijkstra when weights are non-negative.'});
+
+const NCS={d:null,round:0,hist:[]};
+function ncReset(){NCS.d={S:0,A:INF,B:INF,C:INF};NCS.round=0;NCS.hist=[];}ncReset();
+function ncRound(){let ch=false;for(const [u,v,w] of NC.edges){if(NCS.d[u]!==INF&&NCS.d[u]+w<NCS.d[v]){NCS.d[v]=NCS.d[u]+w;ch=true;}}NCS.round++;NCS.hist.push({...NCS.d,ch});}
+add({part:2,time:'17–21 min',title:'Negative cycle: no shortest path at all',steps:[
+ ['Cycle A → B → C → A costs 2 + (−4) + 1 = <b>−1</b>. A <b>negative cycle</b>.'],
+ ['Each trip around the cycle makes the path 1 cheaper. Forever!'],
+ ['👉 Press <b>Relax all edges</b> again and again. Do the distances ever settle?'],
+ ['📌 V − 1 = 3 rounds, then the check round still improves → Bellman–Ford reports "negative cycle".','key']],
+ vis:()=>`<div id="ncLab" style="width:100%"></div>`,mount:mountNC,
+ notes:'Each round lowers A, B, C by 1. Round 4 (the check round) still changes values, so a negative cycle exists. Real example: currency arbitrage.'});
+function mountNC(){const el=$('#ncLab');if(!el)return;const V=['S','A','B','C'],b={},r=NCS.round,chk=r>=4&&NCS.hist[r-1].ch;V.forEach(v=>b[v]=[fmt(NCS.d[v]),NCS.d[v]<INF?'#ffcc77':'#8f8fc8']);
+ el.innerHTML=svgG({pos:NC.pos,edges:NC.edges,vs:{S:'src',A:chk?'bad':'norm',B:chk?'bad':'norm',C:chk?'bad':'norm'},es:{AB:'no',BC:'no',CA:'no'},badges:b,maxw:500})+
+ `<table class="dtab" style="margin:8px auto 0"><tr><th>round</th>${V.map(v=>`<th>d[${v}]</th>`).join('')}<th>note</th></tr>${NCS.hist.slice(-4).map((h,i,a)=>{const k=r-a.length+i+1;return `<tr class="${k>=4?'cur':''}"><td>${k}</td>${V.map(v=>`<td>${fmt(h[v])}</td>`).join('')}<td>${k<4?'normal round':k===4?'check round: still changes!':'still going down…'}</td></tr>`;}).join('')}</table>
+ <div class="feedback ${chk?'no':'hint'}" style="margin-top:8px">${r===0?'Press the button to relax all 4 edges once.':r<3?`Round ${r} done. Keep going.`:r===3?'V − 1 = 3 rounds done. Normally we would be finished… run the <b>check round</b>.':'⚠ The check round still improves a distance → <b>negative cycle detected!</b> There is no shortest path.'}</div>
+ <div class="ctl"><button class="small-btn go" data-act="nc-run">Relax all edges ▶ (round ${r+1})</button><button class="small-btn" data-act="nc-reset">↺ Reset</button></div>`;}
+
+const TOPO=['R','S','T','X','Y','Z'];const DGS={};
+function dgReset(){DGS.i=0;DGS.d={};DGS.par={};TOPO.forEach(v=>{DGS.d[v]=INF;DGS.par[v]=null;});DGS.d.S=0;DGS.rel={};DGS.log='';}dgReset();
+function dgNext(){if(DGS.i>=TOPO.length)return;const u=TOPO[DGS.i++];DGS.rel={};
+ if(DGS.d[u]===INF){DGS.log=`<b>${u}</b>: d = ∞ (cannot be reached from S) → nothing to relax.`;return;}
+ const logs=[];for(const [a,b,w] of outE(DG,u)){const nd=DGS.d[u]+w;if(nd<DGS.d[b]){logs.push(`${b}: ${fmt(DGS.d[b])} → <b>${fmt(nd)}</b>`);DGS.d[b]=nd;DGS.par[b]=u;DGS.rel[a+b]='good';}else{logs.push(`${b}: keep ${fmt(DGS.d[b])}`);DGS.rel[a+b]='no';}}
+ DGS.log=`<b>${u}</b> (d = ${fmt(DGS.d[u])}): ${logs.length?logs.join(' · '):'no outgoing edges'}.`;}
+add({part:2,time:'21–27 min',title:'Shortest paths in a DAG: one pass',steps:[
+ ['A <b>DAG</b> has no cycles, so it has a <b>topological order</b> (Week 12): every edge points to the right.'],
+ ['Process vertices left to right. Relax each vertex\'s outgoing edges <b>once</b>.'],
+ ['When we reach a vertex, all edges <b>into</b> it are already relaxed → its d is final.'],
+ ['👉 Press <b>Process next</b>. Negative edges are fine: no cycles. Time <b>O(V + E)</b>.','key']],
+ vis:()=>`<div id="dgLab" style="width:100%"></div>`,mount:mountDG,
+ notes:'Source S. R is before S, so it stays ∞.\nResult: S=0, T=2, X=6, Y=5, Z=3.\nY: 6 (via T) then 5 (via X, −1). Z: 4 (via T) then 3 (via Y, −2).\nUse: scheduling / critical path (PERT) problems.'});
+function mountDG(){const el=$('#dgLab');if(!el)return;const vs={},b={},es={},done=DGS.i>=TOPO.length;
+ TOPO.forEach((v,k)=>{vs[v]=k<DGS.i?'done':'norm';b[v]=[fmt(DGS.d[v]),k<DGS.i?'#7effde':DGS.d[v]<INF?'#ffcc77':'#8f8fc8'];if(DGS.par[v])es[DGS.par[v]+v]='tree';});if(!done&&DGS.i>0)vs[TOPO[DGS.i-1]]='cur';Object.assign(es,DGS.rel);
+ el.innerHTML=svgG({pos:DG.pos,edges:DG.edges,vs,es,badges:b,below:true,W:700,H:400,r:26,maxw:720})+
+ `<div class="qrow">Topological order: ${TOPO.map((v,k)=>`<span class="chip ${k<DGS.i?'fin':k===DGS.i?'amb':''}">${v}</span>`).join('→')}</div>
+ <div class="feedback ${done?'ok':'hint'}" style="margin-top:8px">${done?'🎉 One pass done! d = S 0 · T 2 · X 6 · Y 5 · Z 3 · R ∞. Each edge was relaxed exactly once.':DGS.log||'Source = S. Press <b>Process next</b> to start with R.'}</div>
+ <div class="ctl"><button class="small-btn go" data-act="dg-next" ${done?'disabled':''}>Process next ▶ ${done?'':TOPO[DGS.i]}</button><button class="small-btn" data-act="dg-reset">↺ Reset</button></div>`;}
+
+/* Floyd–Warshall */
+function fwInit(G){const V=Vs(G),D=V.map((a,i)=>V.map((b,j)=>i===j?0:INF));G.edges.forEach(([u,v,w])=>{D[V.indexOf(u)][V.indexOf(v)]=w;});return D;}
+function fwAll(G){const S=[fwInit(G)],CH=[[]],n=S[0].length;for(let k=0;k<n;k++){const D=S[k],N=D.map(r=>r.slice()),ch=[];for(let i=0;i<n;i++)for(let j=0;j<n;j++){const c=D[i][k]+D[k][j];if(c<D[i][j]){N[i][j]=c;ch.push(i+','+j);}}S.push(N);CH.push(ch);}return {S,CH,n};}
+const FA=fwAll(F1),FB=fwAll(F2);
+function mtx(D,o={}){const {k=0,chg=[],prev=null,pick=[],hint=[],why=null,act=null}=o,n=D.length;
+ return `<table class="mtx"><tr><th></th>${D.map((_,j)=>`<th class="${j+1===k?'kh':''}">${j+1}</th>`).join('')}</tr>${D.map((r,i)=>`<tr><th class="${i+1===k?'kh':''}">${i+1}</th>${r.map((x,j)=>{const id=i+','+j,c=[i===j?'diag':'',k&&(i+1===k||j+1===k)&&i!==j?'kk':'',chg.includes(id)?'chg':'',pick.includes(id)?'pick':'',hint.includes(id)?'hint':'',why===id?'why':'',act&&i!==j?'click':''].join(' ');return `<td class="${c}" ${act&&i!==j?`data-act="${act}" data-c="${id}"`:''}>${fmt(x)}${chg.includes(id)&&prev?`<span class="old">${fmt(prev[i][j])}</span>`:''}</td>`;}).join('')}</tr>`).join('')}</table>`;}
+function fwWhy(P,k,id){const [i,j]=id.split(',').map(Number),a=P[i][k-1],b=P[k-1][j],o=P[i][j],c=a+b;return `D[${i+1}][${j+1}] = min( D[${i+1}][${j+1}], D[${i+1}][${k}] + D[${k}][${j+1}] ) = min( ${fmt(o)}, ${fmt(a)} + ${fmt(b)} ) = <b>${fmt(Math.min(o,c))}</b>${c<o?' ✓ shorter through '+k:' (no change)'}`;}
+
+add({part:2,time:'27–31 min',title:'All pairs: Floyd–Warshall',steps:[
+ ['Now we want the distance between <b>every pair</b> (i, j), not just from one source.'],
+ ['Matrix D: D[i][j] = edge weight, 0 on the diagonal, ∞ if no edge.'],
+ ['Idea (DP, Week 11): allow paths through vertex 1, then through 1 and 2, then 1, 2, 3…'],
+ ['📌 With k allowed: <b>D[i][j] = min( D[i][j], D[i][k] + D[k][j] )</b>.','key'],
+ ['Three loops (k, i, j) → time <b>O(V³)</b>, space O(V²). Negative edges OK (no negative cycles).']],
+ vis:s=>s<3?`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1">${svgG({pos:F1.pos,edges:F1.edges,W:480,H:400,maxw:380})}</div>${s>=2?mtx(FA.S[0]):''}</div>`:
+  s<5?`<svg viewBox="0 0 620 200" style="width:100%;max-width:560px"><defs><marker id="fwa" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#ffcc77"/></marker><marker id="fwb" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#7cc4ff"/></marker></defs>
+   <path d="M110 150 L480 150" stroke="#7cc4ff" stroke-width="5" marker-end="url(#fwb)"/><text x="310" y="185" text-anchor="middle" font-size="19" font-weight="900" fill="#7cc4ff">D[i][j] (best so far)</text>
+   <path d="M95 125 L270 55" stroke="#ffcc77" stroke-width="5" marker-end="url(#fwa)"/><path d="M340 55 L505 125" stroke="#ffcc77" stroke-width="5" marker-end="url(#fwa)"/><text x="150" y="70" font-size="19" font-weight="900" fill="#ffcc77">D[i][k]</text><text x="420" y="70" font-size="19" font-weight="900" fill="#ffcc77">D[k][j]</text>
+   <circle cx="70" cy="150" r="30" fill="#16413d" stroke="#45e3c2" stroke-width="4"/><text x="70" y="159" text-anchor="middle" font-size="24" font-weight="1000" fill="#fff">i</text><circle cx="305" cy="45" r="30" fill="#3d2f74" stroke="#c3a6ff" stroke-width="4"/><text x="305" y="54" text-anchor="middle" font-size="24" font-weight="1000" fill="#fff">k</text><circle cx="540" cy="150" r="30" fill="#16413d" stroke="#45e3c2" stroke-width="4"/><text x="540" y="159" text-anchor="middle" font-size="24" font-weight="1000" fill="#fff">j</text></svg>
+   <div class="formula" style="margin-top:12px">${s===3?'go directly, or go through k?':'D[i][j] = min( D[i][j], D[i][k] + D[k][j] )'}</div>`:
+  `<div class="codebox"><span class="k">FLOYD-WARSHALL</span>(W)\n  D ← W            <span class="cm">← weights, 0, ∞</span>\n  <span class="k">for</span> k ← 1 to n:\n    <span class="k">for</span> i ← 1 to n:\n      <span class="k">for</span> j ← 1 to n:\n        D[i][j] ← min(D[i][j], D[i][k] + D[k][j])\n  <span class="k">return</span> D</div><div class="row" style="margin-top:14px"><div class="box win"><div class="mid amber-text">O(V³) time</div></div><div class="box key"><div class="mid">O(V²) space</div></div></div>`,
+ notes:'Alternative: run Dijkstra from every vertex: O(V (V+E) log V). Floyd–Warshall is simpler, works with negative edges, and is good for dense graphs.\nThe k-loop must be the OUTER loop.'});
+
+const FWL={k:0,why:null};
+add({part:2,time:'31–37 min',title:'Watch Floyd–Warshall update the matrix',steps:[
+ ['Start with D⁽⁰⁾ = the edge weights.'],
+ ['Each round allows one more middle vertex k. Row k and column k (purple) never change.'],
+ ['Green cells got shorter. The small red number is the old value.'],
+ ['👉 Press <b>Next k</b>. Click any cell to see its min( … ) calculation.','key']],
+ vis:()=>`<div id="fwLab" style="width:100%"></div>`,mount:mountFW,
+ notes:'k=1: 2→4 = 15, 3→2 = 8, 4→2 = 5.\nk=2: 1→3 = 5, 4→3 = 7.\nk=3: 1→4 = 6, 2→1 = 7, 2→4 = 3.\nk=4: 2→1 = 5, 3→1 = 3, 3→2 = 6.\nFinal row 1: 0 3 5 6 · row 2: 5 0 2 3 · row 3: 3 6 0 1 · row 4: 2 5 7 0.'});
+function mountFW(){const el=$('#fwLab');if(!el)return;const k=FWL.k,D=FA.S[k],P=k?FA.S[k-1]:null,vs={};if(k)vs[String(k)]='src';
+ const fb=FWL.why&&k?fwWhy(P,k,FWL.why):k===0?'D⁽⁰⁾: only direct edges. Press <b>Next k</b> to allow paths through vertex 1.':`k = ${k}: paths may now pass through ${k===1?'vertex 1':'vertices 1…'+k}. ${FA.CH[k].length} cell${FA.CH[k].length===1?'':'s'} improved (green). Click a cell to see why.`;
+ el.innerHTML=`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1">${svgG({pos:F1.pos,edges:F1.edges,vs,W:480,H:400,maxw:380})}</div><div><div class="mid" style="text-align:center;margin-bottom:4px">D⁽${k}⁾ ${k?`<span class="purple-text">(through ≤ ${k})</span>`:''}</div>${mtx(D,{k,chg:k?FA.CH[k]:[],prev:P,why:FWL.why,act:k?'fw-cell':null})}</div></div>
+ <div class="feedback ${FWL.why?'ok':'hint'}" style="margin-top:10px">${fb}</div>
+ <div class="ctl"><button class="small-btn" data-act="fw-prev" ${k===0?'disabled':''}>◀ k − 1</button><button class="small-btn go" data-act="fw-next" ${k>=FA.n?'disabled':''}>${k>=FA.n?'Done: all pairs ✓':`Next k = ${k+1} ▶`}</button></div>`;}
+
+const CMP=[['Dijkstra','one source','✗ no','O((V+E) log V)','closest vertex first (greedy)'],['Bellman–Ford','one source','✓ yes + finds negative cycles','O(V · E)','relax all edges V − 1 times'],['DAG paths','one source, DAG only','✓ yes','O(V + E)','topological order, one pass'],['Floyd–Warshall','all pairs','✓ yes (no neg. cycle)','O(V³)','DP over middle vertex k']];
+add({part:2,time:'37–40 min',title:'Which algorithm should I use?',steps:[
+ ['All weights ≥ 0, one source → <b>Dijkstra</b> (fastest general choice).'],
+ ['Negative edges, one source → <b>Bellman–Ford</b>. It also detects negative cycles.'],
+ ['No cycles at all (DAG) → topological order, <b>O(V + E)</b>.'],
+ ['Distances between <b>all pairs</b> → <b>Floyd–Warshall</b>.','key']],
+ vis:s=>`<table class="ctab"><tr><th>Algorithm</th><th>Solves</th><th>Negative edges?</th><th>Time</th><th>Idea</th></tr>${CMP.slice(0,s).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>`,
+ notes:'Quick quiz: GPS road map (all ≥ 0) → Dijkstra. Currency exchange (negative logs) → Bellman–Ford. Project task schedule → DAG. Distance table between all cities → Floyd–Warshall.'});
+
+const FWH={k:1,pick:[],hint:0,fb:'',cls:'',miss:false,stars:0};
+add({part:2,time:'40–47 min',title:'Your turn: predict the Floyd–Warshall updates',steps:[
+ ['A new graph with 4 vertices. The matrix shows the current D.'],
+ ['For the current k, click every cell you think will get <b>shorter</b>. Then press <b>Check</b>.'],
+ ['Test each cell: is D[i][k] + D[k][j] &lt; D[i][j]? Row k and column k never change.'],
+ ['Do k = 1, 2, 3, 4 and earn a ⭐ for each k without hints.','key']],
+ vis:()=>`<div id="fwhLab" style="width:100%"></div>`,mount:mountFWH,
+ notes:'k=1: only 3→2 (4+5 = 9).\nk=2: 1→3 (5+3 = 8), 4→3 (2+3 = 5).\nk=3: 1→4 (8+1 = 9), 2→1 (3+4 = 7), 2→4 (3+1 = 4), 4→1 (5+4 = 9).\nk=4: 3→2 (1+2 = 3).\nFinal: row 1: 0 5 8 9 · row 2: 7 0 3 4 · row 3: 4 3 0 1 · row 4: 9 2 5 0.'});
+function mountFWH(){const el=$('#fwhLab');if(!el)return;const n=FB.n,done=FWH.k>n,k=FWH.k,D=FB.S[done?n:k-1];let fb=FWH.fb,cls=FWH.cls;
+ if(!fb){if(done){fb=`🎉 All 4 rounds done! ⭐ ${FWH.stars} / 4. This is the final all-pairs distance matrix.`;cls='ok';}
+  else if(FWH.hint===0)fb=`k = ${k}: click the cells that will get <b>shorter</b> going through vertex ${k}, then <b>Check</b>.`;
+  else{cls='hint';fb=FWH.hint===1?`💡 For cell (i, j): add D[i][${k}] (row i, purple column) + D[${k}][j] (purple row, column j). Is it smaller than D[i][j]?`:FWH.hint===2?`💡 Exactly <b>${FB.CH[k].length}</b> cell${FB.CH[k].length===1?'':'s'} change${FB.CH[k].length===1?'s':''} for k = ${k}.`:'💡 The cells that change are outlined in amber.';}}
+ el.innerHTML=`<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1">${svgG({pos:F2.pos,edges:F2.edges,vs:done?{}:{[String(k)]:'src'},W:480,H:400,maxw:380})}</div><div><div class="mid" style="text-align:center;margin-bottom:4px">${done?'Final D':`D⁽${k-1}⁾ → now k = <span class="purple-text">${k}</span>`}</div>${mtx(D,{k:done?0:k,pick:FWH.pick,hint:!done&&FWH.hint>=3?FB.CH[k]:[],act:done?null:'fwh-cell'})}</div></div>
+ <div class="qrow">⭐ ${FWH.stars} · round ${Math.min(k,n)} of ${n}</div>
+ <div class="feedback ${cls}" style="margin-top:6px">${fb}</div>
+ <div class="ctl">${done?'':`<button class="small-btn go" data-act="fwh-check">Check k = ${k}</button><button class="small-btn hintb" data-act="fwh-hint" ${FWH.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,FWH.hint+1)}</button>`}<button class="small-btn" data-act="fwh-reset">↺ Restart</button></div>`;}
+function fwhCheck(){const k=FWH.k,P=FB.S[k-1],act=FB.CH[k],wrong=FWH.pick.filter(x=>!act.includes(x)),miss=act.filter(x=>!FWH.pick.includes(x));
+ if(!wrong.length&&!miss.length){const star=!FWH.miss&&FWH.hint===0;if(star)FWH.stars++;FWH.fb=`✓ ${star?'⭐ ':''}k = ${k}: ${act.length?act.map(id=>{const [i,j]=id.split(',').map(Number);return `${i+1}→${j+1} = ${fmt(P[i][k-1])} + ${fmt(P[k-1][j])} = <b>${fmt(FB.S[k][i][j])}</b>`;}).join(' · '):'no cell changes'}.${k<FB.n?` Now k = ${k+1}.`:''}`;FWH.cls='ok';FWH.k++;FWH.pick=[];FWH.hint=0;FWH.miss=false;if(FWH.k>FB.n)FWH.fb='';}
+ else{FWH.miss=true;FWH.cls='no';if(wrong.length){const [i,j]=wrong[0].split(',').map(Number);FWH.fb=(i===k-1||j===k-1)?`✗ ${i+1}→${j+1} is in row/column ${k}: it can't improve through ${k} itself (D[${k}][${k}] = 0).`:`✗ ${i+1}→${j+1}: D[${i+1}][${k}] + D[${k}][${j+1}] = ${fmt(P[i][k-1])} + ${fmt(P[k-1][j])} = ${fmt(P[i][k-1]+P[k-1][j])}, not smaller than ${fmt(P[i][j])}.`;}
+  else FWH.fb=`✗ Good so far, but you <b>missed ${miss.length}</b> cell${miss.length>1?'s':''}. Check every row i where D[i][${k}] is not ∞.`;}
+ mountFWH();}
+
+add({part:2,time:'47–50 min',title:'Shortest paths: summary',steps:[
+ ['<b>Bellman–Ford</b>: V − 1 rounds of relaxing every edge · O(VE) · detects negative cycles.'],
+ ['<b>DAG</b>: relax in topological order, once · O(V + E).'],
+ ['<b>Floyd–Warshall</b>: DP over the middle vertex k · O(V³) · all pairs.'],
+ ['All of them use the same move: <b>relax</b>. Next week: string matching and NP-completeness.','key']],
+ vis:s=>`<div style="width:100%"><div class="mid" style="margin-bottom:10px">✍ Exit ticket</div>${[['Graph with 6 vertices: how many Bellman–Ford rounds?','5 (V − 1), plus 1 check round.'],['The check round still improves a distance. What does it mean?','There is a negative cycle.'],['Fastest single-source method for a DAG?','Topological order + relax: O(V + E).'],['Floyd–Warshall: D[2][3] = 9, D[2][1] = 2, D[1][3] = 4, k = 1. New D[2][3]?','6 (2 + 4 < 9).']].slice(0,s).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="eb${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="eb${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Week 14 wrap-up: Dijkstra (greedy), Bellman–Ford (repeated relaxation), DAG (topological order), Floyd–Warshall (dynamic programming).'});
+
+/* ---------- engine ---------- */
+let cur=0,step=1;const seen=new Set([0]);
+const partSlides=p=>slides.map((s,i)=>[s,i]).filter(([s])=>s.part===p);
+function renderSlide(){const s=slides[cur],ps=partSlides(s.part),k=ps.findIndex(([,i])=>i===cur);
+ $('#slide').innerHTML=`<div class="head"><div class="kicker">Week 14 · Part ${s.part} · ${PARTS[s.part]} · slide ${k+1} of ${ps.length} · <span class="time">⏱ ${s.time}</span></div><h1 class="slide-title">${s.title}</h1></div>
+ <div class="body"><div class="panel" id="stepsPanel"></div><div class="panel vis" id="visPanel"></div></div>`;
+ $('#parts').innerHTML=[1,2].map(p=>`<button class="${p===s.part?'on':''}" data-act="part" data-p="${p}">Part ${p} · ${p===1?'Dijkstra':'Bellman–Ford & FW'}</button>`).join('');
+ $('#dots').innerHTML=ps.map(([x,i],j)=>`<button class="${i===cur?'on':seen.has(i)?'seen':''}" data-act="jump" data-t="${i}" title="${esc(x.title)}">${j+1}</button>`).join('');
+ renderStep(true);}
+function renderStep(full){const s=slides[cur],n=s.steps.length,ps=partSlides(s.part),k=ps.findIndex(([,i])=>i===cur);
+ $('#stepsPanel').innerHTML=`<div class="stephead">Step ${step} of ${n}<div class="pips">${s.steps.map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div></div>
+ ${s.steps.slice(0,step).map(([t,kk],i)=>`<div class="step ${i===step-1?'new':''} ${kk?'key':''}"><span class="n">${i+1}</span><div>${t}</div></div>`).join('')}
+ <div class="more">${step<n?'Press <kbd>Space</kbd> for the next step':'✓ Slide complete. Press <kbd>Space</kbd> for the next slide'}</div>`;
+ const lab=s.mount&&s.vis.length===0;if(full||!lab){$('#visPanel').innerHTML=s.vis(step);if(s.mount)s.mount();}
+ const last=step>=n&&cur===slides.length-1,nb=$('#nextButton');nb.disabled=last;nb.textContent=step<n?'Next step ▸':(slides[cur+1]&&slides[cur+1].part!==s.part?'Part 2 →':'Next slide →');nb.classList.toggle('slide',step>=n);
+ $('#prevButton').disabled=cur===0&&step===1;$('#pageCount').textContent=`Part ${s.part} · slide ${k+1}/${ps.length} · step ${step}/${n}`;}
+function next(){const n=slides[cur].steps.length;if(step<n){step++;renderStep(false);}else if(cur<slides.length-1){cur++;step=1;seen.add(cur);renderSlide();}}
+function prev(){if(step>1){step--;renderStep(false);}else if(cur>0){cur--;step=slides[cur].steps.length;renderSlide();}}
+function jump(i){cur=i;step=1;seen.add(i);renderSlide();}
+function fitDeck(){const r=Math.min(innerWidth/1600,innerHeight/900),d=$('#deck');d.style.position='absolute';d.style.left='50%';d.style.top='50%';d.style.transform=`translate(-50%,-50%) scale(${r})`;}
+function closeNotes(){$('#notesOverlay').classList.remove('open');}
+function toggleNotes(){const o=$('#notesOverlay');if(o.classList.contains('open'))return closeNotes();$('#notesPosition').textContent=`Part ${slides[cur].part} · ${slides[cur].time}`;$('#notesContent').textContent=slides[cur].notes;o.classList.add('open');}
+let cs=null,ca=0,ct=null;const ctext=()=>{const t=Math.floor((ca+(cs?Date.now()-cs:0))/1000);return '⏱ '+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function toggleClock(){const b=$('#timerBtn');if(cs){ca+=Date.now()-cs;cs=null;clearInterval(ct);b.classList.remove('running');}else{cs=Date.now();ct=setInterval(()=>b.textContent=ctext(),1000);b.classList.add('running');}b.textContent=ctext();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,key=b.dataset.key;
+ if(a==='next')return next();if(a==='prev')return prev();if(a==='jump')return jump(+b.dataset.t);if(a==='part')return jump(partSlides(+b.dataset.p)[0][1]);
+ if(a==='timer')return toggleClock();if(a==='notes')return toggleNotes();if(a==='close')return closeNotes();
+ if(a==='full'){if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();return;}
+ if(a==='reveal'){const n=document.getElementById(b.dataset.id);if(n)n.hidden=!n.hidden;return;}
+ if(a==='lab-hint'){LABS[key].hint++;LABS[key].fb='';return mountLab(key);}if(a==='lab-reset')return labReset(key);
+ if(a==='dj-v')return djPick(key,b.dataset.v);if(a==='bf-up')return bfAct(key,'up');if(a==='bf-keep')return bfAct(key,'keep');
+ if(a==='rq')return rqAns(b.dataset.c);if(a==='rq-next'){RQ.i++;RQ.ok=false;RQ.miss=false;RQ.fb='';RQ.cls='';return mountRQ();}if(a==='rq-reset'){Object.assign(RQ,{i:0,fb:'',cls:'',ok:false,miss:false,stars:0});return mountRQ();}
+ if(a==='nc-run'){ncRound();return mountNC();}if(a==='nc-reset'){ncReset();return mountNC();}
+ if(a==='dg-next'){dgNext();return mountDG();}if(a==='dg-reset'){dgReset();return mountDG();}
+ if(a==='fw-next'){FWL.k=Math.min(FA.n,FWL.k+1);FWL.why=null;return mountFW();}if(a==='fw-prev'){FWL.k=Math.max(0,FWL.k-1);FWL.why=null;return mountFW();}if(a==='fw-cell'){FWL.why=b.dataset.c;return mountFW();}
+ if(a==='fwh-cell'){const c=b.dataset.c;FWH.pick=FWH.pick.includes(c)?FWH.pick.filter(x=>x!==c):[...FWH.pick,c];FWH.fb='';return mountFWH();}
+ if(a==='fwh-check')return fwhCheck();if(a==='fwh-hint'){FWH.hint++;FWH.fb='';return mountFWH();}if(a==='fwh-reset'){Object.assign(FWH,{k:1,pick:[],hint:0,fb:'',cls:'',miss:false,stars:0});return mountFWH();}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();return toggleNotes();}
+ if(ev.key==='Escape')return closeNotes();
+ if($('#notesOverlay').classList.contains('open'))return;
+ if(ev.key==='ArrowRight'||ev.key==='PageDown'||ev.key===' '){ev.preventDefault();return next();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){ev.preventDefault();return prev();}
+ if(ev.key.toLowerCase()==='f'){ev.preventDefault();if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();}});
+addEventListener('resize',fitDeck);document.addEventListener('fullscreenchange',fitDeck);fitDeck();renderSlide();
+</script>
+</body>
+</html>

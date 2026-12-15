@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1a0f0c">
+<title>CS332 Week 15 | Strings, TSP &amp; NP</title>
+<style>
+:root{color-scheme:dark;--bg:#17100f;--ink:#fff3ec;--muted:#d1b8ab;--teal:#45e3c2;--amber:#ffcc77;--pink:#ff8fa8;--acc:#ffa970;--blue:#7cc4ff;--green:#8be38b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0c0706;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+#deck{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse 950px 620px at 92% -10%,#4a2a1c 0%,transparent 60%),radial-gradient(ellipse 700px 480px at 0% 100%,#1f2a3d 0%,transparent 60%),var(--bg);box-shadow:0 24px 90px #0009;border:1px solid #3d2c27}
+.topbar{position:absolute;top:0;left:0;right:0;height:76px;padding:0 36px 0 44px;display:flex;align-items:center;gap:12px;border-bottom:1px solid #ffffff20;background:#140c0ab5;z-index:3}
+.brand{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ffa970,#ffcc77);color:#2a1205;display:grid;place-items:center;font-weight:1000;font-size:18px}.course{font-size:17px;font-weight:900;letter-spacing:.06em}.course-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:5px;margin-left:auto}.dots button{width:28px;height:28px;border-radius:50%;border:1px solid #7a5f55;background:#2a1d19;color:#f1ddd2;font-weight:900;font-size:12px}.dots button.on{background:#ffa970;border-color:#ffa970;color:#2a1205}.dots button.seen{border-color:#d98a52}
+.small-btn{border:1px solid #7a5f55;background:#2a1d19;border-radius:10px;color:var(--ink);font-size:16px;font-weight:850;padding:9px 14px;min-height:40px}.small-btn:hover{border-color:var(--acc)}.small-btn.go{background:#ffa970;border-color:#ffa970;color:#2a1205}.small-btn.hintb{border-color:var(--amber);color:var(--amber)}.small-btn.on{background:#5a3524;border-color:var(--acc);color:#fff0e6}.small-btn.bad{border-color:var(--pink);color:#ffd0dc}.small-btn.ok{border-color:var(--teal);color:#bffff0}.small-btn.blue{border-color:var(--blue);color:#d2ecff}.small-btn:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+#timerBtn{font-variant-numeric:tabular-nums;min-width:88px}#timerBtn.running{border-color:var(--amber);color:var(--amber)}
+#slide{position:absolute;inset:92px 56px 92px;display:flex;flex-direction:column;min-height:0;z-index:1}
+.head{animation:rise .35s ease both}@keyframes rise{from{transform:translateY(10px)}}
+.kicker{color:var(--acc);font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}.kicker .time{color:var(--amber)}
+.slide-title{font-size:46px;line-height:1.08;font-weight:930;letter-spacing:-1.4px;margin:0 0 16px}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:.82fr 1.18fr;gap:22px}
+.panel{border:1px solid #ffffff26;background:linear-gradient(152deg,#2b1e1ae6,#1d1412eb);border-radius:22px;padding:20px 24px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase}.pips{display:flex;gap:6px}.pips i{width:28px;height:9px;border-radius:5px;background:#4a3730}.pips i.on{background:var(--acc)}
+.step{display:flex;gap:14px;align-items:flex-start;border:1px solid #4d3a33;background:#251a17;border-radius:16px;padding:11px 15px;margin-bottom:9px;font-size:20px;line-height:1.4;color:#f3e3da}.step .n{flex:0 0 32px;height:32px;border-radius:10px;background:#5a3524;color:#ffe0cc;display:grid;place-items:center;font-weight:900;font-size:16px;margin-top:1px}.step b{color:#fff}.step.new{border-color:var(--amber);background:#33291f;animation:pop .35s ease}.step.new .n{background:#ffcc77;color:#2a1c05}@keyframes pop{from{transform:translateX(-8px)}}
+.step.key{border-color:#d98a52;background:#3d261b}.step.key .n{background:#ffa970;color:#2a1205}
+.more{margin-top:auto;font-size:16px;color:var(--muted);font-weight:800;display:flex;align-items:center;gap:8px}.more kbd{border:1px solid #7a5f55;border-radius:6px;padding:2px 8px;background:#2a1d19;color:#fff;font-family:inherit}
+.vis{align-items:center;justify-content:center}
+.big{font-size:40px;font-weight:1000;letter-spacing:-1px}.huge{font-size:58px;font-weight:1000;letter-spacing:-2px}.mid{font-size:23px;font-weight:850}
+.teal-text{color:var(--teal)}.amber-text{color:var(--amber)}.pink-text{color:var(--pink)}.acc-text{color:var(--acc)}.blue-text{color:var(--blue)}.subtle{color:var(--muted)}
+.box{border-radius:16px;padding:11px 15px;border:2px solid #5c4840;background:#2a1d19;text-align:center}.box.good{border-color:var(--teal);background:#143c3d}.box.bad{border-color:var(--pink);background:#3b273b}.box.key{border-color:#d98a52;background:#3d261b}.box.win{border-color:var(--amber);background:#4f4024;box-shadow:0 0 0 4px #ffcc7733}.box.blue{border-color:var(--blue);background:#173f63}
+.row{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.formula{font-family:"Cascadia Code",Consolas,monospace;font-size:21px;font-weight:700;padding:10px 16px;border-radius:14px;background:#3d261b;border:2px solid #d98a52;color:#fff0e6;text-align:center}
+.feedback{border-radius:14px;border:1px solid #6e564c;background:#2a1d19;padding:9px 14px;font-size:18px;line-height:1.42;color:#fbece4;width:100%}.feedback.ok{border-color:var(--teal);background:#143c3d}.feedback.no{border-color:var(--pink);background:#3b273b}.feedback.hint{border-color:var(--amber);background:#3d3126}.feedback b{color:#fff}
+.qcard{display:flex;align-items:center;gap:14px;border:1px solid #5c4840;background:#2a1d19;border-radius:14px;padding:9px 14px;margin-bottom:8px;width:100%}.qcard .q{flex:1;font-size:18px;font-weight:800}.qcard .ans{font-size:16px;color:#ecd9ce;margin-top:4px;font-weight:600}
+.qrow{display:flex;align-items:center;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:6px;font-size:17px;font-weight:900;color:var(--muted)}
+.chip{min-width:36px;height:34px;padding:0 9px;border-radius:10px;display:inline-grid;place-items:center;font-weight:950;font-size:16px;border:2px solid #7cc4ff;background:#173f63;color:#e1f2ff}.chip.amb{border-color:#ffcc77;background:#4f4024;color:#ffe2a6}.chip.fin{border-color:#45e3c2;background:#16413d;color:#cffff4}.chip.bad{border-color:#ff8fa8;background:#3b273b;color:#ffd0dc}.chip.empty{border-style:dashed;border-color:#7a5f55;background:none;color:#8a7066}
+.strip{display:grid;gap:4px;justify-content:center}.strip .c{height:44px;border-radius:8px;display:grid;place-items:center;font-family:"Cascadia Code",Consolas,monospace;font-size:22px;font-weight:900;background:#2a1d19;border:2px solid #5c4840;color:#fbece4}.strip .ix{font-size:12px;color:#8a7066;text-align:center;font-weight:900}.strip .c.win{border-color:#ffa970;background:#3d261b}.strip .c.eq{border-color:var(--teal);background:#143c3d;color:#7effde}.strip .c.bad{border-color:var(--pink);background:#3b273b;color:#ffd0dc}.strip .c.cur{border-color:var(--amber);box-shadow:0 0 0 3px #ffcc7755}.strip .c.found{text-decoration:underline;text-decoration-color:#45e3c2;text-decoration-thickness:3px}.strip .c.pat{background:#5a3524;border-color:#ffa970;color:#fff}.strip .c.ghost{visibility:hidden}.strip .h{height:30px;border-radius:7px;display:grid;place-items:center;font-size:15px;font-weight:950;background:#1d1412;border:1px solid #5c4840;color:#d1b8ab}.strip .h.hit{border-color:#ffcc77;color:#ffe2a6;background:#4f4024}
+.ctab{width:100%;border-collapse:separate;border-spacing:0 5px;font-size:18px}.ctab th{font-size:18px;text-align:left;padding:4px 10px}.ctab td{background:#2a1d19;padding:7px 10px;border-top:1px solid #5c4840;border-bottom:1px solid #5c4840}.ctab td:first-child{font-weight:900;border-left:1px solid #5c4840;border-radius:10px 0 0 10px}.ctab td:last-child{border-right:1px solid #5c4840;border-radius:0 10px 10px 0}
+.ctl{display:flex;gap:9px;justify-content:center;align-items:center;margin-top:8px;flex-wrap:wrap}
+.bin{flex:1;min-width:0;border-radius:16px;border:2px solid #5c4840;background:#2a1d19;padding:8px 10px;display:flex;flex-direction:column;gap:6px;align-items:stretch}.bin .t{font-size:18px;font-weight:950;text-align:center}.bin .chips{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;min-height:34px}.bin .chips .chip{font-size:13px;height:28px}
+.card{border-radius:18px;border:2px solid #ffa970;background:#3d261b;padding:16px 20px;text-align:center;width:100%}.card .t{font-size:26px;font-weight:950}.card .d{font-size:17px;color:#ecd9ce;margin-top:6px}
+.footer{position:absolute;bottom:0;left:0;right:0;height:76px;padding:0 56px;display:flex;align-items:center;gap:15px;border-top:1px solid #ffffff27;background:#140c0ae8;z-index:3}.foot-hint{color:#c4aa9d;font-size:15px;margin-right:auto}.page-count{color:#f5e1d6;font-size:16px;font-weight:850;min-width:190px;text-align:center}.nav-button{height:50px;min-width:130px;font-size:18px;font-weight:900;border-radius:12px;color:var(--ink);border:1px solid #8a6c60;background:#33241f}.nav-button.next{color:#2a1205;background:#ffa970;border-color:#ffa970;min-width:190px}.nav-button.next.slide{background:#ffcc77;border-color:#ffcc77;color:#2a1c05}.nav-button:disabled{opacity:.35}
+.overlay{position:absolute;inset:0;background:#0c0706e9;z-index:10;display:none;align-items:center;justify-content:center;padding:72px}.overlay.open{display:flex}.overlay-panel{width:100%;height:100%;background:#2a1d19;border:1px solid #b08a7a;border-radius:25px;padding:35px 45px;display:flex;flex-direction:column;gap:18px}.overlay-head{display:flex;align-items:center;gap:22px}.overlay-head h2{font-size:34px;margin:0}.notes-content{font-size:25px;line-height:1.58;white-space:pre-line;color:#f3e3da;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck" role="application" aria-label="Week 15: string matching, TSP and NP-completeness">
+ <header class="topbar"><div class="brand">CS</div><div><div class="course">CS332 · WEEK 15 · STRINGS, TSP &amp; NP-COMPLETENESS</div><div class="course-sub">Air University · String matching · Rabin–Karp · TSP · P, NP, reductions · press Space for the next step</div></div><div class="dots" id="dots"></div><button class="small-btn" id="timerBtn" data-act="timer">⏱ 00:00</button><button class="small-btn" data-act="notes" title="Tutor notes (Ctrl+Shift+P)">☼</button><button class="small-btn" data-act="full" title="Full screen (F)">⛶</button></header>
+ <main id="slide" aria-live="polite"></main>
+ <footer class="footer"><div class="foot-hint"><b>Space</b> or <b>→</b> = next step &nbsp;·&nbsp; <b>←</b> = back &nbsp;·&nbsp; Ctrl+Shift+P = tutor notes</div><div class="page-count" id="pageCount"></div><button class="nav-button" id="prevButton" data-act="prev">← Back</button><button class="nav-button next" id="nextButton" data-act="next">Next step ▸</button></footer>
+ <div id="notesOverlay" class="overlay" aria-hidden="true"><div class="overlay-panel"><div class="overlay-head"><h2>Tutor notes</h2><div style="margin-left:auto;color:var(--muted)" id="notesPosition"></div><button class="small-btn" data-act="close">✕ Close</button></div><div id="notesContent" class="notes-content"></div></div></div>
+</div>
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ================= graph drawing (undirected) ================= */
+const VC={norm:['#33241f','#c4a090','#fff'],done:['#16413d','#45e3c2','#cffff4'],cur:['#ffcc77','#ffffff','#2a1c05'],start:['#5a3524','#ffa970','#fff'],blue:['#173f63','#7cc4ff','#fff']};
+const EC={norm:['#7a6258',3,''],dim:['#3a2c27',2,''],path:['#ffcc77',8,''],nn:['#7cc4ff',7,''],opt:['#45e3c2',8,''],bad:['#ff8fa8',4,'8 6']};
+const ek=(u,v)=>u<v?u+v:v+u;
+function svgU(o){const {pos,edges,vs={},es={},act=null,W=700,H=400,r=28,maxw=600,showW=true}=o;
+ let g=`<svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:${maxw}px;display:block;margin:0 auto">`,labels='';
+ for(const [u,v,w,lt=.5] of edges){const [x1,y1]=pos[u],[x2,y2]=pos[v],st=es[ek(u,v)]||'norm',[col,sw,da]=EC[st];
+  g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" ${da?`stroke-dasharray="${da}"`:''}/>`;
+  if(showW&&w!=null){const mx=x1+(x2-x1)*lt,my=y1+(y2-y1)*lt,lc=st==='norm'||st==='dim'?'#c4a090':col;labels+=`<rect x="${mx-17}" y="${my-15}" width="34" height="30" rx="8" fill="#140c0a" stroke="${lc}" stroke-width="2"/><text x="${mx}" y="${my+7}" text-anchor="middle" font-size="18" font-weight="900" fill="${lc}">${w}</text>`;}}
+ g+=labels;
+ for(const v of Object.keys(pos)){const [x,y]=pos[v],[f,s,t]=VC[vs[v]||'norm'];
+  g+=`<g ${act?`data-act="${act}" data-v="${v}" style="cursor:pointer"`:''}><circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${s}" stroke-width="4"/><text x="${x}" y="${y+9}" text-anchor="middle" font-size="25" font-weight="1000" fill="${t}">${v}</text></g>`;}
+ return g+'</svg>';}
+
+/* ================= slides ================= */
+const slides=[];const add=o=>slides.push(o);
+
+add({time:'00–03 min',title:'Last week: two new questions',steps:[
+ ['Part A, <b>strings</b>: how do we find a word inside a long text quickly? (Ctrl+F, search engines, DNA)'],
+ ['Part B, <b>hard problems</b>: some problems seem to need <b>exponential</b> time. Which ones, and what can we do?'],
+ ['We will meet: naive matching, <b>Rabin–Karp</b>, the <b>Travelling Salesman Problem</b>, and <b>P vs NP</b>.'],
+ ['📌 Today ends the course, so we finish with a map of everything we learned.','key']],
+ vis:s=>`<div class="row">${[['🔎','String matching','find P inside T'],['🧬','DNA search','pattern in genome'],['🚚','Delivery route','visit all cities'],['❓','P vs NP','easy vs hard']].map(([e,t,d],i)=>`<div class="box ${(s===1&&i<2)||(s===2&&i>=2)||s>=3?'win':''}" style="width:170px"><div class="huge" style="font-size:46px">${e}</div><div class="mid" style="font-size:19px">${t}</div><div class="subtle" style="font-size:15px">${d}</div></div>`).join('')}</div>${s>=4?`<div class="formula" style="margin-top:18px">Week 15 = the last week of CS332</div>`:''}`,
+ notes:'Quick warm-up: ask how Ctrl+F might work. Most students describe the naive method, which is exactly the next slide.'});
+
+/* ---------- naive matching ---------- */
+const NT='AABAACAADAABAABA',NP='AABA';const NV={};
+function nvReset(){Object.assign(NV,{s:0,j:0,comps:0,found:[],state:'cmp',done:false,log:''});}nvReset();
+function nvStep(){const n=NT.length,m=NP.length;if(NV.done)return;
+ if(NV.state!=='cmp'){NV.s++;NV.j=0;NV.state='cmp';if(NV.s>n-m){NV.done=true;NV.s=n-m;NV.log='';}else NV.log=`Shift ${NV.s}: start comparing again from the first letter.`;return;}
+ NV.comps++;const t=NT[NV.s+NV.j],p=NP[NV.j];
+ if(t===p){NV.j++;if(NV.j===m){NV.found.push(NV.s);NV.state='hit';NV.log=`🎯 All ${m} letters match: <b>pattern found at shift ${NV.s}</b>!`;}else NV.log=`T[${NV.s+NV.j-1}] = ${t} and P[${NV.j-1}] = ${p} ✓ equal, keep going.`;}
+ else{NV.state='mis';NV.log=`T[${NV.s+NV.j}] = ${t} but P[${NV.j}] = ${p} ✗ mismatch → slide the pattern one step right.`;}}
+function nvShift(){const s0=NV.s;while(!NV.done&&NV.s===s0)nvStep();}
+function nvAll(){while(!NV.done)nvStep();}
+add({time:'03–09 min',title:'Naive string matching: slide and compare',steps:[
+ ['Text <b>T</b> (length n = 16) and pattern <b>P</b> = AABA (length m = 4).'],
+ ['Place P under T at <b>shift s</b>. Compare letters left to right.'],
+ ['All equal → a match. A mismatch → slide P one step right and start again.'],
+ ['👉 Guess first: how many times does AABA appear? Then press <b>Compare</b>.','key']],
+ vis:()=>`<div id="nvLab" style="width:100%"></div>`,mount:mountNV,
+ notes:'Matches at shifts 0, 9 and 12 (3 matches). Use "Next shift" to go faster after the first few compares. The total number of comparisons appears at the end.'});
+function mountNV(){const el=$('#nvLab');if(!el)return;const n=NT.length,m=NP.length,s=NV.s,cols=`grid-template-columns:repeat(${n},44px)`;
+ const tc=[...NT].map((ch,i)=>{let c='';const inW=!NV.done&&i>=s&&i<s+m;if(inW)c='win';if(inW&&i<s+NV.j)c='eq';if(inW&&NV.state==='mis'&&i===s+NV.j)c='bad';if(inW&&NV.state==='cmp'&&i===s+NV.j)c+=' cur';if(NV.found.some(f=>i>=f&&i<f+m))c+=' found';return `<div class="c ${c}">${ch}</div>`;}).join('');
+ const pc=[...NT].map((_,i)=>{const k=i-s;if(NV.done||k<0||k>=m)return '<div class="c ghost"></div>';let c='pat';if(k<NV.j)c='eq';if(NV.state==='mis'&&k===NV.j)c='bad';if(NV.state==='cmp'&&k===NV.j)c+=' cur';return `<div class="c ${c}">${NP[k]}</div>`;}).join('');
+ el.innerHTML=`<div class="strip" style="${cols}">${[...NT].map((_,i)=>`<div class="ix">${i}</div>`).join('')}</div><div class="qrow" style="margin:2px 0 4px;justify-content:flex-start">Text T</div><div class="strip" style="${cols}">${tc}</div><div class="strip" style="${cols};margin-top:8px">${pc}</div><div class="qrow" style="margin:4px 0 0;justify-content:flex-start">Pattern P = ${NP} ${NV.done?'':`at shift s = ${s}`}</div>
+ <div class="row" style="margin-top:12px"><div class="box"><div class="mid">${NV.done?'–':s}</div><div class="subtle" style="font-size:15px">shift</div></div><div class="box win"><div class="mid amber-text">${NV.comps}</div><div class="subtle" style="font-size:15px">comparisons</div></div><div class="box good"><div class="mid teal-text">${NV.found.length?NV.found.map(x=>'s = '+x).join(', '):'none yet'}</div><div class="subtle" style="font-size:15px">matches found</div></div></div>
+ <div class="feedback ${NV.done?'ok':NV.state==='hit'?'ok':NV.state==='mis'?'no':'hint'}" style="margin-top:10px">${NV.done?`🎉 Done! ${NP} appears <b>${NV.found.length} times</b> (shifts ${NV.found.join(', ')}). Shifts tried: ${n-m+1}. Comparisons: <b>${NV.comps}</b>.`:NV.log||'Shift 0: press <b>Compare</b> to compare the first letters.'}</div>
+ <div class="ctl"><button class="small-btn go" data-act="nv-step" ${NV.done?'disabled':''}>Compare ▶</button><button class="small-btn" data-act="nv-shift" ${NV.done?'disabled':''}>Next shift ⏭</button><button class="small-btn" data-act="nv-all" ${NV.done?'disabled':''}>Run to end ⏭⏭</button><button class="small-btn" data-act="nv-reset">↺ Reset</button></div>`;}
+
+add({time:'09–11 min',title:'How slow can naive matching be?',steps:[
+ ['There are <b>n − m + 1</b> shifts, and each can compare up to <b>m</b> letters.'],
+ ['Worst case: T = AAAAAAAA…A and P = AAAB. Every shift compares almost all of P before failing.'],
+ ['📌 Naive matching: <b>O((n − m + 1) · m)</b>, about O(n·m) time.','key'],
+ ['A 1 MB text with a 1,000-letter pattern → up to a <b>billion</b> comparisons. Can we skip most shifts?']],
+ vis:s=>`<div style="width:100%">${s>=2?`<div class="strip" style="grid-template-columns:repeat(12,40px)">${'AAAAAAAAAAAA'.split('').map(c=>`<div class="c">${c}</div>`).join('')}</div>${[0,1,2].map(k=>`<div class="strip" style="grid-template-columns:repeat(12,40px);margin-top:6px">${Array.from({length:12},(_,i)=>i<k||i>=k+4?'<div class="c ghost"></div>':`<div class="c ${i-k<3?'eq':'bad'}">${'AAAB'[i-k]}</div>`).join('')}</div>`).join('')}<div class="qrow">… every shift: 3 ✓ then ✗ → 4 comparisons each</div>`:''}
+ <div class="row" style="margin-top:16px"><div class="box"><div class="mid">n − m + 1</div><div class="subtle">shifts</div></div><div class="mid" style="align-self:center">×</div><div class="box"><div class="mid">m</div><div class="subtle">letters each</div></div>${s>=3?`<div class="mid" style="align-self:center">=</div><div class="box win"><div class="mid amber-text">O(n·m)</div></div>`:''}</div></div>`,
+ notes:'Better algorithms exist: Rabin–Karp (next), KMP and Boyer–Moore (mention only). KMP is O(n + m) in the worst case.'});
+
+/* ---------- Rabin–Karp ---------- */
+const RT='2359023141526739921',RP='31415',RQ=13,RM=5;const rh=s=>parseInt(RT.substr(s,RM),10)%RQ;const RPH=parseInt(RP,10)%RQ;
+add({time:'11–15 min',title:'Rabin–Karp: compare numbers, not letters',steps:[
+ ['Treat the pattern as a <b>number</b>: P = 31415. Its hash = 31415 mod 13 = <b>7</b>.'],
+ ['For every window of 5 digits in T, compute its hash (mod 13) too.'],
+ ['Different hash → <b>surely not a match</b>. Skip it with one number comparison.'],
+ ['Same hash → <b>maybe</b> a match. Check the letters to be sure (different numbers can share a hash = <b>spurious hit</b>).','key'],
+ ['Rolling hash: the next window comes from the last one in <b>O(1)</b>: drop the first digit, add the new one.']],
+ vis:s=>{const W=s>=5?7:6;return `<div style="width:100%"><div class="strip" style="grid-template-columns:repeat(${RT.length},36px)">${[...RT].map((c,i)=>`<div class="c ${i>=W&&i<W+RM?'win':''} ${s>=5&&i===6?'bad':''} ${s>=5&&i===11?'eq':''}">${c}</div>`).join('')}</div>
+ <div class="row" style="margin-top:16px">${s===1?`<div class="formula">31415 mod 13 = 7</div>`:s<5?`<div class="formula">window ${RT.substr(6,5)} → ${RT.substr(6,5)} mod 13 = ${rh(6)}</div>`:`<div class="formula">${RT.substr(6,5)} → ${RT.substr(7,5)}<br>(10 × (7 − 3 × 3) + 2) mod 13 = 8 ✓</div>`}</div>
+ ${s>=3&&s<5?`<div class="row" style="margin-top:14px"><div class="box good"><div class="mid">hash ≠ 7</div><div class="subtle">skip: not a match</div></div><div class="box win"><div class="mid">hash = 7</div><div class="subtle">check letters${s>=4?': match or spurious hit':''}</div></div></div>`:''}${s>=5?`<div class="qrow">drop 3 (red) · add 2 (green) · 10⁴ mod 13 = 3</div>`:''}</div>`;},
+ notes:'Rolling formula (CLRS): t(s+1) = (d (t(s) − T[s+1]·h) + T[s+m+1]) mod q with d = 10, h = 10^(m−1) mod q = 3.\n31415 → 14152: (10 × (7 − 3·3) + 2) mod 13 = (−18) mod 13 = 8, and 14152 mod 13 = 8 ✓.'});
+
+const RK={};function rkReset(){Object.assign(RK,{s:0,hist:[],hint:0,fb:'',cls:'',stars:0,hits:0,checks:0,done:false,miss:false});}rkReset();
+add({time:'15–21 min',title:'Run Rabin–Karp: match or spurious hit?',steps:[
+ ['Pattern 31415, hash p = <b>7</b>. The orange box is the current window; its hash is shown.'],
+ ['hash ≠ 7 → <b>Skip</b>. hash = 7 → look at the digits: same = <b>Match</b>, different = <b>Spurious</b>.'],
+ ['Use <b>⏭ Jump to next hash = 7</b> to skip the boring windows quickly.'],
+ ['Count: how many windows needed a full letter-by-letter check?','key']],
+ vis:()=>`<div id="rkLab" style="width:100%"></div>`,mount:mountRK,
+ notes:'Window hashes: 8 9 3 11 0 1 7 8 4 5 10 11 7 9 11.\nShift 6: 31415 → real match. Shift 12: 67399 mod 13 = 7 → spurious hit.\nOnly 2 of 15 windows needed letter checks (10 letter comparisons).'});
+function rkAns(){const h=rh(RK.s);return h!==RPH?'skip':RT.substr(RK.s,RM)===RP?'match':'spur';}
+function rkAct(c){if(RK.done)return;const h=rh(RK.s),w=RT.substr(RK.s,RM),right=rkAns();
+ if(c===right){const star=RK.hint===0&&!RK.miss&&right!=='skip';if(star)RK.stars++;RK.hist.push(h);if(right!=='skip'){RK.checks++;}
+  RK.fb=right==='skip'?`✓ ${w} → hash ${h} ≠ 7. Skipped with one number comparison.`:right==='match'?`✓ ${star?'⭐ ':''}hash 7 = 7 and the digits ${w} = ${RP}: <b>real match at shift ${RK.s}</b>!`:`✓ ${star?'⭐ ':''}hash 7 = 7, but ${w} ≠ ${RP}: a <b>spurious hit</b>. The letter check saved us.`;RK.cls='ok';RK.hint=0;RK.miss=false;RK.s++;if(RK.s>RT.length-RM){RK.done=true;RK.fb='';}}
+ else{RK.miss=true;RK.cls='no';RK.fb=c==='skip'?`✗ hash = ${h} = p! It <b>might</b> be a match, so we must check the digits.`:h!==RPH?`✗ hash ${h} ≠ 7, so this window <b>can't</b> match. Skip it without looking at the digits.`:c==='match'?`✗ The hashes are equal, but look: ${w} ≠ ${RP}. That's a <b>spurious hit</b>.`:`✗ The digits ${w} are exactly ${RP}: this is a <b>real match</b>.`;}
+ mountRK();}
+function rkJump(){while(!RK.done&&rh(RK.s)!==RPH){RK.hist.push(rh(RK.s));RK.s++;if(RK.s>RT.length-RM)RK.done=true;}RK.fb=RK.done?'':`⏭ Skipped to shift ${RK.s}: hash = 7. Match or spurious?`;RK.cls='hint';mountRK();}
+function mountRK(){const el=$('#rkLab');if(!el)return;const n=RT.length,s=RK.s,cols=`grid-template-columns:repeat(${n},36px)`,h=RK.done?null:rh(s);let fb=RK.fb,cls=RK.cls;
+ if(!fb){if(RK.done){fb=`🎉 Done! 15 windows, 15 quick hash checks, only <b>${RK.checks}</b> letter-by-letter checks (1 match at shift 6, 1 spurious hit at shift 12). ⭐ ${RK.stars} / 2`;cls='ok';}
+  else if(RK.hint===0)fb=`Shift ${s}: window ${RT.substr(s,RM)} has hash <b>${h}</b>. Skip, Match or Spurious?`;
+  else{cls='hint';fb=RK.hint===1?'💡 First compare the hash with p = 7. Only when they are equal do you look at the digits.':RK.hint===2?`💡 ${RT.substr(s,RM)} mod 13 = ${h} ${h===RPH?'= 7 → compare the digits with 31415.':'≠ 7.'}`:`💡 Answer: <b>${{skip:'Skip',match:'Match',spur:'Spurious'}[rkAns()]}</b>.`;}}
+ const tc=[...RT].map((c,i)=>{let k='';if(!RK.done&&i>=s&&i<s+RM)k='win';if(RK.done&&i>=6&&i<11)k='eq';if(RK.done&&i>=12&&i<17)k='bad';return `<div class="c ${k}">${c}</div>`;}).join('');
+ const hc=[...RT].map((_,i)=>i<RK.hist.length?`<div class="h ${RK.hist[i]===RPH?'hit':''}">${RK.hist[i]}</div>`:i===s&&!RK.done?`<div class="h hit" style="border-color:#ffa970;color:#ffa970">${h}</div>`:'<div class="h" style="visibility:hidden"></div>').join('');
+ el.innerHTML=`<div class="strip" style="${cols}">${[...RT].map((_,i)=>`<div class="ix">${i}</div>`).join('')}</div><div class="strip" style="${cols}">${tc}</div><div class="qrow" style="justify-content:flex-start;margin:6px 0 2px">hash of the window starting here (mod 13):</div><div class="strip" style="${cols}">${hc}</div>
+ <div class="row" style="margin-top:12px"><div class="box"><div class="mid">${RK.done?'–':RT.substr(s,RM)}</div><div class="subtle" style="font-size:15px">window</div></div><div class="box ${h===RPH?'win':''}"><div class="mid ${h===RPH?'amber-text':''}">${RK.done?'–':h}</div><div class="subtle" style="font-size:15px">hash</div></div><div class="box key"><div class="mid acc-text">7</div><div class="subtle" style="font-size:15px">p = 31415 mod 13</div></div><div class="box good"><div class="mid teal-text">${RK.checks}</div><div class="subtle" style="font-size:15px">letter checks</div></div></div>
+ <div class="feedback ${cls}" style="margin-top:10px">${fb}</div>
+ <div class="ctl">${RK.done?'':`<button class="small-btn" data-act="rk" data-c="skip">Skip ≠</button><button class="small-btn ok" data-act="rk" data-c="match">✓ Match</button><button class="small-btn bad" data-act="rk" data-c="spur">⚠ Spurious</button><button class="small-btn blue" data-act="rk-jump">⏭ Jump to next hash = 7</button><button class="small-btn hintb" data-act="rk-hint" ${RK.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,RK.hint+1)}</button>`}<button class="small-btn" data-act="rk-reset">↺ Restart</button></div>`;}
+
+add({time:'21–23 min',title:'Rabin–Karp: how fast?',steps:[
+ ['Hash of P and of the first window: O(m). Each next window: O(1) with the rolling hash.'],
+ ['Letter checks happen only on hash hits. With a good (large, prime) q, spurious hits are rare.'],
+ ['📌 Expected time <b>O(n + m)</b>. Worst case <b>O(n·m)</b> (if almost every window is a spurious hit).','key'],
+ ['Big win: search for <b>many patterns</b> at once (plagiarism checkers compare hashes of many phrases).']],
+ vis:s=>`<table class="ctab"><tr><th>Method</th><th>Work per shift</th><th>Total time</th></tr><tr><td>Naive</td><td>up to m letters</td><td>O(n · m)</td></tr>${s>=1?`<tr><td>Rabin–Karp</td><td>1 hash compare (+ letters on a hit)</td><td>${s>=3?'expected O(n + m), worst O(n·m)':'?'}</td></tr>`:''}${s>=4?`<tr><td>KMP (not examined)</td><td>never re-reads text</td><td>O(n + m) always</td></tr>`:''}</table>${s>=2?`<div class="formula" style="margin-top:14px">our run: 15 hash compares + 2 × 5 letter checks</div>`:''}`,
+ notes:'q is usually a large prime, so a random window has hash = p with probability about 1/q.'});
+
+/* ---------- TSP ---------- */
+const TG={pos:{A:[90,205],B:[250,70],C:[480,70],D:[620,215],E:[360,335]},edges:[['A','B',3],['A','C',7],['A','D',10,.28],['A','E',4],['B','C',2],['B','D',8],['B','E',6],['C','D',3],['C','E',1],['D','E',9]]};
+const TW={};TG.edges.forEach(([u,v,w])=>TW[ek(u,v)]=w);const tw=(u,v)=>TW[ek(u,v)];
+const tourCost=t=>t.reduce((a,v,i)=>a+tw(v,t[(i+1)%t.length]),0);
+function nnTour(){const t=['A'];while(t.length<5){const u=t[t.length-1];const c=Object.keys(TG.pos).filter(v=>!t.includes(v)).sort((a,b)=>tw(u,a)-tw(u,b))[0];t.push(c);}return t;}
+function allTours(){const r=[],rest=['B','C','D','E'],go=(p,left)=>{if(!left.length){if(p[1]<p[4])r.push(['A',...p.slice(1)]);return;}left.forEach(x=>go([...p,x],left.filter(y=>y!==x)));};go(['A'],rest);return r;}
+const TOURS=allTours(),OPT=TOURS.reduce((b,t)=>tourCost(t)<tourCost(b)?t:b),NN=nnTour();
+const TS={t:['A'],mode:'user',best:null};
+add({time:'23–29 min',title:'Travelling Salesman: the cheapest round trip',steps:[
+ ['A salesman starts at <b>A</b>, visits every city <b>once</b>, and returns to A. Numbers = travel cost.'],
+ ['👉 Click cities to build a tour. Can you find the cheapest one?'],
+ ['Press <b>Nearest neighbour</b>: always go to the closest unvisited city. Fast, greedy… but is it best?'],
+ ['Press <b>Optimal</b>: found by trying <b>all 12 tours</b>. Greedy is <b>not</b> always optimal here!','key']],
+ vis:()=>`<div id="tspLab" style="width:100%"></div>`,mount:mountTSP,
+ notes:'Nearest neighbour from A: A→B (3) → C (2) → E (1) → D (9) → A (10) = 25.\nOptimal: A→B→D→C→E→A = 3 + 8 + 3 + 1 + 4 = 19. It uses the expensive edge B–D (8) to avoid D–E (9) and D–A (10) together.\n5 cities: (5 − 1)!/2 = 12 different tours.'});
+function mountTSP(){const el=$('#tspLab');if(!el)return;const t=TS.t,full=t.length===5,es={},vs={};
+ for(let i=1;i<t.length;i++)es[ek(t[i-1],t[i])]=TS.mode==='user'?'path':TS.mode;if(full)es[ek(t[4],t[0])]=TS.mode==='user'?'path':TS.mode;
+ t.forEach(v=>vs[v]=TS.mode==='nn'?'blue':TS.mode==='opt'?'done':'cur');vs.A='start';
+ const cost=full?tourCost(t):t.slice(1).reduce((a,v,i)=>a+tw(t[i],v),0);let fb,cls='hint';
+ if(TS.mode==='nn'){fb=`🔵 Nearest neighbour: ${t.join(' → ')} → A = <b>${cost}</b>. At C it grabs C–E (1), then is forced into D–E (9) and D–A (10).`;cls='no';}
+ else if(TS.mode==='opt'){fb=`✅ Optimal (checked all 12 tours): ${t.join(' → ')} → A = <b>${cost}</b>. It pays 8 for B–D to avoid two expensive edges later.`;cls='ok';}
+ else if(!full)fb=t.length===1?'Start at A. Click the next city. (Click the last city again to undo.)':`Tour so far: ${t.join(' → ')} (cost ${cost}). Pick the next city.`;
+ else{fb=cost===tourCost(OPT)?`🎉 ⭐ ${t.join(' → ')} → A = <b>${cost}</b>: that's the <b>optimal</b> tour!`:`Your tour: ${t.join(' → ')} → A = <b>${cost}</b>. Can you find a cheaper one? (best so far ${TS.best})`;cls=cost===tourCost(OPT)?'ok':'hint';}
+ el.innerHTML=svgU({pos:TG.pos,edges:TG.edges,es,vs,act:'tsp-v',maxw:600})+
+ `<div class="row" style="margin-top:8px"><div class="box ${TS.mode==='user'?'win':''}"><div class="mid amber-text">${TS.mode==='user'?(full?cost:'…'):'–'}</div><div class="subtle" style="font-size:15px">your tour</div></div><div class="box blue"><div class="mid blue-text">${TS.mode==='nn'?cost:'?'}</div><div class="subtle" style="font-size:15px">nearest neighbour</div></div><div class="box good"><div class="mid teal-text">${TS.mode==='opt'?cost:'?'}</div><div class="subtle" style="font-size:15px">optimal</div></div></div>
+ <div class="feedback ${cls}" style="margin-top:8px">${fb}</div>
+ <div class="ctl"><button class="small-btn blue" data-act="tsp-nn">🔵 Nearest neighbour</button><button class="small-btn ok" data-act="tsp-opt">✅ Optimal</button><button class="small-btn" data-act="tsp-clear">↺ Clear</button></div>`;}
+function tspClick(v){if(TS.mode!=='user'){TS.mode='user';TS.t=['A'];}const t=TS.t;
+ if(t.length===5){if(v===t[4])t.pop();else return mountTSP();}
+ else if(t.includes(v)){if(v===t[t.length-1]&&t.length>1)t.pop();}else t.push(v);
+ if(t.length===5){const c=tourCost(t);TS.best=TS.best==null?c:Math.min(TS.best,c);}mountTSP();}
+
+const FACT=n=>{let f=1;for(let i=2;i<=n;i++)f*=i;return f;};
+add({time:'29–32 min',title:'Why not just try every tour?',steps:[
+ ['With n cities there are <b>(n − 1)! / 2</b> different tours.'],
+ ['5 cities → 12 tours. 10 cities → 181,440. Still fine for a computer.'],
+ ['20 cities → about 6 × 10¹⁶ tours. At a billion tours per second: <b>almost 2 years</b>.'],
+ ['📌 Nobody knows a polynomial-time algorithm for TSP. In practice we use <b>heuristics</b> (like nearest neighbour, O(n²)): fast, usually good, not guaranteed best.','key']],
+ vis:s=>{const rows=[[5,'12','instant'],[10,'181,440','instant'],[15,'4.4 × 10¹⁰','≈ 44 seconds'],[20,'6.1 × 10¹⁶','≈ 2 years'],[30,'4.4 × 10³⁰','≈ 10¹⁴ years']];const k=[1,2,5,5][s-1];
+  return `<table class="ctab"><tr><th>cities n</th><th>tours (n−1)!/2</th><th>time at 10⁹ tours/s</th></tr>${rows.slice(0,k).map(([n,t,d],i)=>`<tr><td>${n}</td><td>${t}</td><td class="${i>=3?'pink-text':''}">${d}</td></tr>`).join('')}</table>${s>=4?`<div class="row" style="margin-top:14px"><div class="box bad"><div class="mid">Exact: O(n!)</div><div class="subtle">too slow</div></div><div class="box good"><div class="mid">Heuristic: O(n²)</div><div class="subtle">fast, not always optimal</div></div></div>`:''}`;},
+ notes:'The age of the universe is about 1.4 × 10¹⁰ years, so 30 cities by brute force is hopeless. A DP (Held–Karp) does O(n² 2ⁿ): better, but still exponential.'});
+
+/* ---------- P vs NP ---------- */
+function venn(s){return `<svg viewBox="0 0 800 390" style="width:100%;max-width:680px"><defs><clipPath id="npclip"><ellipse cx="280" cy="195" rx="250" ry="165"/></clipPath></defs>
+ <ellipse cx="280" cy="195" rx="250" ry="165" fill="#173f6355" stroke="#7cc4ff" stroke-width="4"/><text x="95" y="80" font-size="32" font-weight="1000" fill="#7cc4ff">NP</text>
+ ${s>=1?`<ellipse cx="200" cy="205" rx="130" ry="100" fill="#16413d99" stroke="#45e3c2" stroke-width="4"/><text x="200" y="180" text-anchor="middle" font-size="36" font-weight="1000" fill="#7effde">P</text><text x="200" y="218" text-anchor="middle" font-size="19" font-weight="800" fill="#cffff4">sorting · MST</text><text x="200" y="244" text-anchor="middle" font-size="19" font-weight="800" fill="#cffff4">shortest paths</text>`:''}
+ ${s>=3?`<ellipse cx="620" cy="195" rx="180" ry="170" fill="#5b334855" stroke="#ff8fa8" stroke-width="4"/><text x="660" y="105" text-anchor="middle" font-size="26" font-weight="1000" fill="#ff8fa8">NP-hard</text><text x="665" y="280" text-anchor="middle" font-size="18" font-weight="800" fill="#ffd0dc">halting problem</text><text x="665" y="304" text-anchor="middle" font-size="18" font-weight="800" fill="#ffd0dc">TSP (best tour)</text>`:''}
+ ${s>=4?`<ellipse cx="620" cy="195" rx="180" ry="170" fill="#ffcc77" clip-path="url(#npclip)"/><text x="486" y="203" text-anchor="middle" font-size="24" font-weight="1000" fill="#2a1c05">NPC</text>`:''}
+ </svg>${s>=4?`<div class="qrow" style="margin-top:0"><span class="chip amb">NPC = NP-complete</span> SAT · TSP (≤ K?) · knapsack · Hamiltonian cycle</div>`:''}`;}add({time:'32–36 min',title:'P and NP: solving vs checking',steps:[
+ ['<b>P</b> = yes/no problems we can <b>solve</b> in polynomial time (n, n², n³…). Almost everything in this course!'],
+ ['<b>NP</b> = problems where a proposed answer can be <b>checked</b> in polynomial time. TSP: "here is a tour, is its cost ≤ 20?" Easy to check by adding.'],
+ ['<b>NP-hard</b> = at least as hard as <b>every</b> problem in NP.'],
+ ['<b>NP-complete</b> = in NP <b>and</b> NP-hard: the hardest problems inside NP (SAT, TSP decision, knapsack).','key'],
+ ['❓ Is P = NP? Nobody knows. It is a $1,000,000 open problem (Clay Institute). Most believe P ≠ NP.']],
+ vis:s=>venn(s)+(s>=5?`<div class="formula" style="margin-top:6px">picture assumes P ≠ NP</div>`:s===2?`<div class="formula" style="margin-top:6px">P ⊆ NP: if you can solve it, you can check it</div>`:''),
+ notes:'Key phrase for students: NP does NOT mean "not polynomial". It means "nondeterministic polynomial" = answers are quick to verify.'});
+
+add({time:'36–39 min',title:'Reductions: "B is at least as hard as A"',steps:[
+ ['A <b>reduction</b> A ≤ₚ B turns any input of A into an input of B in polynomial time, keeping the same yes/no answer.'],
+ ['So a fast solver for B also solves A. If A is hard, B must be hard too.'],
+ ['Example: <b>Hamiltonian cycle</b> (visit all vertices once, using only graph edges) ≤ₚ <b>TSP</b>.'],
+ ['Build a complete graph: real edges cost <b>1</b>, missing edges cost <b>2</b>. A Hamiltonian cycle exists ⇔ a tour of cost <b>n</b> exists.','key'],
+ ['📌 New problem NP-complete? Show it is in NP, then reduce a known NP-complete problem to it.']],
+ vis:s=>{const P={P:[120,90],Q:[330,90],R:[330,300],S:[120,300]},E=[['P','Q'],['Q','R'],['R','S'],['S','P'],['P','R']],K=[['P','Q'],['P','R'],['P','S'],['Q','R'],['Q','S'],['R','S']];
+  if(s<=2)return `<div class="row" style="align-items:center">${[['input of A','box'],['→ transform (poly time) →','arrow'],['input of B','box'],['→ solver for B →','arrow'],['yes / no','box win']].map(([t,c])=>c==='arrow'?`<div class="mid acc-text" style="align-self:center;font-size:19px">${t}</div>`:`<div class="${c}"><div class="mid">${t}</div></div>`).join('')}</div>${s>=2?`<div class="formula" style="margin-top:16px">B easy ⇒ A easy · A hard ⇒ B hard</div>`:''}`;
+  const g1=svgU({pos:P,edges:E,showW:false,W:450,H:390,maxw:300,es:s>=4?{PQ:'opt',QR:'opt',RS:'opt',PS:'opt'}:{}});
+  const g2=s>=4?svgU({pos:P,edges:K.map(([u,v])=>[u,v,E.some(e=>ek(e[0],e[1])===ek(u,v))?1:2,u+v==='PR'?.3:u+v==='QS'?.7:.5]),W:450,H:390,maxw:300,es:{PQ:'opt',QR:'opt',RS:'opt',PS:'opt',QS:'bad'}}):'';
+  return `<div class="row" style="align-items:center;flex-wrap:nowrap"><div style="flex:1;text-align:center"><div class="mid" style="font-size:19px">Graph (Hamiltonian cycle?)</div>${g1}</div>${s>=4?`<div class="mid acc-text" style="align-self:center">→</div><div style="flex:1;text-align:center"><div class="mid" style="font-size:19px">TSP: edge 1, missing 2</div>${g2}</div>`:''}</div>${s>=4?`<div class="formula" style="margin-top:8px">cycle P→Q→R→S→P exists ⇔ tour of cost 4 = n</div>`:''}`;},
+ notes:'Direction matters! Reduce the KNOWN hard problem TO the new problem. A common exam mistake is reducing the wrong way.'});
+
+/* ---------- classification lab ---------- */
+const SITEMS=[
+ ['Sort n numbers','P','Merge sort runs in O(n log n).','You did this in the first weeks of the course.'],
+ ['Shortest path, non-negative weights','P','Dijkstra runs in O((V + E) log V).','Week 14, Part 1.'],
+ ['Is there a truth assignment that makes this Boolean formula true? (SAT)','NPC','SAT was the first problem proved NP-complete (Cook–Levin, 1971).','A proposed assignment is easy to check…'],
+ ['Minimum spanning tree','P','Prim and Kruskal run in O(E log V).','Week 13, Part 1.'],
+ ['Does a TSP tour of cost ≤ K exist?','NPC','A yes/no question in NP (check a tour by adding), and Hamiltonian cycle reduces to it.','It is a yes/no version of today\'s TSP.'],
+ ['0–1 knapsack: can we reach value ≥ V within weight W?','NPC','NP-complete. The DP O(nW) is only pseudo-polynomial: W can be exponential in its number of bits.','Remember the DP table size depends on the number W itself.'],
+ ['Hamiltonian cycle in a graph','NPC','NP-complete: easy to check a given cycle, no fast algorithm known.','We just used it in a reduction.'],
+ ['Halting problem: will this program ever stop?','NPH','NP-hard but not in NP: it is undecidable, no algorithm solves it at all.','Can you even check a "yes" answer quickly?'],
+ ['Find the cheapest TSP tour (optimisation)','NPH','NP-hard. It is not a yes/no question, so it is not in NP as stated, but it is at least as hard as TSP decision.','It asks for the best tour, not yes/no.']];
+const BINS={P:['P','solvable in polynomial time','#45e3c2'],NPC:['NP-complete','in NP and NP-hard','#ffcc77'],NPH:['NP-hard only','not in NP','#ff8fa8']};
+const SL={};function slReset(){Object.assign(SL,{i:0,hint:0,fb:'',cls:'',stars:0,placed:{P:[],NPC:[],NPH:[]},miss:false});}slReset();
+add({time:'39–44 min',title:'Sort the problems: P, NP-complete or NP-hard?',steps:[
+ ['One problem card at a time. Click the box it belongs to.'],
+ ['<b>P</b>: we know a polynomial-time algorithm (most of this course).'],
+ ['<b>NP-complete</b>: a yes/no problem, quick to check, as hard as all of NP.'],
+ ['<b>NP-hard only</b>: at least as hard, but not a quick-to-check yes/no problem.','key']],
+ vis:()=>`<div id="slLab" style="width:100%"></div>`,mount:mountSL,
+ notes:'Answers: sorting P · Dijkstra P · SAT NPC · MST P · TSP decision NPC · knapsack decision NPC · Hamiltonian cycle NPC · halting NP-hard · TSP optimisation NP-hard.\nGood discussion: why is knapsack NP-complete when Week 11 had a DP? (pseudo-polynomial O(nW)).'});
+function mountSL(){const el=$('#slLab');if(!el)return;const done=SL.i>=SITEMS.length,it=done?null:SITEMS[SL.i];let fb=SL.fb,cls=SL.cls;
+ if(!fb){if(done){fb=`🎉 All ${SITEMS.length} problems sorted! ⭐ ${SL.stars} / ${SITEMS.length}`;cls='ok';}
+  else if(SL.hint===0)fb='Where does this problem belong?';else{cls='hint';fb=SL.hint===1?'💡 Ask two questions: (1) Do we know a fast algorithm? → P. (2) If not, is it a yes/no question whose answer is quick to check? → NP-complete. Otherwise → NP-hard only.':SL.hint===2?`💡 ${it[3]}`:`💡 Answer: <b>${BINS[it[1]][0]}</b>.`;}}
+ el.innerHTML=`${done?'':`<div class="card"><div class="subtle" style="font-size:15px;font-weight:900">PROBLEM ${SL.i+1} OF ${SITEMS.length}</div><div class="t">${it[0]}</div></div>`}
+ <div class="row" style="margin-top:12px;flex-wrap:nowrap">${Object.entries(BINS).map(([k,[t,d,c]])=>`<div class="bin" style="border-color:${c}"><div class="t" style="color:${c}">${t}</div><div class="subtle" style="font-size:14px;text-align:center">${d}</div><div class="chips">${SL.placed[k].map(x=>`<span class="chip ${k==='P'?'fin':k==='NPC'?'amb':'bad'}">${x}</span>`).join('')}</div>${done?'':`<button class="small-btn" style="border-color:${c}" data-act="sl" data-b="${k}">Put here</button>`}</div>`).join('')}</div>
+ <div class="feedback ${cls}" style="margin-top:10px">${fb}</div>
+ <div class="ctl">${done?'':`<button class="small-btn hintb" data-act="sl-hint" ${SL.hint>=3?'disabled':''}>💡 Hint ${Math.min(3,SL.hint+1)}</button>`}<button class="small-btn" data-act="sl-reset">↺ Restart</button></div>`;}
+const SHORT=['Sorting','Dijkstra','SAT','MST','TSP ≤ K','Knapsack','Ham. cycle','Halting','TSP best'];
+function slPut(b){if(SL.i>=SITEMS.length)return;const it=SITEMS[SL.i];
+ if(b===it[1]){const star=!SL.miss&&SL.hint===0;if(star)SL.stars++;SL.placed[b].push(SHORT[SL.i]);SL.fb=`✓ ${star?'⭐ ':''}<b>${BINS[b][0]}</b>: ${it[2]}`;SL.cls='ok';SL.i++;SL.hint=0;SL.miss=false;if(SL.i>=SITEMS.length)SL.fb='';}
+ else{SL.miss=true;SL.cls='no';SL.fb=b==='P'?`✗ No polynomial-time algorithm is known for this. ${it[1]==='NPH'?'And it is not even a quick-to-check yes/no problem.':'Try NP-complete or NP-hard.'}`:it[1]==='P'?`✗ This one is easy! We studied a polynomial algorithm for it: ${it[2]}`:b==='NPC'?'✗ NP-complete needs a yes/no problem whose answer is quick to check. This one is not.':'✗ This is a yes/no problem in NP whose answer is easy to check, and it is NP-hard → <b>NP-complete</b>.';}
+ mountSL();}
+
+/* ---------- wrap-up ---------- */
+const MAP=[['📐 Analysis','#7cc4ff',['Big-O, Θ, Ω','Recurrences','Master theorem']],['🧩 Design techniques','#ffa970',['Divide & conquer','Greedy','Dynamic programming']],['🕸️ Graphs','#45e3c2',['BFS / DFS','MST: Prim, Kruskal','Shortest paths']],['🧠 Limits','#ff8fa8',['String matching','P vs NP','Heuristics']]];
+add({time:'44–47 min',title:'The whole course on one page',steps:[
+ ['<b>Analysis</b>: measure algorithms with Big-O and solve recurrences.'],
+ ['<b>Design techniques</b>: divide & conquer, greedy (exchange argument), dynamic programming (tables).'],
+ ['<b>Graphs</b>: traversal, spanning trees, shortest paths, each built from the techniques.'],
+ ['<b>Limits</b>: some problems have no known fast algorithm. Then we use heuristics.'],
+ ['📌 Strategy: <b>understand the problem\'s structure</b>, pick the technique, prove it correct, analyse its time.','key']],
+ vis:s=>`<div class="row" style="flex-wrap:nowrap;width:100%">${MAP.map(([t,c,xs],i)=>`<div class="bin" style="border-color:${i<s?c:'#5c4840'};opacity:${i<s?1:.35}"><div class="t" style="color:${c}">${t}</div>${xs.map(x=>`<div class="box" style="padding:8px;font-size:17px;font-weight:850;border-color:${i<s?c:'#5c4840'}">${x}</div>`).join('')}</div>`).join('')}</div>${s>=5?`<div class="formula" style="margin-top:16px">problem → technique → correctness proof → running time</div>`:''}`,
+ notes:'Use this map for revision. Ask students which weeks felt hardest; spend the remaining minutes there.'});
+
+add({time:'47–50 min',title:'Final quiz: which technique fits?',steps:[
+ ['Read each situation. Which algorithm or technique would you use?'],
+ ['Two more, from earlier weeks.'],
+ ['Last two. Good luck in the final exam! 🎓','key']],
+ vis:s=>`<div style="width:100%">${[['Connect 50 offices with the least cable.','MST: Prim or Kruskal (greedy).'],['Find "plagiarism" phrases in 1,000 essays.','Rabin–Karp hashing.'],['Road map with negative tolls; best route from home.','Bellman–Ford.'],['Longest common subsequence of two DNA strings.','Dynamic programming.'],['Deliver to 40 shops in one round trip.','TSP is NP-hard → use a heuristic (e.g. nearest neighbour).'],['Sort 1 million exam scores.','Merge sort / heap sort, O(n log n).']].slice(0,s*2).map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="fq${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="fq${i}">Answer</button></div>`).join('')}</div>`,
+ notes:'Open the floor for final questions about the exam. Thank the class.'});
+
+/* ---------- engine ---------- */
+let cur=0,step=1;const seen=new Set([0]);
+function renderSlide(){const s=slides[cur];
+ $('#slide').innerHTML=`<div class="head"><div class="kicker">Week 15 · Strings, TSP &amp; NP · slide ${cur+1} of ${slides.length} · <span class="time">⏱ ${s.time}</span></div><h1 class="slide-title">${s.title}</h1></div>
+ <div class="body"><div class="panel" id="stepsPanel"></div><div class="panel vis" id="visPanel"></div></div>`;
+ $('#dots').innerHTML=slides.map((x,i)=>`<button class="${i===cur?'on':seen.has(i)?'seen':''}" data-act="jump" data-t="${i}" title="${esc(x.title)}">${i+1}</button>`).join('');
+ renderStep(true);}
+function renderStep(full){const s=slides[cur],n=s.steps.length;
+ $('#stepsPanel').innerHTML=`<div class="stephead">Step ${step} of ${n}<div class="pips">${s.steps.map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div></div>
+ ${s.steps.slice(0,step).map(([t,kk],i)=>`<div class="step ${i===step-1?'new':''} ${kk?'key':''}"><span class="n">${i+1}</span><div>${t}</div></div>`).join('')}
+ <div class="more">${step<n?'Press <kbd>Space</kbd> for the next step':'✓ Slide complete. Press <kbd>Space</kbd> for the next slide'}</div>`;
+ if(full||!s.mount){$('#visPanel').innerHTML=s.vis(step);if(s.mount)s.mount();}
+ const last=step>=n&&cur===slides.length-1,nb=$('#nextButton');nb.disabled=last;nb.textContent=step<n?'Next step ▸':'Next slide →';nb.classList.toggle('slide',step>=n);
+ $('#prevButton').disabled=cur===0&&step===1;$('#pageCount').textContent=`Slide ${cur+1}/${slides.length} · step ${step}/${n}`;}
+function next(){const n=slides[cur].steps.length;if(step<n){step++;renderStep(false);}else if(cur<slides.length-1){cur++;step=1;seen.add(cur);renderSlide();}}
+function prev(){if(step>1){step--;renderStep(false);}else if(cur>0){cur--;step=slides[cur].steps.length;renderSlide();}}
+function jump(i){cur=i;step=1;seen.add(i);renderSlide();}
+function fitDeck(){const r=Math.min(innerWidth/1600,innerHeight/900),d=$('#deck');d.style.position='absolute';d.style.left='50%';d.style.top='50%';d.style.transform=`translate(-50%,-50%) scale(${r})`;}
+function closeNotes(){$('#notesOverlay').classList.remove('open');}
+function toggleNotes(){const o=$('#notesOverlay');if(o.classList.contains('open'))return closeNotes();$('#notesPosition').textContent=slides[cur].time;$('#notesContent').textContent=slides[cur].notes;o.classList.add('open');}
+let cs=null,ca=0,ct=null;const ctext=()=>{const t=Math.floor((ca+(cs?Date.now()-cs:0))/1000);return '⏱ '+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function toggleClock(){const b=$('#timerBtn');if(cs){ca+=Date.now()-cs;cs=null;clearInterval(ct);b.classList.remove('running');}else{cs=Date.now();ct=setInterval(()=>b.textContent=ctext(),1000);b.classList.add('running');}b.textContent=ctext();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;
+ if(a==='next')return next();if(a==='prev')return prev();if(a==='jump')return jump(+b.dataset.t);
+ if(a==='timer')return toggleClock();if(a==='notes')return toggleNotes();if(a==='close')return closeNotes();
+ if(a==='full'){if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();return;}
+ if(a==='reveal'){const n=document.getElementById(b.dataset.id);if(n)n.hidden=!n.hidden;return;}
+ if(a==='nv-step'){nvStep();return mountNV();}if(a==='nv-shift'){nvShift();return mountNV();}if(a==='nv-all'){nvAll();return mountNV();}if(a==='nv-reset'){nvReset();return mountNV();}
+ if(a==='rk')return rkAct(b.dataset.c);if(a==='rk-jump')return rkJump();if(a==='rk-hint'){RK.hint++;RK.fb='';return mountRK();}if(a==='rk-reset'){rkReset();return mountRK();}
+ if(a==='tsp-v')return tspClick(b.dataset.v);if(a==='tsp-nn'){TS.mode='nn';TS.t=[...NN];return mountTSP();}if(a==='tsp-opt'){TS.mode='opt';TS.t=[...OPT];return mountTSP();}if(a==='tsp-clear'){TS.mode='user';TS.t=['A'];return mountTSP();}
+ if(a==='sl')return slPut(b.dataset.b);if(a==='sl-hint'){SL.hint++;SL.fb='';return mountSL();}if(a==='sl-reset'){slReset();return mountSL();}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();return toggleNotes();}
+ if(ev.key==='Escape')return closeNotes();
+ if($('#notesOverlay').classList.contains('open'))return;
+ if(ev.key==='ArrowRight'||ev.key==='PageDown'||ev.key===' '){ev.preventDefault();return next();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){ev.preventDefault();return prev();}
+ if(ev.key.toLowerCase()==='f'){ev.preventDefault();if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();}});
+addEventListener('resize',fitDeck);document.addEventListener('fullscreenchange',fitDeck);fitDeck();renderSlide();
+</script>
+</body>
+</html>

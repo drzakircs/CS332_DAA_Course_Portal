@@ -1,0 +1,199 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CS332 · Week 14 · Single-Source &amp; All-Pairs Shortest Paths</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#050a13;color:#edf4ff;font:26px/1.34 Arial,sans-serif}main{width:1600px;height:900px;position:absolute;top:50%;left:50%;padding:32px 56px;background:radial-gradient(ellipse at 10% 0,#162c47,transparent 65%),#091323}
+header,footer,nav,.row{display:flex;align-items:center;gap:16px}header,footer{font-size:21px;color:#afc5df}b,strong,.key{color:#65ead3}em{font-style:normal;color:#ffd285}.push{margin-left:auto}
+button,select{font:inherit;color:inherit;background:#1c304a;border:1px solid #39516d;padding:10px 19px;border-radius:12px;cursor:pointer}button:hover,button:focus-visible{border-color:#65ead3;background:#26435c}button:disabled{opacity:.48;cursor:default}.primary{background:#68e6cf;color:#071922;font-weight:bold}.primary:hover{background:#acf7e9}select{width:310px}
+h1{font-size:49px;letter-spacing:-1.5px;margin:17px 0 16px}h2{font-size:34px;margin:14px 0}small,.tag{font-size:20px;color:#a9bfd8}.tag{text-transform:uppercase;letter-spacing:2px;font-weight:bold;color:#7cceff}
+section{display:grid;grid-template-columns:760px 1fr;gap:24px;height:622px}article{background:#101f34;border:1px solid #2b405a;border-radius:23px;padding:26px;position:relative}svg{display:block;width:100%;height:340px}svg text{fill:white;text-anchor:middle;dominant-baseline:central;font:bold 25px Arial}.edge{animation:dash 1s linear infinite;stroke-dasharray:13 6}@keyframes dash{to{stroke-dashoffset:-38}}
+table{width:100%;border-collapse:collapse;text-align:center;font-size:24px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #304560;padding:9px}th{color:#8bd4ff}td{background:#152841}td.hot,.hot{background:#795729;color:white;animation:flash .6s}@keyframes flash{from{background:#06ab94}}.pivot{color:#ffcc78;background:#433931}.matrix td,.matrix th{height:48px;width:16%}
+p,.idea{margin:16px 0}.idea{font-size:29px;padding:15px 18px;border-left:4px solid #65ead3;background:#172c43;animation:show .3s}@keyframes show{from{opacity:.2;transform:translateY(6px)}}
+nav{position:absolute;bottom:24px;left:26px;right:26px;gap:10px;font-size:21px}input{width:95px;accent-color:#65ead3}.line{font-size:28px;min-height:82px;margin:17px 0}.chip{display:inline-block;padding:9px 15px;background:#263e5a;border-radius:10px;margin:6px 6px 0 0}.choice{display:block;width:100%;text-align:left;margin:9px 0;font-size:25px}.feedback{font-size:24px;margin-top:14px;color:#ffcf88}.wide{grid-column:1/-1}.wide table{text-align:left;font-size:26px}.wide td,.wide th{padding:11px 14px}.wide td:first-child{color:#65ead3;font-weight:bold}
+footer{position:absolute;bottom:25px;left:56px;right:56px;border-top:1px solid #304560;padding-top:15px}aside{position:absolute;inset:128px 205px 105px;background:#11253e;border:2px solid #63dbcf;border-radius:24px;padding:44px;box-shadow:0 0 0 500px #020812b8;z-index:4}body{overflow:hidden}main{overflow:hidden}#bar{position:absolute;bottom:0;left:0;height:6px;background:#65ead3}.muted{color:#abc2dd}.queue{height:83px;position:relative}.queue span{position:absolute;transition:left .4s}
+</style>
+<main id=deck><header><b>CS332</b> Design &amp; Analysis of Algorithms <span>· Air University · Fall 2026</span><em class=push>WEEK 14</em><button onclick="go(0)">Part 1</button><button onclick="go(split)">Part 2</button><select id=idx aria-label="Slide index" onchange="go(+this.value)"></select></header>
+<div id=screenArea></div><footer><span id=progress></span><span class=push>← Back　 Space / → Step　 F Full screen　 Ctrl+Shift+P Notes</span><button onclick="move(-1)">← Back</button><button class=primary id=next onclick="move(1)">Next →</button><button onclick="notes()">Notes</button><button onclick="full()" aria-label="Full screen">⛶</button></footer><aside id=note hidden></aside><div id=bar></div></main>
+<script>
+const $=id=>document.getElementById(id),V='ABCDE',I=Infinity,fmt=x=>x===I?'∞':x,base=['AB2','AC7','BC2','BD6','CD1','DE3','CE8'],neg=['AB4','AC2','BC-5','BD6','CD1','DE3','CE8'],cyc=['AB4','AC2','BC-5','CD1','DB2','DE3','CE8']
+function graph(g,lit='',done='',pick='',d){
+let pos={A:[55,174],B:[246,48],C:[246,289],D:[459,149],E:[642,196]},s='<svg viewBox="0 0 706 340" role="img" aria-label="Directed graph with edge weights">'+['#7599bb','#ffcb73'].map((c,i)=>'<marker id="m'+i+'" markerWidth="5" markerHeight="5" refX="5" refY="2.5" orient="auto"><path d="M0 0L5 2.5L0 5Z" fill="'+c+'"/></marker>').join('')
+for(let e of g){let [a,b]=e,[x,y]=pos[a],[u,v]=pos[b],l=Math.hypot(u-x,v-y),dx=(u-x)/l,dy=(v-y)/l,on=+lit.includes(a+b),X=(u+x)/2,Y=(y+v)/2,c=on?'#ffcb73':'#7599bb'
+s+='<line x1="'+(x+34*dx)+'" y1="'+(y+34*dy)+'" x2="'+(u-37*dx)+'" y2="'+(v-37*dy)+'" stroke="'+c+'" stroke-width="'+(on?6:4)+'" class="'+(on?'edge':'')+'" marker-end="url(#m'+on+')"/><rect x="'+(X-21)+'" y="'+(Y-17)+'" width="42" height="34" rx="9" fill="#101f34"/><text x="'+X+'" y="'+Y+'" style="fill:'+(+e.slice(2)<0?'#ff958e':c)+'">'+e.slice(2)+'</text>'}
+for(let a of V){let [x,y]=pos[a],c=a===pick?'#ffcc78':done.includes(a)?'#65ead3':'#80baff'
+s+='<circle cx="'+x+'" cy="'+y+'" r="33" fill="'+(done.includes(a)?'#14695f':'#203a57')+'" stroke="'+c+'" stroke-width="4"/><text x="'+x+'" y="'+(y-(d?12:0))+'">'+a+'</text>'+(d?'<text style="font-size:21px;fill:'+c+'" x="'+x+'" y="'+(y+13)+'" id="v'+a+'">'+fmt(d[V.indexOf(a)])+'</text>':'')}
+return s+'</svg>'}
+function trace(kind,g){
+let d=[0,I,I,I,I],p=Array(5).fill('–'),out=[],done='',r=0,a='',heap=kind==='Dijkstra',bf=kind==='Bellman–Ford'
+function log(msg,edge='',change=-1){out.push({msg,edge,change,d:d.slice(),p:p.slice(),done,a,r,q:[...V].filter(x=>!done.includes(x)&&x!==a).sort((x,y)=>heap?(d[V.indexOf(x)]-d[V.indexOf(y)]||V.indexOf(y)-V.indexOf(x)):0)})}
+log('Start at A with cost 0. Every other vertex is still unreachable.')
+function relax(e,check=false){let [x,y]=e,i=V.indexOf(x),j=V.indexOf(y),w=+e.slice(2),n=d[i]+w,old=d[j],win=n<old
+if(d[i]===I)return log('Skip '+x+'→'+y+' because '+x+' has no known route from A.',x+y)
+let m=(check?'Check ':'Relax ')+x+'→'+y+' · '+d[i]+' + ('+w+') = '+n+(win?' < ':' ≥ ')+fmt(old)
+if(win&&!check){d[j]=n;p[j]=x}
+log(m+(check?(win?' · Reachable negative cycle detected.':' · No decrease.'):(win?' · Set d['+y+'] = '+n+' and pred['+y+'] = '+x+'.':' · Keep d['+y+'] unchanged.')),x+y,win&&!check?j:-1);return win}
+if(bf){for(r=1;r<=4;r++){log('Round '+r+' · Scan the edges in reverse list order. Updates take effect immediately.');for(let e of [...g].reverse())relax(e)}
+log('Detection pass · Test for a further decrease without changing the table.');for(let e of [...g].reverse())if(relax(e,true))return out}
+else while(done.length<5){a=out.at(-1).q[0];r++;log('Pick '+a+(heap?' with the smallest queued distance, '+d[V.indexOf(a)]+'.':' next in topological order. All its incoming edges have been handled.'));for(let e of g)if(e[0]===a)relax(e);done+=a;log('Finish '+a+'. Its shortest distance is '+d[V.indexOf(a)]+'.');a=''}
+a='';done=V;log((bf?'No further decrease. ':'')+'Read the final distances from A. Follow predecessors backward to recover a path.');return out}
+function floyd(){
+let d=Array.from(V,(_,i)=>Array.from(V,(_,j)=>i===j?0:I)),p=d.map(row=>row.map(()=> '–')),out=[]
+for(let e of neg){let i=V.indexOf(e[0]),j=V.indexOf(e[1]);d[i][j]=+e.slice(2);p[i][j]=e[0]}
+function log(msg,k=-1,i=-1,j=-1,win=false){out.push({msg,k,i,j,win,d:d.map(x=>x.slice()),p:p.map(x=>x.slice())})}
+log('Start with direct edges, zero on the diagonal and ∞ for missing edges.')
+for(let k=0;k<5;k++)for(let i=0;i<5;i++)for(let j=0;j<5;j++){let x=d[i][k],y=d[k][j],n=x+y,o=d[i][j],win=n<o
+if(win){d[i][j]=n;p[i][j]=p[k][j]}
+log(V[i]+'→'+V[j]+' via '+V[k]+' · '+fmt(x)+' + ('+fmt(y)+') = '+fmt(n)+(win?' < ':' ≥ ')+fmt(o)+(win?' · Update to '+n+'.':' · Keep '+fmt(o)+'.'),k,i,j,win)}
+log('All five pivots are complete. Each row gives the shortest distances from one source.');return out}
+const D=trace('Dijkstra',base),B=trace('Bellman–Ford',neg),C=trace('Bellman–Ford',cyc),T=trace('DAG',neg),W=floyd()
+let slides=[],split
+function add(time,title,g,ask,err,data,type='lesson',extra=''){slides.push({time,title,g,ask,err,data,type,extra})}
+function lab(time,title,g,ask,err,data,extra='',quiz=false){add(time,title,g,ask,err,data,quiz?'Quick check':'Prediction lab',extra)}
+// Each question stores the answer, two misconception-specific alternatives and a hint sequence.
+function q(prompt,answer,bad,why,bad2,why2,nudge,method,explain,lit=''){return {prompt,answer,options:[[answer,explain],[bad,why],[bad2,why2]],hints:[nudge,method,answer+' · '+explain],lit}}
+const rows=[
+['Dijkstra','Settle the smallest distance','O((V + E) log V)','Nonnegative weights, binary heap'],
+['Bellman–Ford','Scan all edges up to V − 1 times, then check','O(VE)','Negative edges or cycle detection'],
+['DAG shortest paths','Relax in topological order','O(V + E)','Directed acyclic graph, any weights'],
+['Floyd–Warshall','Allow one more intermediate','O(V³)','All pairs, modest V, often dense']]
+add('0–5','Single-source & all-pairs shortest paths',base,'Can a longer sequence of roads save time?','Counting edges instead of adding their weights.',[
+['A delivery driver starts at A. Each arrow shows a one-way road and its travel time in minutes.','AB AC'],
+['A → C takes 7 minutes. Going through B costs 2 + 2 = 4 minutes.','AB BC'],
+['Single-source means finding the cheapest route from A to every destination. A network router faces this problem.','AB BC CD DE'],
+['All-pairs means doing this for every starting point. A dispatch service can then look up any trip.','']])
+add('5–10','Relaxation · Can one edge improve a route?',base,'Which predecessor changes when C gets cheaper?','Comparing the edge weight alone with the total route cost.',[
+['Write d[v] for the best cost found so far. Start with d[A] = 0 and ∞ everywhere else.',''],
+['After checking A’s roads, d[B] = 2 and d[C] = 7. Both routes come directly from A.','AB AC'],
+['Try B → C. The candidate costs d[B] + w(B,C) = 2 + 2 = 4.','BC'],
+['Since 4 < 7, set d[C] = 4 and pred[C] = B. On a tie or a higher cost, keep the old entries.','AB BC']])
+add('10–14','Dijkstra · Which distance is safe to settle?',base,'Why can a later detour never help a settled vertex?','Choosing the smallest edge instead of the smallest total distance.',[
+['Put vertices in a priority queue ordered by d. Remove the smallest entry, initially A.',''],
+['Relax every outgoing edge. Lower the queue key whenever a distance drops. B now leads with 2.','AB AC'],
+['Any alternative must reach an unsettled vertex first. That prefix already costs at least the minimum key.','AB'],
+['Nonnegative edges cannot lower that cost. Settle B, relax its edges and repeat until the queue is empty.','BC BD']])
+add('14–20','Dijkstra · Follow the priority queue',base,'When does D drop from 8 to 5?','Treating a discovered vertex as finished before extraction.',D,'sim','Dijkstra')
+lab('20–24','Dijkstra · Predict the next move',base,'What changes the queue order?','Picking a vertex by its letter.',[
+q('A is finished. B has 2, C has 7 and D and E have ∞. Who leaves the queue next?','B','C','C costs 7. B has a smaller key.','D','No route to D has been discovered.','Look at the finite keys.','Take the smallest unsettled distance.','2 is the smallest remaining distance.','AB AC'),
+q('B has distance 2. Relax B → C with weight 2. What is the new d[C]?','4','2','That is only the edge weight. Include the trip to B.','7','7 is the old direct cost. The route via B is cheaper.','Start with the cost to B.','Take min(7, 2 + 2).','The new cost is 4 and B becomes the predecessor.','BC'),
+q('C now has 4 and D has 8. Relax C → D. What does D become?','5','8','8 ignores the cheaper route through C.','1','1 covers only the last edge.','Read the label on C → D.','Compare 8 with 4 + 1.','5 beats the route through B alone.','CD')])
+add('24–28','A negative edge breaks the guarantee',neg,'Does this graph contain a cycle?','Assuming failure requires a negative cycle.',[
+['Imagine weights are costs and B → C gives a rebate of 5. A first offers C at 2 and B at 4.','AC AB'],
+['Dijkstra settles C at 2. It sends 2 + 1 = 3 to D.','AC CD'],
+['D is settled at 3 before B. Then B offers C a cost of 4 − 5 = −1.','AB BC'],
+['A version that never reopens settled vertices misses the true cost to D, −1 + 1 = 0. Even this acyclic graph defeats it.','AB BC CD']])
+add('28–32','Bellman–Ford · Give every edge another turn',neg,'Why are four rounds enough for five vertices?','Thinking each round must improve exactly one edge.',[
+['Keep all vertices open. A round tries every edge once, skipping any unreachable tail.','AB AC'],
+['After r rounds, every shortest path using at most r edges has had time to propagate. Updates may travel farther.','AB BC'],
+['Without a reachable negative cycle, a shortest route can be simple. Five vertices need at most four edges.','AB BC CD DE'],
+['Stop early if a full round changes nothing. Otherwise check once more after V − 1 rounds for a reachable negative cycle.','']])
+add('32–37','Bellman–Ford · Trace four rounds',neg,'Why does C improve only in round two here?','Forgetting that edge order changes how fast improvements spread.',B,'sim','Bellman–Ford')
+lab('37–40','Bellman–Ford · Predict a round',neg,'Which value is available when CD is scanned?','Revisiting a processed edge in the same round.',[
+q('Round 1 scans CE, DE, CD, BD, BC, AC, AB. Only A starts finite. What is d[C] at the end?','2','−1','BC was scanned before B became reachable.','∞','AC is scanned near the end and gives 2.','Find the first reachable tail.','Only AC and AB can help in round 1.','AC gives C its first finite cost.','AC'),
+q('Round 2 starts with B = 4 and C = 2. Scan CE, DE, CD, BD, BC, AC, AB. What is d[D] at the end?','3','0','BC improves C after CD has already been scanned.','10','BD offers 10, but CD already offered less.','Check CD before BC.','Compare 2 + 1 with 4 + 6.','CD gives 3. The improvement to 0 waits for round 3.','CD BD')])
+lab('40–44','Spot the negative cycle',cyc,'Which destinations lose a finite minimum?','Flagging any negative edge as a negative cycle.',[
+q('The arrow between B and D now points back to B. Which walk proves a negative cycle?','B → C → D → B','A → B → C','A negative route must return to its start to be a cycle.','B → D → B','There is no B → D arrow in this graph.','Follow the arrows back to B.','Add the weights −5, 1 and 2.','Each lap costs −2. A reaches B, so the cycle is reachable.'),
+q('Which vertices can be made arbitrarily cheap from A?','B, C, D and E','B, C and D only','After many laps, exit along D → E. E also benefits.','All five','No edge leads back to A.','Look for exits from the cycle.','Include every vertex reachable from B, C or D.','Their distances are −∞. A stays at 0.','BC CD DB DE')])
+add('44–46','Bellman–Ford · Catch the extra decrease',cyc,'What does an improvement in pass five prove?','Reporting the last finite estimates as shortest distances.',C,'sim','Bellman–Ford')
+lab('46–49','Quick check · Single-source decisions',base,'What assumptions justify each choice?','Using Dijkstra whenever the graph is directed.',[
+q('A directed network has zero-cost roads and all other costs are positive. Which statement holds?','Dijkstra is safe','Zero breaks Dijkstra','Zero can preserve a cost but cannot lower it.','Only DAGs allow zero','A zero-weight cycle cannot reduce total cost.','Think about the sign.','Can adding zero reduce a settled cost?','All weights are nonnegative.'),
+q('After V − 1 rounds, an edge from a reachable tail can still lower a distance. What follows?','A reachable negative cycle','Just a tie','A strict decrease rules out equality.','An unreachable cycle','An unreachable tail has no finite distance to propagate.','Think about simple paths.','A simple path has at most V − 1 edges.','Further improvement requires a reachable negative cycle.')],'',true)
+add('49–50','Part 1 · Single-source essentials',base,'Which algorithm would you use for rebates?','Omitting the heap assumption.',rows.slice(0,2),'summary')
+split=slides.length
+add('0–5','DAGs · Process every prerequisite first',neg,'Could C appear before B in this graph?','Sorting by distance instead of respecting arrows.',[
+['A directed acyclic graph has no directed cycle. Think of tasks that depend on earlier tasks.','AB BC CD DE'],
+['For a topological order, remove a vertex with no incoming edges, then remove its outgoing edges. Repeat.','AB AC'],
+['Here A frees B, then B frees C. Removing C frees D, and finally E. The order is A, B, C, D, E.','AB BC CD DE'],
+['When a vertex takes its turn, every possible predecessor has already contributed. Negative weights are safe.','BC']])
+add('5–11','DAG shortest paths · One forward sweep',neg,'Why does B come before the cheaper C?','Using the priority queue rule in a topological sweep.',T,'sim','DAG')
+lab('11–15','DAG · Predict the next relaxation',neg,'When is C final?','Ignoring the incoming edge from B.',[
+q('A is processed. B has 4 and C has 2. Which vertex comes next in topological order?','B','C','C still depends on B. Its lower cost does not decide the order.','D','D still needs B and C.','Inspect incoming arrows.','Pick the vertex with no remaining incoming edge.','B has only A as a prerequisite.','AB BC'),
+q('After B relaxes BC, C has −1 and D has 10. What does CD give D?','0','3','3 uses the old value 2 for C.','−1','Add the final edge cost of 1.','Use the updated C.','Take min(10, −1 + 1).','C offers 0, so pred[D] becomes C.','CD')])
+add('15–20','All pairs · Read a distance matrix',neg,'Why can A reach B while B cannot reach A?','Reversing source rows and destination columns.',[
+['Row i is the start and column j is the destination. A → B costs 4. The reverse trip is unreachable.','AB'],
+['The empty path costs 0, so the diagonal starts at zero here. Missing direct edges start at ∞.',''],
+['D[A,C] starts at 2. Allowing B as a stop gives a cheaper route, 4 − 5 = −1.','AB BC'],
+['A predecessor matrix P records the last vertex before the destination. P[A,C] becomes B.','BC']])
+add('20–25','Floyd–Warshall · Why k goes on the outside',neg,'Which two entries feed the A to D update via C?','Treating k as the source or putting it inside the pair loops.',[
+['Dᵏ[i,j] is the cheapest cost using only the first k vertices as internal stops. D⁰ contains direct costs.',''],
+['A best route either avoids the new stop k or splits there into two routes that use earlier stops.','AB BC CD'],
+['Dᵏ[i,j] = min(Dᵏ⁻¹[i,j], Dᵏ⁻¹[i,k] + Dᵏ⁻¹[k,j]). With C allowed, A → D falls from 10 to −1 + 1 = 0.','CD'],
+['For each k, visit every row i and column j before advancing k. On improvement set P[i,j] = P[k,j].','AB BC CD']])
+add('25–32','Floyd–Warshall · Inspect every cell',neg,'Why does the predecessor come from the second subpath?','Adding entries from unrelated rows or columns.',W,'sim','Floyd–Warshall')
+lab('32–36','Floyd–Warshall · Fill the missing cell',neg,'What changes when C becomes available?','Replacing a cheaper direct cost unconditionally.',[
+q('Before pivot B, what will D[A,C] become via B?','−1','2','2 is the original direct cost. Check the detour.','9','BC is negative. Add −5 instead of 5.','Read row A and column C.','min(2, 4 + (−5))','The route through B costs −1.'),
+q('After pivot B, allow C. What will D[A,D] become?','0','10','10 is the route through B without C.','3','The direct AC edge has already been improved.','Use the previous pivot’s result.','min(10, −1 + 1)','C brings the total down to zero.')],'matrix')
+lab('36–40','Path hunt · Follow the predecessors',neg,'Why must the recovered list be reversed?','Reading the predecessor as the next hop from A.',[
+q('Start at E in the final A row. Which vertex comes immediately before E?','D','C','C has a direct edge to E, but it costs 8. Read pred[E].','A','A is the source. There is no direct AE edge.','Use the predecessor row.','Read the column for E.','D → E finishes the cheapest route.','DE'),
+q('Following predecessors gives E, D, C, B, A. Which route should a driver take?','A → B → C → D → E','E → D → C → B → A','That is the backward trace. The arrows run the other way.','A → C → D → E','Skipping B loses the rebate. This trip costs 6.','Start the trip at A.','Reverse the complete trace.','4 − 5 + 1 + 3 = 3, matching d[E].','')],'path')
+add('40–43','Choose the algorithm from the question',neg,'Would you build a full matrix for one trip?','Ignoring how many sources are needed.',[
+['One source? First check for a DAG. If it is acyclic, use one topological sweep.','AB BC CD DE'],
+['If cycles are possible and weights are nonnegative, use Dijkstra. With negative weights, use Bellman–Ford.','BC'],
+['Many sources? For a small dense graph, use Floyd–Warshall. For sparse nonnegative graphs, compare repeated Dijkstra.',''],
+['If D[k,k] < 0, pairs that can reach k and then reach their destination have no finite minimum. Do not reconstruct those paths.','']])
+add('43–46','Complexity · Count the work and memory',neg,'Why does a dense matrix need quadratic space?','Confusing auxiliary storage with graph storage.',rows,'cost')
+lab('46–49','Wrap-up quiz · Defend your choice',neg,'Which graph property changes the answer?','Choosing by edge signs alone.',[
+q('One source, negative edges, and a guaranteed DAG. Which runs in linear time?','Topological sweep','Bellman–Ford','It works, but repeated passes can take O(VE).','Dijkstra','Negative costs break the greedy guarantee.','Use the acyclic structure.','Process each vertex and edge once after sorting.','Sorting and relaxation together cost O(V + E).'),
+q('A dense five-vertex graph needs every pair. How many (k,i,j) checks does standard Floyd–Warshall make?','125','25','25 is one pivot’s work. There are five pivots.','15','The loops are nested, so multiply their lengths.','Count the cells per pivot.','5 pivots × 5 rows × 5 columns.','The three loops perform 5³ checks.'),
+q('D[C,C] is negative. Which pairs have unbounded cost because of C?','Pairs i → C → j with both legs reachable','Every pair automatically','Disconnected vertices may never reach C.','Only C → C','Other routes can loop at C before leaving.','Think of entering and leaving.','Check reachability on both sides of C.','Repeat the negative walk at C before continuing to j.')],'',true)
+add('49–50','Part 2 · Shortest paths at a glance',neg,'Which property would you inspect first?','Assuming every reachable destination has a finite optimum.',rows,'summary')
+let n=0,t=0,timer,speed=1,answers={},prev=false
+function fit(){$('deck').style.transform='translate(-50%,-50%) scale('+Math.min(innerWidth/1600,innerHeight/900)+')'}onresize=fit;fit()
+$('idx').innerHTML=slides.map((s,i)=>'<option value="'+i+'">'+(i+1)+' · '+s.title+'</option>').join('')
+function table(head,body,cls=''){return '<table class="'+cls+'"><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr>'+body.map(r=>'<tr>'+r.map(x=>'<td>'+fmt(x)+'</td>').join('')+'</tr>').join('')+'</table>'}
+function dist(x){return table(['Vertex',...V],[['d',...x.d],['pred',...x.p]])}
+function mat(x,p=false,mask=false){let a=p?x.p:x.d;return '<table class=matrix><tr><th>'+(p?'P':'D')+'</th>'+[...V].map((v,j)=>'<th class="'+(j===x.k?'pivot':'')+'">'+v+'</th>').join('')+'</tr>'+a.map((r,i)=>'<tr><th class="'+(i===x.k?'pivot':'')+'">'+V[i]+'</th>'+r.map((v,j)=>'<td class="'+(i===x.i&&j===x.j?(x.win?'hot':'pivot'):i===x.k||j===x.k?'pivot':'')+'">'+(mask&&i===0&&j===t+2?'?':fmt(v))+'</td>').join('')+'</tr>').join('')+'</table>'}
+function stop(){clearInterval(timer);timer=null}
+function go(i,k=0){stop();n=i;t=k;prev=false;$('note').hidden=true;render();document.activeElement.blur()}
+function move(dir,auto=false){
+let s=slides[n];if(!auto)stop()
+if(dir>0&&s.type.includes(' lab')&&!state().ok||dir>0&&s.type==='Quick check'&&!state().ok){$('feedback').textContent='Select an answer to continue, or use the hint ladder.';return}
+if(t+dir>=0&&t+dir<s.data.length){prev=dir===1;t+=dir;if(t===s.data.length-1)stop();render()}
+else if(!auto&&slides[n+dir])go(n+dir,dir>0?0:slides[n-1].data.length-1)
+else stop()}
+function play(){if(timer)stop();else {if(t===slides[n].data.length-1)t=0;timer=setInterval(()=>move(1,true),2100/speed)}prev=false;render()}
+function rate(v){speed=+v;$('speed').textContent=speed+'×';if(timer){stop();timer=setInterval(()=>move(1,true),2100/speed)}}
+function jump(){let i=W.findIndex((x,i)=>i>t&&x.win);go(n,i<0?W.length-1:i)}
+function state(){return answers[n+'-'+t]??={h:0,miss:0,msg:'',ok:false}}
+function choose(i){let a=state(),x=slides[n].data[t];if(a.ok)return
+if(i===0){a.ok=true;a.star=!a.h&&!a.miss}else a.miss++
+a.msg=(i?'Try again. ':a.star?'⭐ Correct. ':'Correct. ')+x.options[i][1];render()}
+function hint(){let a=state();a.msg=slides[n].data[t].hints[a.h++];render()}
+function render(){
+let s=slides[n],x=s.data[t],last=t===s.data.length-1,L='',R='',tag=v=>'<div class=tag>'+v+'</div>',sim=s.type==='sim',fw=s.data===W
+$('idx').value=n
+$('progress').innerHTML='<b>Part '+(n<split?1:2)+'</b>　'+(n+1)+' / '+slides.length+'　<em>'+s.time+' min</em>　⭐ '+Object.values(answers).filter(a=>a.star).length
+$('bar').style.width=100*(n+(t+1)/s.data.length)/slides.length+'%'
+$('next').disabled=last&&n===slides.length-1;$('next').textContent=last?'Next slide →':'Next step →'
+let say=s.type==='lesson'?x[0]:sim?x.msg:s.type==='cost'?'Count how often the inner operation runs.':s.type==='summary'?x.join(' · '):x.hints[2]
+$('note').innerHTML='<button style="float:right" onclick="notes()">Close ×</button>'+tag('Tutor notes')+'<h2>'+s.title+'</h2><b>Say</b><p>'+say+'</p><b>Ask</b><p>'+s.ask+'</p><b>Watch for</b><p>'+s.err+'</p>'
+if(sim){
+let bf=s.data===B||s.data===C
+L=tag(fw?'Distance matrix · row → column':'Directed graph · vertex / distance')+(fw?mat(x)+'<p class=muted>Gold marks the pivot row and column. A brighter cell marks the current comparison.</p>':graph(s.g,x.edge,x.done,x.a,x.d)+dist(x)+'<small>Gold · active　 Mint · finished　 pred · previous vertex</small>')
+R=tag('Simulation　'+(t+1)+' / '+s.data.length)+(fw?'<div class=line>'+x.msg+'</div>'+tag('Predecessors · pivot '+(V[x.k]||'–'))+mat(x,true):'<h2>'+(bf?(x.r===5?'Detection pass':'Round '+x.r+' / 4'):s.data===T?'Topological order':'Priority queue · min first')+'</h2>'+(bf?'<p class=muted>'+[...s.g].reverse().map(e=>e.slice(0,2)).join('　')+'</p>':'<div class=queue>'+x.q.map((v,i)=>'<span id="q'+v+'" class=chip style="left:'+i*116+'px">'+v+' · '+fmt(x.d[V.indexOf(v)])+'</span>').join('')+'</div>')+'<div class="line idea">'+x.msg+'</div><p class=muted>'+(bf?'A round scans all seven edges. The last pass only tests for improvement.':s.data===T?'Follow the arrows’ dependency order, even when the next cost is larger.':'Break ties by reverse letter order. Extract the smallest key. A better route moves a queued vertex toward the front.')+'</p>')
+R+='<nav><button onclick="go(n)">Restart</button><button onclick="move(-1)" '+(!t?'disabled':'')+'>Back</button><button onclick="move(1)" '+(last?'disabled':'')+'>Step</button><button class=primary onclick="play()">'+(timer?'Pause':'Auto-play')+'</button><input type=range aria-label="Playback speed" min=".5" max="10" step=".5" value="'+speed+'" oninput="rate(this.value)"><span id=speed>'+speed+'×</span></nav>'
+if(fw)L+='<button onclick="jump()">Next improvement ↗</button>'
+}else if(s.type==='lesson'){
+L=tag('Explore · '+(n===0?'Week 14':'worked example'))+graph(s.g,x[1])+'<div class=idea>'+(n===split+3?x[0]:s.ask)+'</div>'
+R=tag('Step '+(t+1)+' of '+s.data.length)+(n===0?'<h2>Which route saves time?</h2>':'')+s.data.slice(0,t+1).map((a,i)=>'<p class="'+(i===t?'key':'muted')+'">'+(i+1)+'　'+a[0]+'</p>').join('')+(!last?'<small>Space → reveal the next idea</small>':'')
+if(n===split+3)R=tag('From row i to column j')+mat(t<2?W[0]:W[33])+'<p>Read A → C across the first row.</p>'
+}else if(s.type==='summary'||s.type==='cost'){
+let cost=s.type==='cost'
+L=tag(cost?'V vertices · E edges · auxiliary space excludes input':'Reference · V vertices · E edges')+table(cost?['Algorithm','Work','Time','Extra space']:['Algorithm','Idea','Time','When to use'],s.data.slice(0,t+1).map((a,i)=>cost?[a[0],['V extractions, up to E key decreases','Up to V scans of E edges','Sort, then visit each edge once','V pivots × V² cells'][i],a[2],i===3?'O(V²) matrices':'O(V)']:a))+'<div class=idea>'+(cost?['Use an indexed binary heap to keep one entry per vertex.','The early stop helps on some inputs. The worst case still needs all passes.','An adjacency list lets the sweep inspect just the outgoing edges.','Doubling V multiplies the cell checks by eight and matrix storage by four.'][t]:n<split?'A strict improvement changes both the distance and the predecessor.':'First count the sources. Then check for cycles and negative edges.')+'</div>'
+}else{
+let a=state(),m=s.extra==='matrix'
+L=tag(m?'Before pivot '+V[t+1]:s.extra==='path'?'Final routes from A':'Inspect the arrows')+(m?mat(W[t?50:25],false,true)+'<p>The old value is '+(t?10:2)+'. Fill the ? using the next pivot.</p>':graph(s.g,x.lit)+(s.extra==='path'?dist(T.at(-1)):'<p class=muted>⭐ Solve on your first try without hints to earn a star. Each question counts separately.</p>'))
+R=tag(s.type+'　'+(t+1)+' / '+s.data.length)+'<p style="font-size:28px">'+x.prompt+'</p>'+[0,1,2].map(j=>{let i=(j+n+t)%3;return '<button class="choice '+(a.ok&&!i?'primary':'')+'" '+(a.ok?'disabled':'')+' onclick="choose('+i+')">'+x.options[i][0]+'</button>'}).join('')+'<div class=feedback id=feedback role=status>'+a.msg+'</div><nav><button onclick="hint()" '+(a.ok||a.h===3?'disabled':'')+'>'+(['Hint 1 · Nudge','Hint 2 · Method','Hint 3 · Answer','Hints used'][a.h])+'</button>'+(a.ok?'<button class=primary onclick="move(1)">Continue →</button>':'')+'</nav>'}
+$('screenArea').innerHTML='<h1>'+s.title+'</h1><section><article class="'+(!R?'wide':'')+'">'+L+'</article>'+(R?'<article>'+R+'</article>':'')+'</section>'
+if(sim&&!fw&&prev&&t){let before=s.data[t-1]
+for(let [i,v] of x.q.entries()){let el=$('q'+v),o=before.q.indexOf(v);if(x.change===V.indexOf(v))el.animate([{background:"#89622b",transform:"translateY(-10px)"},{background:"#263e5a",transform:"none"}],480);if(o>=0&&o!==i)el.animate([{transform:'translateX('+((o-i)*116)+'px)'},{transform:'none'}],340)}
+if(x.change>=0){let j=x.change,el=$('v'+V[j]),end=x.d[j],start=before.d[j]===I?0:before.d[j],begin=performance.now()
+function tick(now){let f=Math.min(1,(now-begin)/Math.min(420,1600/speed));el.textContent=Math.round(start+(end-start)*f);if(f<1)requestAnimationFrame(tick)}requestAnimationFrame(tick)}}
+}
+function notes(){stop();render();$('note').hidden=!$('note').hidden}
+async function full(){try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}}
+addEventListener('keydown',e=>{if(e.ctrlKey&&e.shiftKey&&e.code==='KeyP'){e.preventDefault();notes();return}
+if(e.key==='Escape'&&!$('note').hidden){notes();return}
+if(e.ctrlKey||e.metaKey||e.altKey)return
+if(e.key.toLowerCase()==='f')return full()
+if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT'&&e.key.startsWith('Arrow'))return
+if(['Space','ArrowRight','ArrowLeft'].includes(e.code)){e.preventDefault();move(e.code==='ArrowLeft'?-1:1)}})
+go(0)
+</script></html>

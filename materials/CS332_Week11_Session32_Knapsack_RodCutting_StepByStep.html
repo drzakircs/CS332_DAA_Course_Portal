@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090e21">
+<title>CS332 Session 32 | Knapsack &amp; Rod Cutting</title>
+<style>
+:root{color-scheme:dark;--bg:#080f24;--ink:#eef6ff;--muted:#abc1d7;--teal:#45e3c2;--amber:#ffcc77;--pink:#ff8fa8;--purple:#b7a0ff}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#030814;color:var(--ink);font-family:Inter,ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;display:grid;place-items:center;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}
+#deck{width:1600px;height:900px;position:relative;overflow:hidden;background:radial-gradient(ellipse 950px 620px at 92% -10%,#2e2650 0%,transparent 60%),radial-gradient(ellipse 700px 480px at 0% 100%,#133243 0%,transparent 60%),var(--bg);box-shadow:0 24px 90px #0009;border:1px solid #29354c}
+.topbar{position:absolute;top:0;left:0;right:0;height:76px;padding:0 40px 0 48px;display:flex;align-items:center;gap:14px;border-bottom:1px solid #ffffff20;background:#071126b5;z-index:3}
+.brand{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#ffcc77,#b7a0ff);color:#120a2a;display:grid;place-items:center;font-weight:1000;font-size:18px}.course{font-size:17px;font-weight:900;letter-spacing:.06em}.course-sub{font-size:13px;color:var(--muted);margin-top:2px}
+.dots{display:flex;gap:6px;margin-left:auto}.dots button{width:30px;height:30px;border-radius:50%;border:1px solid #5a708c;background:#172541;color:#cfe0f5;font-weight:900;font-size:13px}.dots button.on{background:#b7a0ff;border-color:#b7a0ff;color:#140a30}.dots button.seen{border-color:#8e7de0}
+.small-btn{border:1px solid #5a708c;background:#172541;border-radius:10px;color:var(--ink);font-size:16px;font-weight:850;padding:10px 15px;min-height:42px}.small-btn:hover{border-color:var(--teal)}.small-btn.purple{background:#b7a0ff;border-color:#b7a0ff;color:#140a30}.small-btn.warning{border-color:#c38b59;color:#ffda9b}.small-btn.hintb{border-color:var(--amber);color:var(--amber)}.small-btn.on{background:#285d5c;border-color:var(--teal);color:#dffff7}.small-btn:focus-visible{outline:4px solid var(--amber);outline-offset:2px}
+#timerBtn{font-variant-numeric:tabular-nums;min-width:92px}#timerBtn.running{border-color:var(--amber);color:var(--amber)}
+#slide{position:absolute;inset:92px 56px 92px;display:flex;flex-direction:column;min-height:0;z-index:1}
+.head{animation:rise .35s ease both}@keyframes rise{from{transform:translateY(10px)}}
+.kicker{color:var(--purple);font-weight:900;font-size:14px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:4px}.kicker .time{color:var(--amber)}
+.slide-title{font-size:46px;line-height:1.08;font-weight:930;letter-spacing:-1.4px;margin:0 0 16px}
+.body{flex:1;min-height:0;display:grid;grid-template-columns:.86fr 1.14fr;gap:22px}
+.panel{border:1px solid #ffffff26;background:linear-gradient(152deg,#192842e6,#101b34eb);border-radius:22px;padding:20px 24px;min-height:0;overflow:hidden;display:flex;flex-direction:column}
+.stephead{display:flex;align-items:center;gap:10px;margin-bottom:12px;color:var(--muted);font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase}.pips{display:flex;gap:6px}.pips i{width:28px;height:9px;border-radius:5px;background:#33496a}.pips i.on{background:var(--purple)}
+.step{display:flex;gap:14px;align-items:flex-start;border:1px solid #2c4867;background:#14233b;border-radius:16px;padding:12px 16px;margin-bottom:10px;font-size:21px;line-height:1.4;color:#dbe7f5}.step .n{flex:0 0 34px;height:34px;border-radius:10px;background:#285d5c;color:#a6ffeb;display:grid;place-items:center;font-weight:900;font-size:17px;margin-top:1px}.step b{color:#fff}.step.new{border-color:var(--amber);background:#2d2a25;animation:pop .35s ease}.step.new .n{background:#ffcc77;color:#2a1c05}@keyframes pop{from{transform:translateX(-8px)}}
+.step.key{border-color:#8e7de0;background:#262247}.step.key .n{background:#b7a0ff;color:#140a30}
+.more{margin-top:auto;font-size:16px;color:var(--muted);font-weight:800;display:flex;align-items:center;gap:8px}.more kbd{border:1px solid #5a708c;border-radius:6px;padding:2px 8px;background:#172541;color:#fff;font-family:inherit}
+.vis{align-items:center;justify-content:center}
+.big{font-size:42px;font-weight:1000;letter-spacing:-1px}.huge{font-size:64px;font-weight:1000;letter-spacing:-2px}.mid{font-size:26px;font-weight:850}
+.teal-text{color:var(--teal)}.amber-text{color:var(--amber)}.pink-text{color:var(--pink)}.purple-text{color:var(--purple)}.subtle{color:var(--muted)}
+.box{border-radius:16px;padding:12px 16px;border:2px solid #3c5675;background:#16253d;text-align:center}.box.good{border-color:var(--teal);background:#143c3d}.box.bad{border-color:var(--pink);background:#3b273b}.box.key{border-color:var(--purple);background:#262247}.box.win{border-color:var(--amber);background:#4f4024;box-shadow:0 0 0 4px #ffcc7733}.box.dim{opacity:.35}
+.row{display:flex;gap:14px;justify-content:center;align-items:stretch;flex-wrap:wrap}
+.formula{font-family:"Cascadia Code",Consolas,monospace;font-size:23px;font-weight:700;padding:12px 18px;border-radius:14px;background:#262247;border:2px solid #8e7de0;color:#f0ebff;text-align:center}
+.feedback{border-radius:14px;border:1px solid #476984;background:#172c46;padding:11px 15px;font-size:19px;line-height:1.45;color:#e4f1ff}.feedback.ok{border-color:var(--teal);background:#143c3d}.feedback.no{border-color:var(--pink);background:#3b273b}.feedback.hint{border-color:var(--amber);background:#3d3126}.feedback b{color:#fff}
+.qcard{display:flex;align-items:center;gap:14px;border:1px solid #3c5675;background:#16253d;border-radius:14px;padding:10px 14px;margin-bottom:9px;width:100%}.qcard .q{flex:1;font-size:19px;font-weight:800}.qcard .ans{font-size:16px;color:#d1dded;margin-top:4px;font-weight:600}
+input.ans{width:100px;background:#101d32;border:2px solid #b7a0ff;color:#fff;border-radius:11px;padding:7px 10px;font-size:23px;font-weight:900;text-align:center}
+.gridtab{border-collapse:separate;border-spacing:5px;margin:0 auto}.gridtab td{width:66px;height:50px;text-align:center;border:2px solid #3c5675;background:#16253d;border-radius:11px;font-weight:950;font-size:22px;transition:all .25s}.gridtab th{color:var(--muted);font-size:14px;font-weight:800}.gridtab th.rowlab{text-align:right;padding-right:8px;font-size:16px;color:#dbe7f5;white-space:nowrap}
+.gridtab td.base{border-color:#8e7de0;background:#2e2b53}.gridtab td.done{border-color:#2ca692;background:#16413d;cursor:pointer}.gridtab td.done:hover{box-shadow:0 0 0 3px #45e3c288}.gridtab td.cur{border-color:var(--amber);background:#4f4024;color:#ffe2a6;box-shadow:0 0 0 4px #ffcc7733}.gridtab td.empty{border-style:dashed;color:#5d7591}
+.gridtab td.dep{border-color:var(--teal)!important;box-shadow:0 0 0 4px #45e3c266!important}.gridtab td.tk{border-color:var(--amber)!important;box-shadow:0 0 0 4px #ffcc7766!important}.gridtab td.why{outline:3px dashed #fff;outline-offset:2px}
+.gridtab.slim td{height:44px;font-size:20px}
+.labbar{display:flex;gap:9px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:12px}
+.legend{display:flex;gap:16px;justify-content:center;font-size:15px;color:var(--muted);font-weight:800;margin-top:6px}.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.itemcard{width:170px;border:2px solid #3c5675;background:#16253d;border-radius:18px;padding:12px;color:var(--ink);text-align:center}.itemcard .em{font-size:50px;line-height:1.1}.itemcard .nm{font-size:19px;font-weight:900;margin-top:4px}.itemcard .st{font-size:16px;color:var(--muted);font-weight:800;margin-top:4px}.itemcard.in{border-color:var(--teal);background:#143c3d;box-shadow:0 0 0 4px #45e3c233}
+.wbar{height:30px;border-radius:15px;background:#0d1a2e;border:2px solid #3c5675;overflow:hidden;position:relative;width:100%}.wbar>div{height:100%;background:linear-gradient(90deg,#2ca692,#45e3c2);transition:width .3s}.wbar.over>div{background:linear-gradient(90deg,#d76b8b,#ff8fa8)}
+.rod{display:flex;align-items:center;justify-content:center}.piece{height:58px;border-radius:10px;display:grid;place-items:center;font-weight:950;font-size:20px;color:#2a1c05;border:2px solid #0006}.piece.a{background:#e7b46a}.piece.b{background:#c9925a}.piece.hl{background:#ffcc77;box-shadow:0 0 0 4px #ffcc7755}.piece.rest{background:#45e3c2;color:#05231d}
+.gapbtn{width:34px;height:70px;border:none;background:transparent;color:#5d7591;font-size:24px;font-weight:900;padding:0}.gapbtn.cut{color:var(--pink)}.gapbtn:hover{color:var(--amber)}
+.opt{display:flex;justify-content:space-between;gap:10px;border:1px solid #3c5675;background:#16253d;border-radius:10px;padding:4px 12px;font-size:17px;font-weight:800;margin-bottom:4px;font-family:"Cascadia Code",Consolas,monospace}.opt.best{border-color:var(--amber);background:#4f4024;color:#ffe2a6}
+.sumtab{width:100%;border-collapse:separate;border-spacing:0 6px;font-size:18px}.sumtab th{font-size:20px;text-align:left;padding:6px 10px}.sumtab td{background:#16253d;padding:8px 10px;border-top:1px solid #3c5675;border-bottom:1px solid #3c5675}.sumtab td:first-child{color:var(--muted);font-weight:900;border-left:1px solid #3c5675;border-radius:10px 0 0 10px}.sumtab td:last-child{border-right:1px solid #3c5675;border-radius:0 10px 10px 0}.sumtab code{font-family:Consolas,monospace;font-size:16px;color:#f0ebff}
+.footer{position:absolute;bottom:0;left:0;right:0;height:76px;padding:0 56px;display:flex;align-items:center;gap:15px;border-top:1px solid #ffffff27;background:#071126e8;z-index:3}.foot-hint{color:#9bb3cb;font-size:15px;margin-right:auto}.page-count{color:#d5ebfa;font-size:16px;font-weight:850;min-width:150px;text-align:center}.nav-button{height:50px;min-width:130px;font-size:18px;font-weight:900;border-radius:12px;color:var(--ink);border:1px solid #617c9d;background:#1a2d4d}.nav-button.next{color:#140a30;background:#b7a0ff;border-color:#b7a0ff;min-width:190px}.nav-button.next.slide{background:#45e3c2;border-color:#45e3c2;color:#05142c}.nav-button:disabled{opacity:.35}
+.overlay{position:absolute;inset:0;background:#030a19e9;z-index:10;display:none;align-items:center;justify-content:center;padding:72px}.overlay.open{display:flex}.overlay-panel{width:100%;height:100%;background:#15213a;border:1px solid #7b9db2;border-radius:25px;padding:35px 45px;display:flex;flex-direction:column;gap:18px}.overlay-head{display:flex;align-items:center;gap:22px}.overlay-head h2{font-size:34px;margin:0}.notes-content{font-size:25px;line-height:1.58;white-space:pre-line;color:#dbeaf9;overflow:auto}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="deck" role="application" aria-label="Session 32: 0/1 knapsack and rod cutting">
+ <header class="topbar"><div class="brand">CS</div><div><div class="course">CS332 · SESSION 32 · 0/1 KNAPSACK &amp; ROD CUTTING</div><div class="course-sub">Air University · Week 11 · Dynamic Programming · press Space for the next step</div></div><div class="dots" id="dots"></div><button class="small-btn" id="timerBtn" data-act="timer">⏱ 00:00</button><button class="small-btn" data-act="notes" title="Tutor notes (Ctrl+Shift+P)">☼ Notes</button><button class="small-btn" data-act="full" title="Full screen (F)">⛶</button></header>
+ <main id="slide" aria-live="polite"></main>
+ <footer class="footer"><div class="foot-hint"><b>Space</b> or <b>→</b> = next step &nbsp;·&nbsp; <b>←</b> = back &nbsp;·&nbsp; <b>Esc</b> leaves an answer box</div><div class="page-count" id="pageCount"></div><button class="nav-button" id="prevButton" data-act="prev">← Back</button><button class="nav-button next" id="nextButton" data-act="next">Next step ▸</button></footer>
+ <div id="notesOverlay" class="overlay" aria-hidden="true"><div class="overlay-panel"><div class="overlay-head"><h2>Tutor notes</h2><div style="margin-left:auto;color:var(--muted)" id="notesPosition"></div><button class="small-btn" data-act="close">✕ Close</button></div><div id="notesContent" class="notes-content"></div></div></div>
+</div>
+<script>
+'use strict';
+const $=(q,r=document)=>r.querySelector(q);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const range=n=>Array.from({length:n},(_,i)=>i);
+const starTxt=h=>h<=0?'⭐⭐⭐':h===1?'⭐⭐':'⭐';
+
+/* ================= KNAPSACK model ================= */
+const ITEMS_A=[{e:'🎧',nm:'Headphones',w:1,v:6},{e:'📷',nm:'Camera',w:2,v:10},{e:'💻',nm:'Laptop',w:3,v:12}];
+const ITEMS_B=[{e:'📘',nm:'Book',w:1,v:15},{e:'🎮',nm:'Console',w:3,v:20},{e:'🖥️',nm:'Monitor',w:4,v:30}];
+function kTable(items,W){const K=[Array(W+1).fill(0)];items.forEach(({w,v},x)=>{const i=x+1,row=[0];for(let c=1;c<=W;c++)row.push(Math.max(K[i-1][c],w<=c?v+K[i-1][c-w]:-1));K.push(row);});return K;}
+function makeK(items,W){const L={type:'k',items,W,K:kTable(items,W),order:[]};for(let i=1;i<=items.length;i++)for(let c=1;c<=W;c++)L.order.push([i,c]);kReset(L);return L;}
+function kReset(L){L.k=0;L.hint=0;L.fb='';L.cls='';L.why=null;L.stars=0;}
+function kParts(L,i,c){const it=L.items[i-1],skip=L.K[i-1][c],fits=it.w<=c,rest=fits?L.K[i-1][c-it.w]:null;return {it,skip,fits,rest,take:fits?it.v+rest:null,want:L.K[i][c]};}
+const rowLab=(L,i)=>i===0?'0 · no items':`${i} · ${L.items[i-1].e} ${L.items[i-1].w} kg · v${L.items[i-1].v}`;
+function kGrid(L,fn,slim){let t=`<table class="gridtab ${slim?'slim':''}"><tr><th></th>${range(L.W+1).map(c=>`<th>${c} kg</th>`).join('')}</tr>`;
+ for(let i=0;i<=L.items.length;i++){t+=`<tr><th class="rowlab">${rowLab(L,i)}</th>`;for(let c=0;c<=L.W;c++){const o=fn(i,c)||{};t+=`<td class="${o.cls||'empty'}" ${o.attr||''}>${o.txt??'·'}</td>`;}t+='</tr>';}return t+'</table>';}
+const kFull=(L,i,c)=>({txt:L.K[i][c],cls:i===0||c===0?'base':'done'});
+const kExplain=(L,i,c)=>{const P=kParts(L,i,c);return P.fits?`SKIP ${P.it.e} = <b>${P.skip}</b> · TAKE ${P.it.e} = ${P.it.v} + ${P.rest} = <b>${P.take}</b> → max = <b>${P.want}</b>`:`${P.it.e} weighs ${P.it.w} kg > ${c} kg: it can't fit, so copy the cell above = <b>${P.want}</b>`;};
+const LA=makeK(ITEMS_A,5);
+
+/* ================= ROD model ================= */
+const PRICE_A=[1,5,8,9,10],PRICE_B=[2,5,7,8];
+function rTable(p){const r=[0],s=[0];for(let j=1;j<=p.length;j++){let b=-1,bi=0;for(let i=1;i<=j;i++){const q=p[i-1]+r[j-i];if(q>b){b=q;bi=i;}}r.push(b);s.push(bi);}return {r,s};}
+function makeR(p){const L={type:'r',p,N:p.length,...rTable(p)};rReset(L);return L;}
+function rReset(L){L.j=1;L.hint=0;L.fb='';L.cls='';L.why=null;L.stars=0;}
+const rOpts=(L,j)=>range(j).map(x=>{const i=x+1;return {i,p:L.p[i-1],rest:L.r[j-i],q:L.p[i-1]+L.r[j-i]};});
+function rodHtml(pieces,unit=110,cls){return `<div class="rod">${pieces.map((len,k)=>`<div class="piece ${cls?cls[k]:(k%2?'b':'a')}" style="width:${len*unit}px;margin:0 3px">${len}</div>`).join('')}</div>`;}
+function priceStrip(p){return `<table class="gridtab slim"><tr><th>length</th>${p.map((_,i)=>`<th>${i+1}</th>`).join('')}</tr><tr><th class="rowlab">price p</th>${p.map(v=>`<td class="base">${v}</td>`).join('')}</tr></table>`;}
+
+const LABS={kA:LA,kB:makeK(ITEMS_B,4),rA:makeR(PRICE_A),rB:makeR(PRICE_B)};
+
+/* ================= slides ================= */
+const slides=[];const add=o=>slides.push(o);
+
+/* 1 */
+add({time:'00–03 min',title:'Today: two classic DP puzzles',steps:[
+ ['Today we solve two famous problems with the <b>same DP recipe</b> from Session 31.'],
+ ['🎒 <b>0/1 Knapsack:</b> a bag holds 5 kg. Which items give the <b>most value</b>?'],
+ ['🪵 <b>Rod cutting:</b> cut a rod into pieces and sell them for the <b>most money</b>.'],
+ ['📌 Recipe: ① <b>state</b> ② <b>recurrence</b> ③ <b>base cases</b> ④ <b>fill the table</b> ⑤ <b>read the answer</b> + cost.','key']],
+ vis:s=>s===1?`<div class="huge">🧩 + 🧠 = 📋</div><div class="mid subtle" style="margin-top:18px">one recipe · two problems</div>`:
+  `<div class="row" style="width:100%"><div class="box ${s===2?'win':'good'}" style="flex:1"><div class="huge">🎒</div><div class="mid">0/1 Knapsack</div><div class="subtle" style="font-size:19px;margin-top:6px">pick items · limit = weight</div></div>${s>=3?`<div class="box ${s===3?'win':'good'}" style="flex:1"><div class="huge">🪵</div><div class="mid">Rod cutting</div><div class="subtle" style="font-size:19px;margin-top:6px">pick cuts · limit = length</div></div>`:''}</div>
+  ${s>=4?`<div class="row" style="margin-top:22px">${['① State','② Recurrence','③ Base cases','④ Fill table','⑤ Answer + cost'].map(t=>`<div class="box key" style="font-size:19px;font-weight:900">${t}</div>`).join('')}</div>`:''}`,
+ notes:'Open with a story: a thief (or a traveller with a 5 kg airline limit) and a carpenter. Both make choices under a limit. Remind them of the 5-step recipe from Session 31: we will follow it twice today.'});
+
+/* 2 bag lab */
+const bag={sel:new Set(),tried:new Set(),best:0};
+add({time:'03–07 min',title:'Knapsack: pack the bag yourself',steps:[
+ ['Three items. Your bag can carry at most <b>5 kg</b>.'],
+ ['<b>0/1</b> means each item is either <b>in (1)</b> or <b>out (0)</b>. No half laptops!'],
+ ['Click items to put them in or take them out. Find the <b>highest value</b> that fits.'],
+ ['Did you find <b>22</b>? With 3 items there are only 2³ = <b>8</b> choices to try.','key']],
+ vis:()=>`<div id="bagLab" style="width:100%"></div>`,mount:mountBag,
+ notes:'Let a student drive. Typical first try: Headphones + Camera (3 kg, 16), then everyone tries to squeeze the laptop in. Best = Camera + Laptop: 5 kg, value 22.'});
+function mountBag(){const el=$('#bagLab');if(!el)return;let w=0,v=0;bag.sel.forEach(i=>{w+=ITEMS_A[i].w;v+=ITEMS_A[i].v;});const over=w>5;
+ el.innerHTML=`<div class="row">${ITEMS_A.map((it,i)=>`<button class="itemcard ${bag.sel.has(i)?'in':''}" data-act="bag" data-i="${i}"><div class="em">${it.e}</div><div class="nm">${it.nm}</div><div class="st">${it.w} kg · value ${it.v}</div><div class="st" style="color:${bag.sel.has(i)?'#45e3c2':'#5d7591'}">${bag.sel.has(i)?'✓ in the bag':'click to add'}</div></button>`).join('')}</div>
+ <div style="margin:22px 0 8px;display:flex;justify-content:space-between;font-size:20px;font-weight:900"><span>🎒 Weight <span class="${over?'pink-text':'teal-text'}">${w} / 5 kg</span></span><span>Value <span class="amber-text">${over?'✗':v}</span></span></div>
+ <div class="wbar ${over?'over':''}"><div style="width:${Math.min(100,w/5*100)}%"></div></div>
+ <div class="feedback ${over?'no':bag.best===22?'ok':''}" style="margin-top:16px">${over?'✗ Too heavy! The bag holds only 5 kg. Take something out.':bag.best===22?'🎉 <b>Best value 22</b>: 📷 Camera + 💻 Laptop = 5 kg exactly.':`Choices tried: <b>${bag.tried.size} / 8</b> · best value that fits so far: <b>${bag.best}</b>`}</div>
+ <div style="text-align:center;margin-top:12px"><button class="small-btn" data-act="bag-reset">↺ Empty the bag</button></div>`;}
+
+/* 3 greedy & brute */
+add({time:'07–10 min',title:'Why not greedy? Why not try everything?',steps:[
+ ['Idea 1, <b>greedy</b>: take the best <b>value per kg</b> first.'],
+ ['🎧 6/kg → take. 📷 5/kg → take. 💻 needs 3 kg but only 2 kg left → ✗. Total = <b>16</b>.'],
+ ['But 📷 + 💻 = <b>22</b>. Greedy is <b>wrong</b> for 0/1 knapsack (it only works for fractional).'],
+ ['Idea 2, <b>brute force</b>: try all 2ⁿ subsets. 3 items = 8 ✓ · 30 items = <b>1 billion</b> ✗'],
+ ['💡 DP is right like brute force, but fast: it never solves the same smaller bag twice.','key']],
+ vis:s=>{const r=ITEMS_A.map(it=>it.v/it.w);
+  if(s<=2)return `<div class="row">${ITEMS_A.map((it,i)=>`<div class="box ${s===2?(i<2?'good':'bad'):''}" style="width:190px"><div class="huge" style="font-size:50px">${it.e}</div><div class="mid">${r[i]} / kg</div><div class="subtle" style="font-size:17px">${it.w} kg · v${it.v}</div>${s===2?`<div class="mid ${i<2?'teal-text':'pink-text'}" style="margin-top:6px">${i<2?'✓ taken':'✗ no room'}</div>`:''}</div>`).join('')}</div>${s===2?`<div class="big pink-text" style="margin-top:22px">Greedy = 16</div>`:''}`;
+  if(s===3)return `<div class="row" style="width:100%"><div class="box bad" style="flex:1"><div class="mid pink-text">Greedy</div><div class="huge" style="font-size:52px">🎧 📷</div><div class="big pink-text">16</div></div><div class="box good" style="flex:1"><div class="mid teal-text">Best</div><div class="huge" style="font-size:52px">📷 💻</div><div class="big teal-text">22</div></div></div>`;
+  return `<div style="width:100%">${[[3,'8'],[10,'1,024'],[20,'1,048,576'],[30,'1,073,741,824']].map(([n,v])=>`<div class="qcard"><div class="q">${n} items</div><div class="mid ${n>=20?'pink-text':'teal-text'}">${v} subsets</div></div>`).join('')}${s>=5?`<div class="row" style="margin-top:10px"><div class="box bad"><div class="mid">Greedy</div><div class="subtle">fast · wrong</div></div><div class="box bad"><div class="mid">Brute force</div><div class="subtle">right · slow</div></div><div class="box good"><div class="mid teal-text">DP</div><div class="subtle">right · fast</div></div></div>`:''}</div>`;},
+ notes:'Link to Session 30: greedy by ratio is optimal for the FRACTIONAL knapsack only. Here we cannot cut the laptop, so the greedy choice blocks the better pair.'});
+
+/* 4 state */
+add({time:'10–13 min',title:'Step ① State: what does one cell mean?',steps:[
+ ['Make a table: <b>one row per item</b>, <b>one column per bag size</b> 0 … 5 kg.'],
+ ['📌 <b>K[i][c]</b> = best value using <b>only the first i items</b> with a bag of <b>c kg</b>.','key'],
+ ['Example: <b>K[2][3]</b> = best using 🎧 and 📷 in a 3 kg bag = <b>16</b> (both fit: 1 + 2 kg).'],
+ ['The whole problem is the <b>last cell</b>: K[3][5] = all items, full bag.']],
+ vis:s=>kGrid(LA,(i,c)=>s>=3&&i===2&&c===3?{txt:16,cls:'cur'}:s===2&&i===2&&c===3?{txt:'?',cls:'cur'}:s>=4&&i===3&&c===5?{txt:'?',cls:'cur'}:{})+
+  `<div class="mid" style="margin-top:20px;text-align:center">${s===1?'rows = items you may use · columns = bag size':s===2?'K[2][3] = ?':s===3?'K[2][3] = <span class="amber-text">16</span> · 🎧 + 📷':'answer = <span class="amber-text">K[3][5]</span>'}</div>`,
+ notes:'Spend time on the meaning of a cell: "first i items" plus "bag of c kg". Students who understand the state can write the recurrence themselves.'});
+
+/* 5 recurrence */
+add({time:'13–17 min',title:'Step ② Recurrence: skip it or take it?',steps:[
+ ['Stand at one cell: item <b>💻</b> (3 kg, value 12), bag <b>5 kg</b>. Ask: is 💻 in the bag?'],
+ ['<span class="teal-text"><b>SKIP 💻</b></span>: the other items get the whole 5 kg → <b>K[2][5]</b> = the cell <b>above</b>.'],
+ ['<span class="amber-text"><b>TAKE 💻</b></span>: earn 12, but only 5 − 3 = 2 kg is left → <b>12 + K[2][2]</b>.'],
+ ['If the item is <b>too heavy</b> (w &gt; c), you can only SKIP.'],
+ ['📌 K[i][c] = <b>max</b>( K[i−1][c] , v<sub>i</sub> + K[i−1][c − w<sub>i</sub>] )','key']],
+ vis:s=>kGrid(LA,(i,c)=>{if(i<3||c===0){const o=kFull(LA,i,c);if(s>=2&&i===2&&c===5)o.cls+=' dep';if(s>=3&&i===2&&c===2)o.cls+=' tk';return o;}return i===3&&c===5?{txt:s>=5?22:'?',cls:'cur'}:{};},true)+
+  `<div class="row" style="margin-top:14px">${s>=2?`<div class="box good"><div class="mid teal-text">SKIP = ${LA.K[2][5]}</div><div class="subtle" style="font-size:16px">cell above</div></div>`:''}${s>=3?`<div class="box win"><div class="mid amber-text">TAKE = 12 + ${LA.K[2][2]} = 22</div><div class="subtle" style="font-size:16px">up one row, left 3 kg</div></div>`:''}</div>
+  ${s===4?`<div class="feedback hint" style="margin-top:12px">Example: 💻 in a 2 kg bag → 3 kg &gt; 2 kg → K[3][2] = K[2][2] = 10</div>`:''}
+  ${s>=5?`<div class="formula" style="margin-top:12px">K[3][5] = max(16, 22) = 22</div>`:''}`,
+ notes:'Draw the two arrows on the board: straight up (skip) and up-and-left by the item\'s weight (take). Every cell uses only the row above, which is why we fill row by row.'});
+
+/* 6 base */
+add({time:'17–19 min',title:'Step ③ Base cases: the free zeros',steps:[
+ ['<b>Row 0</b>: no items to choose from → value <b>0</b> for every bag.'],
+ ['<b>Column 0</b>: a bag of 0 kg → nothing fits → value <b>0</b>.'],
+ ['These zeros cost nothing. Every other cell is built from them.','key']],
+ vis:s=>kGrid(LA,(i,c)=>(i===0)||(s>=2&&c===0)?{txt:0,cls:'base'}:{})+`<div class="legend" style="margin-top:16px"><span><i style="background:#2e2b53;border:2px solid #8e7de0"></i>base case = 0</span><span><i style="border:2px dashed #5d7591"></i>to fill next</span></div>`,
+ notes:'Quick question: why is K[i][0] = 0? Because a 0 kg bag cannot hold any item with positive weight.'});
+
+/* 7 knapsack fill lab */
+add({time:'19–25 min',title:'Step ④ Your turn: fill the knapsack table',steps:[
+ ['Fill the table <b>row by row</b>, left to right. The <span class="amber-text"><b>amber</b></span> cell is your turn.'],
+ ['Stuck? Press <b>💡 Hint</b>: hint 1 shows <i>where</i> to look, hint 2 the numbers, hint 3 the sum.'],
+ ['Fewer hints = more stars ⭐⭐⭐. Click any <span class="teal-text"><b>green</b></span> cell to see <b>why</b> it has that value.','key']],
+ vis:()=>`<div id="lab-kA" style="width:100%"></div>`,mount:()=>mountLab('kA'),
+ notes:'Answers, row by row:\nRow 1 (🎧): 6 6 6 6 6\nRow 2 (📷): 6 10 16 16 16\nRow 3 (💻): 6 10 16 18 22\nCommon mistakes: taking only SKIP or only TAKE, and forgetting "+ the rest of the bag" when taking.'});
+
+/* 8 reconstruction */
+const REC=[{cur:[[3,5]],dep:[],bag:[]},{cur:[[3,5],[2,2]],dep:[[2,5]],bag:[2]},{cur:[[3,5],[2,2],[1,0]],dep:[[1,2]],bag:[2,1]},{cur:[[3,5],[2,2],[1,0]],dep:[],bag:[2,1]},{cur:[[3,5],[2,2],[1,0]],dep:[],bag:[2,1]}];
+const has=(arr,i,c)=>arr.some(([a,b])=>a===i&&b===c);
+add({time:'25–28 min',title:'Step ⑤ Which items? Walk back through the table',steps:[
+ ['The table says the best value is <b>22</b>. But which items? Start at <b>K[3][5]</b> and walk back.'],
+ ['K[3][5] = 22, the cell above = 16. <b>Different → 💻 was taken.</b> Go up one row and left 3 kg → K[2][2].'],
+ ['K[2][2] = 10, above = 6. <b>Different → 📷 taken.</b> Go up and left 2 kg → K[1][0].'],
+ ['Bag size 0: stop. 📌 Rule: <b>same as above → skipped</b>, <b>different → taken</b>.'],
+ ['🎒 Bag = 📷 + 💻 → 5 kg, value <b>22</b> ✓ (same as your best on slide 2!)','key']],
+ vis:s=>{const R=REC[s-1];return kGrid(LA,(i,c)=>{const o=kFull(LA,i,c);if(has(R.cur,i,c))o.cls='cur';if(has(R.dep,i,c))o.cls+=' dep';return o;})+
+  `<div class="row" style="margin-top:18px;align-items:center"><div class="mid">🎒 Taken:</div>${R.bag.length?R.bag.map(x=>`<div class="box win" style="font-size:22px;font-weight:900">${ITEMS_A[x].e} ${ITEMS_A[x].nm}</div>`).join(''):'<div class="subtle mid">nothing yet</div>'}</div>
+  <div class="legend" style="margin-top:10px"><span><i style="background:#4f4024;border:2px solid #ffcc77"></i>path we walk</span><span><i style="border:2px solid #45e3c2"></i>cell above (compare)</span></div>`;},
+ notes:'K[1][0]: we stop because the bag is full (0 kg left). If the walk reaches row 0 first, also stop. Reconstruction costs only O(n) extra steps.'});
+
+/* 9 complexity */
+add({time:'28–30 min',title:'How fast is knapsack DP?',steps:[
+ ['Cells: (n + 1) × (W + 1). Our table: 4 × 6 = <b>24</b> cells.'],
+ ['Work per cell: one <b>max of two numbers</b> → O(1).'],
+ ['📌 Time = <b>O(n · W)</b> · Space = <b>O(n · W)</b>.','key'],
+ ['30 items, W = 100: DP ≈ <b>3,131 cells</b> vs brute force ≈ <b>1 billion</b> subsets.']],
+ vis:s=>`<div style="width:100%"><div class="row">${s>=1?`<div class="box key"><div class="big">24</div><div class="subtle">cells</div></div>`:''}${s>=2?`<div class="mid" style="align-self:center">×</div><div class="box key"><div class="big">O(1)</div><div class="subtle">per cell</div></div>`:''}${s>=3?`<div class="mid" style="align-self:center">=</div><div class="box win"><div class="big amber-text">O(n·W)</div><div class="subtle">time</div></div>`:''}</div>
+  ${s>=4?`<div class="row" style="margin-top:26px"><div class="box good" style="flex:1"><div class="mid teal-text">DP</div><div class="big">3,131</div><div class="subtle">31 × 101 cells</div></div><div class="box bad" style="flex:1"><div class="mid pink-text">Brute force</div><div class="big">1,073,741,824</div><div class="subtle">2³⁰ subsets</div></div></div>`:''}</div>`,
+ notes:'Advanced remark: O(nW) depends on the NUMBER W, not on its length in bits, so it is called pseudo-polynomial. If W = 10⁹ the table is too big. Mention only if students ask.'});
+
+/* 10 rod lab */
+const rod={cuts:new Set(),tried:new Set(),best:0};
+add({time:'30–33 min',title:'Rod cutting: cut the rod yourself',steps:[
+ ['A rod of length <b>4</b>. The price table shows what each piece length sells for.'],
+ ['Click the ✂ gaps to cut. Selling it whole gives 9. Can you earn <b>more</b>?'],
+ ['A rod of length 4 has 3 gaps → 2³ = <b>8</b> ways to cut it.'],
+ ['Best = <b>2 + 2 → 5 + 5 = 10</b>. Same question as knapsack: <b>which choices give the most?</b>','key']],
+ vis:()=>`<div id="rodLab" style="width:100%"></div>`,mount:mountRod,
+ notes:'All 8 patterns: 4→9, 1+3→9, 3+1→9, 2+2→10, 1+1+2 (any order)→7, 1+1+1+1→4. Best 10.'});
+function rodPieces(){const p=[];let len=1;for(let g=1;g<4;g++){if(rod.cuts.has(g)){p.push(len);len=1;}else len++;}p.push(len);return p;}
+function mountRod(){const el=$('#rodLab');if(!el)return;const P=rodPieces(),val=P.map(l=>PRICE_A[l-1]),tot=val.reduce((a,b)=>a+b,0);let h='',k=0,len=0;
+ for(let u=0;u<4;u++){len++;if(u===3||rod.cuts.has(u+1)){h+=`<div class="piece ${k%2?'b':'a'}" style="width:${len*120}px">${len}</div>`;k++;len=0;}if(u<3)h+=`<button class="gapbtn ${rod.cuts.has(u+1)?'cut':''}" data-act="rodcut" data-g="${u+1}" title="cut here">${rod.cuts.has(u+1)?'✂':'┊'}</button>`;}
+ el.innerHTML=`<div style="margin-bottom:18px">${priceStrip(PRICE_A.slice(0,4))}</div><div class="rod">${h}</div>
+ <div class="mid" style="text-align:center;margin-top:20px">Pieces ${P.join(' + ')} → ${val.join(' + ')} = <span class="amber-text">${tot}</span></div>
+ <div class="feedback ${rod.best===10?'ok':''}" style="margin-top:16px">${rod.best===10?'🎉 <b>Best = 10</b>: two pieces of length 2 (5 + 5).':`Cut patterns tried: <b>${rod.tried.size} / 8</b> · best so far: <b>${rod.best}</b>`}</div>
+ <div style="text-align:center;margin-top:12px"><button class="small-btn" data-act="rod-reset">↺ Whole rod again</button></div>`;}
+
+/* 11 rod recurrence */
+add({time:'33–36 min',title:'Rod recipe: think about the FIRST piece',steps:[
+ ['📌 State: <b>r[j]</b> = the most money from a rod of length <b>j</b>.','key'],
+ ['Choice: the length <b>i</b> of the <b>first piece</b> (1, 2, …, j). Sell it for <b>p[i]</b>.'],
+ ['The leftover j − i is a <b>smaller rod</b>. Sell it the best way: <b>r[j − i]</b>.'],
+ ['📌 r[j] = <b>max</b> over i of ( p[i] + r[j − i] ) · base case <b>r[0] = 0</b>','key'],
+ ['Example j = 4: 1 + 8, 5 + 5, 8 + 1, 9 + 0 → best = <b>10</b>.']],
+ vis:s=>{if(s===1)return `${rodHtml([4])}<div class="mid" style="margin-top:20px">r[4] = best money from length 4 = <span class="amber-text">?</span></div>`;
+  if(s<=3)return `${rodHtml([2,2],110,['hl',s>=3?'rest':'b'])}<div class="row" style="margin-top:20px"><div class="box win"><div class="mid amber-text">first piece i = 2</div><div class="subtle">sell for p[2] = 5</div></div>${s>=3?`<div class="box good"><div class="mid teal-text">leftover 2</div><div class="subtle">best = r[2] = 5</div></div>`:''}</div>`;
+  const L=LABS.rA,o=rOpts(L,4);return `<div class="formula">r[j] = max<sub>1 ≤ i ≤ j</sub> ( p[i] + r[j − i] )</div>${s>=5?`<div style="width:100%;margin-top:16px">${o.map(x=>`<div class="opt ${x.q===10?'best':''}"><span>first ${x.i} · rest ${4-x.i}</span><span>p[${x.i}] + r[${4-x.i}] = ${x.p} + ${x.rest} = ${x.q}${x.q===10?' ★':''}</span></div>`).join('')}</div>`:`<div class="mid subtle" style="margin-top:18px">try every first piece · keep the biggest</div>`}`;},
+ notes:'Compare with knapsack: there the choice was "skip or take this item"; here it is "how long is the first piece". The "rest" is always a smaller copy of the same problem: optimal substructure.'});
+
+/* 12 rod fill lab */
+add({time:'36–41 min',title:'Your turn: fill the rod table',steps:[
+ ['Prices for lengths 1–5 are on the right. Fill <b>r[1] … r[5]</b> from left to right.'],
+ ['For each r[j], try every first piece: <b>p[i] + r[j − i]</b>, and keep the biggest.'],
+ ['The table also records <b>s[j]</b> = the best first piece. We use it on the next slide.','key']],
+ vis:()=>`<div id="lab-rA" style="width:100%"></div>`,mount:()=>mountLab('rA'),
+ notes:'Answers: r = 0, 1, 5, 8, 10, 13 and s = –, 1, 2, 3, 2, 2.\nr[5]: 1+10, 5+8, 8+5, 9+1, 10+0 → 13.'});
+
+/* 13 rod reconstruct + cost */
+add({time:'41–44 min',title:'Which cuts? And how fast?',steps:[
+ ['We saved <b>s[j]</b> = the best first piece for each length.'],
+ ['Rod 5: s[5] = <b>2</b> → cut a piece of 2. Leftover = 3.'],
+ ['s[3] = <b>3</b> → sell the 3 whole. Pieces 2 + 3 → 5 + 8 = <b>13</b> ✓'],
+ ['📌 Cost: n cells, each tries up to n first pieces → <b>O(n²)</b>.','key'],
+ ['Brute force: a rod of n has <b>2ⁿ⁻¹</b> cut patterns. n = 20 → 524,288 vs DP ≈ 400 steps.']],
+ vis:s=>{const L=LABS.rA;const hl=s===2?[5]:s>=3?[5,3]:[];
+  const t=`<table class="gridtab slim"><tr><th>j</th>${range(6).map(j=>`<th>${j}</th>`).join('')}</tr><tr><th class="rowlab">r[j]</th>${L.r.map((v,j)=>`<td class="${j===0?'base':'done'}">${v}</td>`).join('')}</tr><tr><th class="rowlab">first piece s[j]</th>${L.s.map((v,j)=>`<td class="${j===0?'base':hl.includes(j)?'cur':'done'}">${j===0?'–':v}</td>`).join('')}</tr></table>`;
+  return t+`<div style="margin-top:22px">${s<=1?rodHtml([5]):s===2?rodHtml([2,3],100,['hl','rest']):rodHtml([2,3],100,['hl','hl'])}</div>`+
+  (s>=3?`<div class="mid" style="text-align:center;margin-top:14px">2 + 3 → 5 + 8 = <span class="amber-text">13</span></div>`:'')+
+  (s>=4?`<div class="row" style="margin-top:14px"><div class="box good"><div class="mid teal-text">DP · O(n²)</div><div class="subtle">n = 20 → ≈ 400</div></div>${s>=5?`<div class="box bad"><div class="mid pink-text">Brute · 2ⁿ⁻¹</div><div class="subtle">n = 20 → 524,288</div></div>`:''}</div>`:'')},
+ notes:'Exact work: 1 + 2 + … + n = n(n+1)/2 tries, which is O(n²). Reconstruction: follow s[] until the length is 0.'});
+
+/* 14 practice */
+let pTab='kB';
+add({time:'44–48 min',title:'In-class practice: two compact examples',steps:[
+ ['Work in <b>pairs</b>: one fills the table, one checks with the recurrence.'],
+ ['🎒 <b>Knapsack B</b>: bag 4 kg · 📘 1 kg v15 · 🎮 3 kg v20 · 🖥️ 4 kg v30.'],
+ ['🪵 <b>Rod B</b>: length 4 · prices 2, 5, 7, 8.'],
+ ['Finished? Use the walk-back rule to say <b>which</b> items or cuts give the answer.','key']],
+ vis:()=>`<div id="practice" style="width:100%"></div>`,mount:mountPractice,
+ notes:'Knapsack B rows: 📘 15 15 15 15 · 🎮 15 15 20 35 · 🖥️ 15 15 20 35. Answer 35 = 📘 + 🎮 (taking the 30-value monitor alone gives only 30).\nRod B: r = 0, 2, 5, 7, 10 → 2 + 2.'});
+function mountPractice(){const el=$('#practice');if(!el)return;el.innerHTML=`<div class="row" style="margin-bottom:10px"><button class="small-btn ${pTab==='kB'?'on':''}" data-act="ptab" data-t="kB">🎒 Knapsack B</button><button class="small-btn ${pTab==='rB'?'on':''}" data-act="ptab" data-t="rB">🪵 Rod B</button></div><div id="lab-${pTab}"></div>`;mountLab(pTab);}
+
+/* 15 summary */
+const SUM=[['State','K[i][c] · first i items, bag c','r[j] · rod of length j'],['Choice','skip or take item i','length of the first piece'],['Recurrence','<code>max(K[i−1][c], v+K[i−1][c−w])</code>','<code>max(p[i] + r[j−i])</code>'],['Base','row 0 and column 0 = 0','r[0] = 0'],['Time','O(n · W)','O(n²)']];
+add({time:'48–50 min',title:'What you learned today',steps:[
+ ['Both problems: <b>make a choice</b>, then solve a <b>smaller copy</b> of the same problem.'],
+ ['Write the <b>state</b> first. The recurrence comes from asking "what is my choice?"'],
+ ['Fill the table in an order where the cells you need are <b>already filled</b>.'],
+ ['Walk back through the table (or saved choices) to find the <b>actual solution</b>.'],
+ ['Next session: <b>matrix-chain</b> and <b>LCS</b>, the same recipe again · Quiz 3.','key']],
+ vis:s=>`<table class="sumtab"><tr><th></th><th>🎒 0/1 Knapsack</th><th>🪵 Rod cutting</th></tr>${SUM.slice(0,Math.min(5,s+1)).map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join('')}</tr>`).join('')}</table>
+ ${s>=5?`<div style="width:100%;margin-top:10px">${[['K[i−1][c] = K[i][c]. Was item i taken?','No, it was skipped.'],['Rod prices 3, 7 for lengths 1, 2. r[2]?','max(3 + 3, 7 + 0) = 7']].map(([q,a],i)=>`<div class="qcard"><div class="q">${i+1}. ${q}<div class="ans" id="ex${i}" hidden>✓ ${a}</div></div><button class="small-btn" data-act="reveal" data-id="ex${i}">Answer</button></div>`).join('')}</div>`:''}`,
+ notes:'Exit ticket answers: (1) skipped; (2) 7. Remind students that Quiz 3 is in Session 33 and covers DP.'});
+
+/* ================= generic fill labs ================= */
+function mountLab(key,focus){const el=$('#lab-'+key);if(!el)return;const L=LABS[key];el.innerHTML=L.type==='k'?kLabHtml(L,key):rLabHtml(L,key);if(focus)$('#in-'+key)?.focus();}
+function kLabHtml(L,key){const n=L.order.length,done=L.k>=n,[ci,cc]=done?[-1,-1]:L.order[L.k];
+ const src=L.why||(!done&&L.hint>=1?[ci,cc]:null),isF=(i,c)=>i===0||c===0||L.order.findIndex(([a,b])=>a===i&&b===c)<L.k;
+ const grid=kGrid(L,(i,c)=>{let o;if(isF(i,c))o={txt:L.K[i][c],cls:i===0||c===0?'base':'done'};else if(i===ci&&c===cc)o={txt:'?',cls:'cur'};else o={};
+  if(o.cls==='done')o.attr=`data-act="why" data-key="${key}" data-i="${i}" data-c="${c}" title="Why?"`;
+  if(src){const [hi,hc]=src,it=L.items[hi-1];if(i===hi-1&&c===hc)o.cls+=' dep';if(it.w<=hc&&i===hi-1&&c===hc-it.w)o.cls+=' tk';if(L.why&&i===hi&&c===hc)o.cls+=' why';}
+  return o;},true);
+ let fb=L.fb,cls=L.cls;
+ if(!fb&&!done){const P=kParts(L,ci,cc);cls=L.hint?'hint':'';
+  fb=L.hint===0?`Fill <b>K[${ci}][${cc}]</b>: best value using the first ${ci} item${ci>1?'s':''} with a <b>${cc} kg</b> bag.`:
+   !P.fits?(L.hint===1?`💡 ${P.it.e} weighs ${P.it.w} kg, more than ${cc} kg: it <b>can't fit</b>. Only SKIP is possible: look at the <span class="teal-text">teal</span> cell above.`:`💡 SKIP = <b>${P.skip}</b>. TAKE is not allowed. So K[${ci}][${cc}] = ?`):
+   L.hint===1?`💡 Two choices for ${P.it.e}: <span class="teal-text"><b>SKIP</b></span> (teal cell above) or <span class="amber-text"><b>TAKE</b></span> (amber cell: one row up, ${P.it.w} kg left).`:
+   L.hint===2?`💡 SKIP = <b>${P.skip}</b> · TAKE = ${P.it.v} + ${P.rest} = <b>${P.take}</b>`:`💡 max(${P.skip}, ${P.take}) = ?`;}
+ if(done&&!fb){fb=`🎉 <b>Table complete! Best value = ${L.K[L.items.length][L.W]}</b> · stars ${L.stars} / ${n*3}. Click any green cell to see why.`;cls='ok';}
+ return grid+`<div class="legend"><span><i style="border:2px solid #45e3c2"></i>SKIP source</span><span><i style="border:2px solid #ffcc77"></i>TAKE source</span><span>cell ${Math.min(L.k+1,n)} / ${n}</span></div>`+
+  (done?'':`<div class="labbar"><span class="mid">K[${ci}][${cc}] =</span><input class="ans" id="in-${key}" data-key="${key}" inputmode="numeric" autocomplete="off" aria-label="Value of K[${ci}][${cc}]"><button class="small-btn purple" data-act="check" data-key="${key}">Check</button><button class="small-btn hintb" data-act="hint" data-key="${key}" ${L.hint>=3||(L.hint>=2&&!kParts(L,ci,cc).fits)?'disabled':''}>💡 Hint ${Math.min(L.hint+1,3)}</button><button class="small-btn warning" data-act="show" data-key="${key}">Show</button></div>`)+
+  `<div class="feedback ${cls}" style="margin-top:10px">${fb}</div><div style="text-align:center;margin-top:8px"><button class="small-btn" data-act="reset" data-key="${key}">↺ Restart</button></div>`;}
+function rLabHtml(L,key){const done=L.j>L.N,j=L.j,show=L.why||(done?0:j),H=L.why?3:L.hint,opts=show?rOpts(L,show):[],mx=show?L.r[show]:0;
+ const cell=(jj,row)=>{const f=jj<L.j||jj===0;let c=jj===0?'base':f?'done':jj===L.j?'cur':'empty';if(show&&H>=1&&jj<show&&row==='r')c+=' dep';if(L.why===jj)c+=' why';
+  const at=f&&jj>0?`data-act="why" data-key="${key}" data-j="${jj}" title="Why?"`:'';return `<td class="${c}" ${at}>${row==='r'?(f?L.r[jj]:jj===L.j?'?':'·'):(jj===0?'–':f?L.s[jj]:'·')}</td>`;};
+ const t=`<table class="gridtab slim"><tr><th>j</th>${range(L.N+1).map(x=>`<th>${x}</th>`).join('')}</tr><tr><th class="rowlab">r[j]</th>${range(L.N+1).map(x=>cell(x,'r')).join('')}</tr><tr><th class="rowlab">first piece s[j]</th>${range(L.N+1).map(x=>cell(x,'s')).join('')}</tr></table>`;
+ const ol=show?`<div style="margin-top:10px">${opts.map(o=>`<div class="opt ${L.why&&o.q===mx?'best':''}"><span>first ${o.i} · rest ${show-o.i}</span><span>p[${o.i}] + r[${show-o.i}]${H>=2?` = ${o.p} + ${o.rest} = ${o.q}`:''}</span></div>`).join('')}</div>`:'';
+ let fb=L.fb,cls=L.cls;
+ if(!fb&&!done){cls=L.hint?'hint':'';fb=L.hint===0?`Fill <b>r[${j}]</b>: try each first piece in the list, keep the biggest.`:L.hint===1?`💡 Each option uses a <span class="teal-text">teal</span> r cell you already filled, plus a price from the price row.`:L.hint===2?`💡 The values are now shown in the list. Which one is the biggest?`:`💡 max(${opts.map(o=>o.q).join(', ')}) = ?`;}
+ if(done&&!fb){fb=`🎉 <b>Done! r[${L.N}] = ${L.r[L.N]}</b> · stars ${L.stars} / ${L.N*3}. Click a green r cell to see why.`;cls='ok';}
+ return `<div>${priceStrip(L.p)}</div><div style="margin-top:6px">${t}</div>${ol}`+
+  (done?'':`<div class="labbar"><span class="mid">r[${j}] =</span><input class="ans" id="in-${key}" data-key="${key}" inputmode="numeric" autocomplete="off" aria-label="Value of r[${j}]"><button class="small-btn purple" data-act="check" data-key="${key}">Check</button><button class="small-btn hintb" data-act="hint" data-key="${key}" ${L.hint>=3?'disabled':''}>💡 Hint ${Math.min(L.hint+1,3)}</button><button class="small-btn warning" data-act="show" data-key="${key}">Show</button></div>`)+
+  `<div class="feedback ${cls}" style="margin-top:10px">${fb}</div><div style="text-align:center;margin-top:8px"><button class="small-btn" data-act="reset" data-key="${key}">↺ Restart</button></div>`;}
+function labHint(key){const L=LABS[key];L.why=null;L.fb='';L.hint=Math.min(3,L.hint+1);mountLab(key,true);}
+function labCheck(key,showAns){const L=LABS[key];L.why=null;const v=showAns?null:parseInt(($('#in-'+key)||{}).value,10);
+ if(L.type==='k'){const [i,c]=L.order[L.k],P=kParts(L,i,c);
+  if(showAns||v===P.want){const st=showAns?0:3-Math.min(2,L.hint);L.stars+=st;L.fb=`${showAns?'👀 Answer':'✓ Correct! '+starTxt(L.hint)}: K[${i}][${c}] · ${kExplain(L,i,c)}`;L.cls=showAns?'hint':'ok';L.k++;L.hint=0;}
+  else if(isNaN(v)){L.fb='Type a number first.';L.cls='no';}
+  else if(!P.fits){L.fb=`✗ ${P.it.e} weighs ${P.it.w} kg but the bag is only ${c} kg. It can't go in: <b>copy the cell above</b>.`;L.cls='no';}
+  else if(v===P.skip){L.fb=`✗ That is only <b>SKIP</b>. Also check <b>TAKE</b> (${P.it.v} + the amber cell) and pick the bigger one.`;L.cls='no';}
+  else if(v===P.take){L.fb=`✗ That is only <b>TAKE</b>. SKIP (the cell above) is bigger here. Pick the <b>max</b>.`;L.cls='no';}
+  else if(v===P.it.v&&P.rest>0){L.fb=`✗ You took ${P.it.e} but forgot the rest of the bag: add <b>K[${i-1}][${c-P.it.w}]</b>.`;L.cls='no';}
+  else{L.fb='✗ Not quite. Try a 💡 hint.';L.cls='no';}}
+ else{const j=L.j,want=L.r[j],o=rOpts(L,j);
+  if(showAns||v===want){const st=showAns?0:3-Math.min(2,L.hint);L.stars+=st;L.fb=`${showAns?'👀 Answer':'✓ Correct! '+starTxt(L.hint)}: r[${j}] = max(${o.map(x=>x.q).join(', ')}) = <b>${want}</b>, best first piece s[${j}] = ${L.s[j]}.`;L.cls=showAns?'hint':'ok';L.j++;L.hint=0;}
+  else if(isNaN(v)){L.fb='Type a number first.';L.cls='no';}
+  else if(v===L.p[j-1]){L.fb=`✗ ${v} means selling the rod <b>uncut</b>. Check the cut options too: one is bigger.`;L.cls='no';}
+  else if(o.some(x=>x.q===v)){L.fb='✗ That is one option, but not the <b>biggest</b>. Compare all of them.';L.cls='no';}
+  else if(L.p.slice(0,j).includes(v)){L.fb='✗ You used only the price of the first piece. Add <b>r[rest]</b>: the leftover is sold too.';L.cls='no';}
+  else{L.fb='✗ Not quite. Try a 💡 hint.';L.cls='no';}}
+ mountLab(key,true);}
+function labWhy(key,b){const L=LABS[key];if(L.type==='k'){const i=+b.dataset.i,c=+b.dataset.c;L.why=[i,c];L.fb=`🔍 Why K[${i}][${c}] = ${L.K[i][c]}? ${kExplain(L,i,c)}`;}
+ else{const j=+b.dataset.j,o=rOpts(L,j);L.why=j;L.fb=`🔍 Why r[${j}] = ${L.r[j]}? max(${o.map(x=>x.q).join(', ')}) = ${L.r[j]}, using a first piece of ${L.s[j]}.`;}L.cls='hint';mountLab(key);}
+
+/* ---------- engine ---------- */
+let cur=0,step=1;const seen=new Set([0]);
+function renderSlide(){const s=slides[cur];
+ $('#slide').innerHTML=`<div class="head"><div class="kicker">Session 32 · slide ${cur+1} of ${slides.length} · <span class="time">⏱ ${s.time}</span></div><h1 class="slide-title">${s.title}</h1></div>
+ <div class="body"><div class="panel" id="stepsPanel"></div><div class="panel vis" id="visPanel"></div></div>`;
+ $('#dots').innerHTML=slides.map((x,i)=>`<button class="${i===cur?'on':seen.has(i)?'seen':''}" data-act="jump" data-t="${i}" title="${esc(x.title)}">${i+1}</button>`).join('');
+ renderStep(true);}
+function renderStep(full){const s=slides[cur],n=s.steps.length;
+ $('#stepsPanel').innerHTML=`<div class="stephead">Step ${step} of ${n}<div class="pips">${s.steps.map((_,i)=>`<i class="${i<step?'on':''}"></i>`).join('')}</div></div>
+ ${s.steps.slice(0,step).map(([t,k],i)=>`<div class="step ${i===step-1?'new':''} ${k?'key':''}"><span class="n">${i+1}</span><div>${t}</div></div>`).join('')}
+ <div class="more">${step<n?'Press <kbd>Space</kbd> for the next step':'✓ Slide complete. Press <kbd>Space</kbd> for the next slide'}</div>`;
+ if(full||!s.mount){$('#visPanel').innerHTML=s.vis(step);if(s.mount)s.mount();}
+ const last=step>=n&&cur===slides.length-1,nb=$('#nextButton');nb.disabled=last;nb.textContent=step<n?'Next step ▸':'Next slide →';nb.classList.toggle('slide',step>=n);
+ $('#prevButton').disabled=cur===0&&step===1;$('#pageCount').textContent=`Slide ${cur+1}/${slides.length} · step ${step}/${n}`;}
+function next(){const n=slides[cur].steps.length;if(step<n){step++;renderStep(false);}else if(cur<slides.length-1){cur++;step=1;seen.add(cur);renderSlide();}}
+function prev(){if(step>1){step--;renderStep(false);}else if(cur>0){cur--;step=slides[cur].steps.length;renderSlide();}}
+function jump(i){cur=i;step=1;seen.add(i);renderSlide();}
+function fitDeck(){const r=Math.min(innerWidth/1600,innerHeight/900),d=$('#deck');d.style.position='absolute';d.style.left='50%';d.style.top='50%';d.style.transform=`translate(-50%,-50%) scale(${r})`;}
+function closeNotes(){$('#notesOverlay').classList.remove('open');}
+function toggleNotes(){const o=$('#notesOverlay');if(o.classList.contains('open'))return closeNotes();$('#notesPosition').textContent=`Slide ${cur+1} · ${slides[cur].time}`;$('#notesContent').textContent=slides[cur].notes;o.classList.add('open');}
+let cs=null,ca=0,ct=null;const ctext=()=>{const t=Math.floor((ca+(cs?Date.now()-cs:0))/1000);return '⏱ '+String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');};
+function toggleClock(){const b=$('#timerBtn');if(cs){ca+=Date.now()-cs;cs=null;clearInterval(ct);b.classList.remove('running');}else{cs=Date.now();ct=setInterval(()=>b.textContent=ctext(),1000);b.classList.add('running');}b.textContent=ctext();}
+document.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act,key=b.dataset.key;
+ if(a==='next')return next();if(a==='prev')return prev();if(a==='jump')return jump(+b.dataset.t);
+ if(a==='timer')return toggleClock();if(a==='notes')return toggleNotes();if(a==='close')return closeNotes();
+ if(a==='full'){if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();return;}
+ if(a==='reveal'){const n=document.getElementById(b.dataset.id);if(n)n.hidden=!n.hidden;return;}
+ if(a==='bag'){const i=+b.dataset.i;bag.sel.has(i)?bag.sel.delete(i):bag.sel.add(i);const m=[...bag.sel].reduce((x,y)=>x|(1<<y),0);bag.tried.add(m);let w=0,v=0;bag.sel.forEach(x=>{w+=ITEMS_A[x].w;v+=ITEMS_A[x].v;});if(w<=5)bag.best=Math.max(bag.best,v);return mountBag();}
+ if(a==='bag-reset'){bag.sel.clear();return mountBag();}
+ if(a==='rodcut'){const g=+b.dataset.g;rod.cuts.has(g)?rod.cuts.delete(g):rod.cuts.add(g);rod.tried.add([...rod.cuts].reduce((x,y)=>x|(1<<y),0));rod.best=Math.max(rod.best,rodPieces().reduce((s,l)=>s+PRICE_A[l-1],0));return mountRod();}
+ if(a==='rod-reset'){rod.cuts.clear();return mountRod();}
+ if(a==='ptab'){pTab=b.dataset.t;return mountPractice();}
+ if(a==='check')return labCheck(key,false);if(a==='show')return labCheck(key,true);if(a==='hint')return labHint(key);if(a==='why')return labWhy(key,b);
+ if(a==='reset'){const L=LABS[key];L.type==='k'?kReset(L):rReset(L);return mountLab(key);}});
+document.addEventListener('keydown',ev=>{
+ if(ev.ctrlKey&&ev.shiftKey&&ev.key.toLowerCase()==='p'){ev.preventDefault();return toggleNotes();}
+ const ae=document.activeElement;
+ if(ae&&ae.classList.contains('ans')){if(ev.key==='Enter'){ev.preventDefault();return labCheck(ae.dataset.key,false);}if(ev.key==='Escape'){ae.blur();return;}if(ev.key!=='PageDown'&&ev.key!=='PageUp')return;}
+ if(ev.key==='Escape')return closeNotes();
+ if($('#notesOverlay').classList.contains('open'))return;
+ if(ev.key==='ArrowRight'||ev.key==='PageDown'||ev.key===' '){ev.preventDefault();return next();}
+ if(ev.key==='ArrowLeft'||ev.key==='PageUp'){ev.preventDefault();return prev();}
+ if(ev.key.toLowerCase()==='f'){ev.preventDefault();if(!document.fullscreenElement)$('#deck').requestFullscreen?.().then(fitDeck).catch(()=>{});else document.exitFullscreen?.();}});
+addEventListener('resize',fitDeck);document.addEventListener('fullscreenchange',fitDeck);fitDeck();renderSlide();
+</script>
+</body>
+</html>
