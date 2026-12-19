@@ -10,6 +10,24 @@ layout: null
   <meta name="theme-color" content="#0b2942">
   <title>CS332 — Design and Analysis of Algorithms | Course Material Portal</title>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=1">
+  <style>
+    .site-header .hero-grid{display:block;min-height:0;padding-block:34px 38px}
+    .au-campus{display:flex;gap:16px;align-items:center;color:white;text-decoration:none;width:fit-content;margin-bottom:26px}
+    .au-campus img{background:white;border-radius:10px;padding:6px;width:94px;height:74px;object-fit:contain}
+    .au-campus strong,.au-campus small{display:block}
+    .au-campus strong{font-size:1.24rem;letter-spacing:.04em}
+    .au-campus small{color:#d5e6f0;font-size:.9rem}
+    .cs-links{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
+    .cs-links a{font-weight:700;text-underline-offset:4px}
+    .cs-links .cs-launch{padding:12px 21px;border-radius:9px;background:#a3f0d7;color:#062e35;text-decoration:none}
+    .cs-links .cs-launch:hover{background:white}
+    .cs-person{display:flex;gap:22px;align-items:center;padding-block:28px;border-bottom:1px solid var(--line)}
+    .cs-person img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e6f2eb}
+    .cs-person h2{margin:0;font-size:1.4rem;color:var(--navy-900)}
+    .cs-person p{margin:4px 0 7px;max-width:94ch;color:var(--ink-700)}
+    .cs-person a{font-weight:700;color:var(--navy-700);text-underline-offset:3px}
+    @media(max-width:640px){.cs-person{align-items:start;gap:12px;flex-wrap:wrap}.cs-person img{width:76px;height:76px}.au-campus img{width:76px;height:62px}.site-header .hero-grid{padding-inline:10px}}
+  </style>
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -18,24 +36,24 @@ layout: null
     <div class="header-accent" aria-hidden="true"></div>
     <div class="container hero-grid">
       <div class="hero-copy">
+        <a class="au-campus" href="https://aack.au.edu.pk/">
+          <img src="https://aack.au.edu.pk/AU_Assets/HomeImages/aulogo.png" alt="Air University logo" width="94" height="74">
+          <span><strong>Air University</strong><small>Aerospace &amp; Aviation Campus, Kamra</small></span>
+        </a>
         <p class="eyebrow">Department of Computer Science · Faculty of Computing & Artificial Intelligence</p>
         <h1>CS332 — Design and Analysis of Algorithms</h1>
         <p class="hero-subtitle">Course Material Portal · Fall 2026</p>
-        <div class="instructor-block">
-          <strong>Dr. Zakir Khan</strong>
-          <span>Assistant Professor, Department of Computer Science</span>
-          <span>Air University Aerospace &amp; Aviation Campus, Kamra</span>
+        <div class="cs-links">
+          <a class="cs-launch" href="{{ '/visualizer/' | relative_url }}">Open Algorithm Visualizer →</a>
+          <a href="{{ '/visualizer/Guide.html' | relative_url }}">Teaching &amp; Study Guide</a>
         </div>
-      </div>
-      <div class="hero-mark" aria-hidden="true">
-        <div class="hero-mark-code">CS332</div>
-        <div class="hero-mark-label">Algorithms</div>
       </div>
     </div>
   </header>
 
   <nav class="site-nav" aria-label="Course sections">
     <div class="container nav-inner">
+      <a href="{{ '/visualizer/' | relative_url }}">Visualizer</a>
       <a href="#course-sheet">Course Sheet</a>
       <a href="#clos">CLOs</a>
       <a href="#assessment">Assessment</a>
@@ -45,6 +63,15 @@ layout: null
   </nav>
 
   <main id="main-content">
+    <section class="container cs-person" aria-labelledby="cs-instructor">
+      <img src="https://aack.au.edu.pk/pages/departments/Computer_Science/Department_Images/Dr.%20Zakir_Khan.jpeg" alt="Dr. Zakir Khan" width="110" height="110">
+      <div>
+        <span class="section-kicker">Course Instructor</span>
+        <h2 id="cs-instructor">Dr. Zakir Khan</h2>
+        <p>Dr. Zakir Khan teaches Design and Analysis of Algorithms at Air University’s Kamra campus, where he is an Assistant Professor in the Department of Computer Science. He holds a Ph.D. in Computer Science. His research explores how computer vision and machine learning can help clinicians interpret medical images and how explainable AI can support healthcare decisions.</p>
+        <a href="https://aack.au.edu.pk/pages/departments/Computer_Science/Zakir_Khan.aspx">University faculty profile ↗</a>
+      </div>
+    </section>
     <section id="course-sheet" class="section">
       <div class="container">
         <div class="section-heading">
