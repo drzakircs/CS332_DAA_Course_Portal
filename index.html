@@ -11,9 +11,29 @@ layout: null
   <title>CS332 — Design and Analysis of Algorithms | Course Material Portal</title>
   <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=1">
   <style>
-    .site-header .hero-grid{display:block;min-height:0;padding-block:34px 38px}
-    .au-campus{display:flex;gap:16px;align-items:center;color:white;text-decoration:none;width:fit-content;margin-bottom:26px}
-    .au-campus img{background:white;border-radius:10px;padding:6px;width:94px;height:74px;object-fit:contain}
+    .site-header{background:linear-gradient(115deg,#063672,#064b90 64%,#0966a7)}
+    .site-header .hero-grid{display:block;min-height:0;padding-block:clamp(20px,3vw,36px)}
+    .container{width:min(1240px,calc(100% - clamp(32px,7vw,96px)))}
+    .hero-copy h1{max-width:1060px;font-size:clamp(1.85rem,4.1vw,3.5rem);line-height:1.12;text-wrap:balance}
+    .hero-subtitle{margin:12px 0 22px}
+    .eyebrow{color:#c2efff;letter-spacing:.09em}
+    .site-header .header-accent{width:4px}
+    .nav-inner a{justify-content:center;text-align:center}
+    .cs-person>div,.content-split>*,.assessment-split>*,.viewer-toolbar>*,.panel,.weekly-heading>*{min-width:0}
+    .viewer-toolbar code{max-width:100%;overflow-wrap:anywhere;white-space:normal}
+    .section{padding-block:clamp(36px,5vw,72px)}
+    .material-action{min-height:36px}
+    .table-shell{overscroll-behavior-inline:contain}
+    @media(max-width:940px){
+      :root{--nav-height:90px}
+      .nav-inner{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible}
+      .nav-inner a{padding:5px 2px;min-height:45px;line-height:1.2;font-size:clamp(.76rem,2.5vw,.91rem)}
+      .nav-inner a:first-child{color:#064b90;background:#eaf3f8}
+      .material-action{min-height:42px}
+    }
+    @media(max-height:520px){.site-nav{position:static}html{scroll-padding-top:10px}}
+    .au-campus{display:flex;gap:16px;align-items:center;color:white;text-decoration:none;width:fit-content;max-width:100%;margin-bottom:20px}
+    .au-campus img{display:block;flex:none;width:clamp(80px,8vw,106px);height:auto;object-fit:contain;background:transparent;filter:brightness(0) invert(1)}
     .au-campus strong,.au-campus small{display:block}
     .au-campus strong{font-size:1.24rem;letter-spacing:.04em}
     .au-campus small{color:#d5e6f0;font-size:.9rem}
@@ -22,11 +42,32 @@ layout: null
     .cs-links .cs-launch{padding:12px 21px;border-radius:9px;background:#a3f0d7;color:#062e35;text-decoration:none}
     .cs-links .cs-launch:hover{background:white}
     .cs-person{display:flex;gap:22px;align-items:center;padding-block:28px;border-bottom:1px solid var(--line)}
-    .cs-person img{width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e6f2eb}
+    .cs-person img{flex:none;width:110px;height:110px;border-radius:50%;object-fit:cover;border:3px solid #e6f2eb}
     .cs-person h2{margin:0;font-size:1.4rem;color:var(--navy-900)}
     .cs-person p{margin:4px 0 7px;max-width:94ch;color:var(--ink-700)}
     .cs-person a{font-weight:700;color:var(--navy-700);text-underline-offset:3px}
-    @media(max-width:640px){.cs-person{align-items:start;gap:12px;flex-wrap:wrap}.cs-person img{width:76px;height:76px}.au-campus img{width:76px;height:62px}.site-header .hero-grid{padding-inline:10px}}
+    @media(max-width:640px){
+      .au-campus{gap:12px;margin-bottom:17px}
+      .au-campus img{width:clamp(68px,19vw,84px)}
+      .au-campus strong{font-size:1.09rem}
+      .au-campus small{display:block;font-size:.8rem;line-height:1.38}
+      .eyebrow{font-size:.7rem;line-height:1.5;letter-spacing:.065em}
+      .hero-subtitle{font-size:.94rem;margin:10px 0 16px}
+      .cs-links{display:grid;gap:6px;text-align:center}
+      .cs-links a{padding:10px 4px;font-size:.94rem}
+      .cs-links .cs-launch{padding:12px 6px}
+      .site-header .hero-grid{padding-bottom:13px}
+      .cs-person{display:grid;grid-template-columns:70px minmax(0,1fr);gap:0 14px;padding-block:22px}
+      .cs-person>div{display:contents}
+      .cs-person img{width:70px;height:70px;grid-area:1/1/3/2}
+      .cs-person .section-kicker{align-self:end;margin:0;font-size:.7rem}
+      .cs-person h2{align-self:start;font-size:1.19rem}
+      .cs-person p,.cs-person a{grid-column:1/-1;font-size:.94rem}
+      .cs-person p{margin:12px 0 8px}
+      .section-heading h2{font-size:1.55rem}
+      .table-shell{scrollbar-width:thin}
+    }
+    @media(max-width:365px){.nav-inner{grid-template-columns:repeat(2,minmax(0,1fr))}.site-nav{position:static}html{scroll-padding-top:10px}}
   </style>
 </head>
 <body>
