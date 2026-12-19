@@ -1,0 +1,1073 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>CS332 · Design and Analysis of Algorithms</title>
+<style>
+*{box-sizing:border-box}body{--bg:#f6f5f0;--panel:#fffef8;--ink:#212520;--muted:#515951;--line:#cecec4;--accent:#ba400c;--good:#007059;--mint:#cceddd;--wash:#ffdec8;margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Arial,sans-serif}
+main{max-width:1680px;padding:0 3.6vw 30px;margin:auto}header,.row,footer,.keys,.tools,.bar,.brand{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{padding:16px 0;border-bottom:1px solid var(--line)}.brand{gap:4px;font-size:18px}.brand i{width:6px;height:22px;border-radius:1px;background:var(--ink)}.brand i:nth-child(2){height:16px;background:#ff5919}.brand i:nth-child(3){height:10px}.brand b{margin:0 8px}.end{margin-left:auto}.label,summary,.tag{font:700 12px/1.45 'Courier New',monospace;text-transform:uppercase;letter-spacing:1px}.tag{color:var(--accent)}button,input,select,textarea{font:inherit;color:inherit}button,select{font:bold 14px Arial;background:linear-gradient(#fffef9,#e6e4db);border:1px solid #c6c4b9;border-radius:7px;padding:10px 13px;cursor:pointer;box-shadow:0 2px #bab8af,0 3px 4px #0001}button:enabled:hover{filter:brightness(.94)}button:enabled:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #e95517;outline-offset:2px}.dark,[aria-pressed=true]{background:#242823;color:#fff;border-color:#151613;box-shadow:0 2px #080908}.orange{background:linear-gradient(#ff803f,#ff601c);border-color:#f76522;box-shadow:0 3px #b74214,0 4px 6px #b7421422;min-width:100px}
+.intro{padding:22px 0 20px;align-items:end}.intro>div:first-child{flex:1;min-width:270px}h1,h2,p{margin:0}h1{font-size:clamp(34px,3.65vw,66px);line-height:1.06;letter-spacing:-.055em;margin:8px 0}h1:after{content:'.';color:#ff601c}p{color:#4e534c}#quest{font-size:17px}.layout{display:grid;grid-template-columns:minmax(0,2fr) minmax(335px,1fr);gap:3vw}.panel{background:linear-gradient(145deg,#f0efe9,#dedcd1);box-shadow:inset 0 2px #fff,0 4px #afada1,0 12px 24px #32290b17;border:1px solid #c4c1b5;border-radius:18px;overflow:hidden}.tools{padding:16px 20px 8px}.screw{background:linear-gradient(135deg,#cccac2 44%,#87877e 45% 54%,#e1e0d8 55%);height:13px;width:13px;border-radius:50%;box-shadow:inset 0 1px 3px #4446,0 1px white}.light:before{content:'';display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:#00a684;box-shadow:0 0 0 3px #00a68422}.tools .label{font-size:11px}#visual{background:radial-gradient(#75726438 .85px,transparent 1px) center/16px 16px;position:relative;height:clamp(265px,calc(100dvh - 500px),610px);margin:0 8px}#visual svg{height:100%;width:100%;display:block;overflow:visible}#metric{margin:10px 18px 14px;border-radius:8px;box-shadow:inset 0 3px 6px #0009;font:bold 16px/1.35 monospace;text-align:center;padding:13px;background:#242823;color:#b6f2d7;overflow-wrap:anywhere}.keys{border-top:1px solid #c6c5bb;box-shadow:inset 0 1px #fff9;padding:12px 18px 17px}.bar{width:100%}#slider{accent-color:#242722;width:100%;margin:0;cursor:pointer}.keys button{min-height:40px}footer{padding:21px 0}.side{min-width:0}.titleline{border-bottom:1px solid var(--line);padding-bottom:12px}.side h2{letter-spacing:-.04em;line-height:1.16;font-size:clamp(22px,1.9vw,32px);margin:16px 0 9px}.side p{min-height:70px}.code{margin:10px 0 18px;font:14px/1.48 monospace;overflow-wrap:anywhere}.code button{width:100%;font:inherit;text-align:left;border-radius:0;border:0;border-left:3px solid transparent;background:none;box-shadow:none;display:flex;white-space:pre-wrap;gap:11px;padding:5px 6px;cursor:default}.code i{color:#686c63;font-style:normal}.code button.on{color:#712805;background:var(--wash);border-color:#ff601c;font-weight:bold}.practice .code button{cursor:pointer;border-bottom:1px solid var(--line)}.practice .code button:hover{background:#fff}.guide{border-top:1px solid var(--line);padding-top:14px}.guide b,#feedback{color:var(--good)}#feedback{font-size:14px;margin:10px 0;font-weight:bold}.lower{display:grid;grid-template-columns:1fr 1fr 1fr;gap:3vw;border-top:1px solid var(--line);padding:22px 0}.lower p{margin:8px 0}.lower b{display:block;margin-top:9px}textarea,input[type=search]{width:100%;border-radius:8px;padding:12px;background:#fffef9;border:1px solid #c3c1b7}textarea{min-height:85px;margin:10px 0;resize:vertical}small{color:var(--muted)}dialog{color:inherit;border:1px solid #c3c2b9;border-radius:15px;background:var(--bg);padding:22px;max-width:min(94vw,680px);max-height:92dvh;width:100%}dialog::backdrop{background:#11161188;backdrop-filter:blur(3px)}dialog .top{position:sticky;top:-22px;z-index:2;padding:14px 0;background:var(--bg)}dialog p,dialog li{margin:12px 0}dialog h2{letter-spacing:-1px}#map{margin:0;height:100dvh;max-height:100dvh;width:420px;border-radius:0}#map details{border-bottom:1px solid var(--line);padding:10px 0}summary{cursor:pointer;padding:7px 0}#list button{display:flex;align-items:center;gap:10px;width:100%;border:0;box-shadow:none;text-align:left;background:none}#list button.active{background:var(--wash);color:#872d0b}#list button:hover{background:white}progress{width:100%;accent-color:var(--good);height:9px}a{color:var(--good)}#caption{display:none}.focus .layout{display:block}.focus .side,.focus .lower,.focus footer,.focus .intro{display:none}.focus #visual{height:calc(100dvh - 400px)}.focus #caption{display:block;font-size:22px;margin:14px 0}.focus .panel{margin-top:14px}.teacher .side p{font-size:18px}.teacher .guide{background:#e4eee5;padding:14px;border-radius:8px}.teacher .code{font-size:16px}#lab,#compare{max-width:97vw;width:1500px;height:96dvh;padding:12px}iframe{border:0;width:100%;height:calc(100% - 54px)}#pair{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:10px}#pair svg{width:100%}#pair section{background:#e9e8e0;padding:16px;border-radius:12px}#pair p{margin-top:10px}#pair h2{font-size:20px}#pair strong{display:block;font:15px monospace;color:var(--good);padding:12px 0}
+@media(min-width:1021px) and (max-height:800px){header{padding:10px 0}.intro{padding:12px 0}.intro h1{font-size:37px;margin:4px 0}.tools{padding:10px 16px 4px}#visual{height:clamp(245px,calc(100dvh - 420px),410px)}.keys{gap:7px;padding:10px 14px 14px}#metric{padding:9px;margin:6px 14px 10px}.side h2{font-size:23px}.code button{padding:3px 4px}}
+@media(max-width:1190px){.wide{display:none}.layout{gap:20px}.keys{gap:7px}button,select{padding:9px 10px}}
+@media(max-width:1020px){.layout,.lower,#pair{grid-template-columns:1fr}#visual{height:auto;aspect-ratio:640/370}.intro{padding:16px 0}.side p{min-height:auto}#caption{display:block;padding-top:18px}.intro .end{margin-left:0}main{padding:0 18px 20px}header{gap:7px}.side{border-top:1px solid var(--line);padding-top:16px}.focus #visual{aspect-ratio:auto;min-height:205px}}
+@media(max-width:650px){main{padding:0 10px 15px}header{padding:10px 0}.brand i,.screw,.optional{display:none}button,select{font-size:13px;padding:8px}.brand b{font-size:15px;margin:0}#quest{font-size:15px}h1{font-size:33px}.tools{padding:12px 9px 6px}.label,.tools .label{font-size:10px;letter-spacing:.4px}.keys{padding:10px;gap:6px}.orange{min-width:76px}#metric{font-size:13px;padding:10px;margin:7px}.panel{border-radius:12px}.focus #caption{font-size:17px}.keys button{min-height:34px}.intro>div:first-child{flex-basis:100%}.code{font-size:14px}#visual{margin:0 4px}#pair{padding:0}.row{gap:7px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+#gallery{max-width:min(96vw,1340px);width:100%}#cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(295px,100%),1fr));gap:16px;padding:4px}
+#cards button{overflow:hidden;box-shadow:0 3px #aaa89b;text-align:left;padding:15px;border-radius:12px;background:linear-gradient(145deg,#f4f3ec,#e4e2d9)}
+#cards svg{display:block;width:100%;margin:10px auto}#cards b{font-size:19px;letter-spacing:-.5px}#cards button:hover svg{transform:scale(1.035);transition:transform .3s}
+#inputBox input{border-radius:6px;border:1px solid #b8b8aa;background:white;padding:12px;width:100%;margin:8px 0}
+@media(max-height:520px) and (orientation:landscape){.focus header{padding:3px 0}.focus .panel{margin-top:4px}.focus #visual{height:calc(100dvh - 158px);min-height:150px}.focus .tools,.focus .keys .bar{display:none}.focus .keys{padding:5px 10px;gap:8px}.focus .keys button{min-height:25px;padding:5px 9px}.focus .keys input{width:25%}.focus #metric{margin:2px 10px;padding:4px;font-size:13px}.focus #caption{font-size:14px;padding:0;margin:8px 0}}
+</style>
+<main><header><div class=brand><i></i><i></i><i></i><b>CS332</b></div><button id=menu>☰ Modules</button><button id=atlas>Visual map</button><span class="label wide">Design and Analysis of Algorithms</span><span class="end label optional">Dr. Zakir Khan</span><select aria-label="Learning mode" id=role><option>Student</option><option>Instructor</option></select><button id=guide>Guide</button><button id=focusBtn>Focus</button><button id=full title="Full screen" aria-label="Full screen">⛶</button></header>
+<div class="row intro"><div><div class=tag id=crumb></div><h1 id=title></h1><p id=quest></p></div><div class="row end"><button id=custom hidden>Edit input</button><button id=hands hidden class=dark>Hands-on lab</button><select id=example aria-label="Select example"><option>Example A</option><option>Example B</option><option>Example C</option><option id=extra hidden>Custom</option></select><button id=pin>Pin step</button><button id=showPair hidden>Compare</button></div></div>
+<div class=layout><article><div class=panel><div class=tools><i class=screw></i><span class="label light" id=state></span><span class="end label" id=stageName></span><i class=screw></i></div><div id=visual></div><div id=metric></div>
+<div class=keys><div class=bar><span class=label id=step></span><span class="end label" id=position></span></div>
+<input id=slider type=range min=0 aria-label="Execution timeline"><button id=reset aria-label="Restart">↺</button><button id=back aria-label="Previous step">◀</button><button id=play class=orange>▶ Play</button><button id=next>Step →</button><button id=finish title="Show final result">End ⇥</button><select class=end id=speed aria-label="Playback speed"><option value=.5>0.5×</option><option value=1 selected>1×</option><option value=1.5>1.5×</option><option value=2>2×</option></select></div></div>
+<p id=caption></p><footer><button id=prev>← Previous lesson</button><button id=later class=end>Next lesson →</button></footer></article>
+<div class=side><div class="row titleline"><b class=label id=walk>Walkthrough</b><button class=end id=tryIt aria-pressed=false>Try it yourself</button></div><h2 id=heading></h2><p id=desc aria-live=polite></p><div id=feedback role=status></div><div class=label id=proc>Live procedure</div><div class=code id=code></div><div class=guide><b id=prompt></b> <span id=cue></span></div></div></div>
+<div class=lower><div><div class=label>Why it works</div><p id=insight></p></div><div><div class=label>Cost and assumptions</div><b>Time</b><p id=time></p><b>Space</b><p id=space></p></div><div><label class=label for=notes id=noteLabel>My notes</label><textarea id=notes placeholder="What changed? What stayed true?"></textarea><small id=saved></small></div></div></main>
+<dialog id=gallery><div class="row top"><h2>Explore the modules</h2><button class=end onclick="closeBox()">Close ×</button></div><p>Select a diagram to open the first lesson in its module. Use Modules to find individual lessons.</p><div id=cards></div></dialog>
+<dialog id=inputBox><div class=row><h2>Change the example</h2><button class=end onclick="closeBox()">Close ×</button></div><form id=inputForm><p id=tip></p><input id=userInput aria-label="Custom data" maxlength=45 required><div class=row><button class=orange>Run example</button><button id=shuffle type=button>Randomize</button></div><p id=warning role=alert></p></form></dialog>
+<dialog id=map><div class=top><div class=row><h2>Course map</h2><button class=end onclick="closeBox()">Close ×</button></div><p id=count></p><progress id=progress></progress><input type=search placeholder="Search lessons   Ctrl K" id=search aria-label="Search"></div><div id=list></div></dialog>
+<dialog id=help><div class=row><h2>Using the studio</h2><button class=end onclick="closeBox()">Close ×</button></div><p>CS332 · Dr. Zakir Khan · Air University, Kamra</p><div id=helpText></div>
+<p><b>Compare two moments.</b> Pin a step, move forward or switch examples, then choose Compare. Pinning again replaces your reference. A different lesson clears the pin.</p>
+<p><b>Controls.</b> Use ← and → to step, Space to play or pause, Ctrl K to search and Esc to close a panel. Focus enlarges the scene with a caption. On phones, rotate to landscape or pinch to zoom. Copy the address to share the current step on GitHub Pages.</p>
+<p><b>Reading the instruments.</b> Orange usually marks the current operation and green marks a confirmed item. Follow the labels for each diagram. The dark display reports live values. Complexity refers to the illustrated procedure, excluding playback storage.</p>
+<p>Finishing a trace marks that lesson as visited through its final step. Notes and progress stay in this browser when storage is available. The two modes share progress and keep separate notes.</p>
+<details><summary>Course objectives and sources</summary><p>Trace and prove algorithms, measure time and auxiliary space, solve recurrences, compare design strategies and select graph algorithms under their assumptions.</p><p><a target=_blank rel=noopener href="https://drzakircs.github.io/CS332_DAA_Course_Portal/">Course plan</a> · Cormen et al., Introduction to Algorithms, 4th edition. Original interactive diagrams inspired by <a target=_blank rel=noopener href="https://github.com/Aaryan1524/Visualize">Visualize</a> and <a target=_blank rel=noopener href="https://os-visualized.vercel.app/">OS Visualized</a>.</p></details></dialog>
+<dialog id=lab><div class=row><b>Insertion sort · Custom array lab</b><button class=end onclick="closeBox()">Return to lesson ×</button></div><iframe title="Insertion sort laboratory"></iframe></dialog>
+<dialog id=compare><div class=row><h2>Compare steps</h2><button class=end onclick="closeBox()">Close ×</button></div><div id=pair></div></dialog>
+<script>
+const defs="<defs>\n<linearGradient id=ceramic x2=\".16\" y2=\"1\"><stop stop-color=\"#fffffb\"/><stop offset=\"1\" stop-color=\"#dfddd2\"/></linearGradient>\n<linearGradient id=fire x2=\".25\" y2=\"1\"><stop stop-color=\"#ff914f\"/><stop offset=\"1\" stop-color=\"#ff5613\"/></linearGradient>\n<linearGradient id=rail x2=\"0\" y2=\"1\"><stop stop-color=\"#111412\"/><stop offset=\"1\" stop-color=\"#393b37\"/></linearGradient>\n<pattern id=dots width=16 height=16 patternUnits=userSpaceOnUse><circle cx=8 cy=8 r=.85 fill=\"#686861\" opacity=\".22\"/></pattern>\n<filter id=shadow x=\"-60%\" y=\"-50%\" width=\"220%\" height=\"230%\"><feDropShadow dx=0 dy=6 stdDeviation=4 flood-opacity=\".27\"/></filter>\n<marker id=arrow viewBox=\"0 0 10 10\" refX=9 refY=5 markerWidth=6 markerHeight=6 orient=auto-start-reverse><path d=\"M0 0L10 5L0 10Z\" fill=\"#df4c10\"/></marker></defs>",guides=[["Keep the winner of the prefix. One new reading costs one comparison.", "Cover the suffix. Ask which single index is enough to resume. Reveal a smaller reading and explain why the winner stays."], ["State what goes in, how to decide, and what must come out.", "Trace an even input and an odd one. Have the class justify why a third branch is unnecessary."], ["Start true, stay true, finish with the goal.", "Pause halfway. Ask which entries the sum includes and what quantity decreases on every pass."], ["Shrink on the way down. Combine on the way up.", "Freeze at zero. Ask why returning zero would destroy the entire product."], ["Separate input length from key position.", "Compare first and last hits at equal n. Ask which distribution gives the middle cost in expectation."], ["Double n and compare the changes, not just the heights.", "Track the exponential row through two sizes. Point out the chart scale before interpreting the gap."], ["Choose a ceiling and a threshold that works forever after it.", "Point to the crossing. Ask why checking one large input alone cannot prove the bound."], ["Trap the cost between two multiples for a tight bound.", "Use a linear function under a quadratic ceiling. Ask which lower bound could make the claim tight."], ["Add consecutive costs. Sum the inner count for each outer index.", "Trace one row at a time. Contrast a triangular region with a full square."], ["Expand until the base case. Substitute the proposed bound back in.", "Ask the class to predict the input after k halvings. Test the proposal at the base case too."], ["Multiply nodes by work per node before adding levels.", "Point to two sibling calls. Ask what stays constant as the calls double and their sizes halve."], ["Compare f(n) with n raised to log base b of a.", "Switch examples. Ask which cost dominates and check the regularity condition before applying case three."], ["Lift, shift strictly larger keys, fill the gap.", "Open the hands-on lab. Use equal keys and ask which original tile must come first."], ["Choose the smallest remaining value, then exchange it once.", "Use sorted input. Ask why comparisons continue even when no exchange is necessary."], ["Compare neighbors. After a pass, the largest remaining key is settled.", "Find the first pass without a swap and ask what it proves about all adjacent pairs."], ["Divide to singletons. Merge from the two exposed fronts.", "Freeze before a merge. Ask why a smaller value cannot be buried behind either front."], ["Partition first. Recurse only outside the fixed pivot.", "Compare the two partition sizes. Ask what repeated empty partitions do to recursion depth."], ["Randomize the pivot, then apply the same partition rule.", "Compare an ordered input with deterministic pivot selection. Distinguish an expected bound from a guarantee."], ["Count keys, accumulate endpoints, then place items in reverse input order.", "Discuss what happens when the key range is much larger than the input."], ["Distribute by range, sort locally, concatenate in bucket order.", "Point to the fullest bucket. Ask when the local sort becomes the main cost."], ["Work from the least significant digit. Preserve the order of ties.", "Freeze after the units pass. Ask what breaks if the tens pass scrambles equal digits."], ["Fix the input and counting rule before comparing methods.", "Compare sorted and reversed data. Ask which bars stay fixed and whether comparisons alone measure memory."], ["A heap orders parents against children. Siblings can appear in either order.", "Point from an array index to its children. Switch heap type and ask which item must be at the root."], ["Repair the last internal node first. Move toward the root.", "Ask why leaves need no work. Contrast many short repairs with the few long ones."], ["Insert by rising. Replace the removed root and repair downward.", "Pause after replacing the root. Ask which child must be chosen to restore the parent rule."], ["Send the maximum to the end, shrink the heap, repair the root.", "Mark the boundary between live heap and sorted suffix. Ask why a settled value cannot return."], ["Find the first imbalance. Straight paths need one turn, bent paths need two.", "Trace the insertion path and name its two directions. Verify the in-order sequence after rotating."], ["Join the two lightest nodes. Read bits from root to leaf.", "Trace a codeword in reverse discussion from its leaf, then decode from the root. Ask why stopping at a leaf is safe."], ["Choose the earliest finish that leaves the room available.", "Compare an early start with an early finish. Ask how replacing the first choice preserves future options."], ["Test a local choice against a complete solution.", "Find an amount where taking the largest coin leaves an expensive remainder. Ask what an optimal solver remembers."], ["Solve once and reuse. Memoization starts from demand, tabulation from base cases.", "Pause on a reused value and ask which recursive calls disappeared."], ["Each item is either skipped or taken once. Both options use the previous row.", "Point to the predecessor cells. Ask why referring to the same row could reuse an item."], ["Choose a first cut, then solve the remaining length.", "Reconstruct the pieces. Ask whether the whole rod can beat every split."], ["Try every final split and include the cost of joining its products.", "Write the outer dimensions of a subchain. Ask which inner dimension determines the join cost."], ["Match diagonally. Otherwise keep the better of top and left.", "Trace one tie. Ask why different subsequences can share the same optimal length."], ["Rows identify sources. Lists store only actual neighbors.", "Select a vertex. Read its list and matrix row aloud, checking direction and weight separately."], ["Queue newly discovered neighbors. Each layer adds one edge.", "Pause before removing the queue front. Ask which vertices share the same distance and why weights would change the problem."], ["Go deep before returning. Restart at unseen vertices to find components.", "Track the active path separately from all visited vertices. Contrast the next move with a queue."], ["Select the lightest edge crossing from the tree to an outside vertex.", "Draw the current cut. Ask why an even cheaper edge entirely outside the tree is ineligible."], ["Take edges by weight. Reject an edge if its ends are already connected.", "Freeze before a rejection. Ask the class to trace the existing path that would close the cycle."], ["Settle the smallest tentative distance. Relax its outgoing edges.", "Compare tentative and settled labels. Ask where the argument uses nonnegative weights."], ["Repeat relaxation. An extra reachable improvement signals a negative cycle.", "Switch to the cycle example. Explain why distances downstream of that cycle have no finite minimum."], ["Process vertices after their predecessors. Each outgoing edge needs one relaxation.", "Ask why a negative edge is safe in this order and why a cycle would defeat it."], ["Allow one more intermediate vertex. Compare the direct cost with the two-leg route.", "Choose one matrix cell. Trace its row to k and column from k before revealing the update."], ["Align, compare, then shift by one so overlaps survive.", "Stop after a full match. Ask which overlapping occurrence a longer jump could miss."], ["A hash match is a candidate. Verify the characters.", "Pause at a spurious hit. Ask why unequal strings can share one short numerical fingerprint."], ["Remember the longest suffix that is also a pattern prefix.", "Trace a mismatch. Ask how much of the previous match can still start another occurrence."], ["Fix the starting city, permute the rest, and include the return edge.", "Compare two tours before and after the home leg. Ask how fixing the start removes repeated rotations."], ["Choose the nearest unvisited city. Measure the final cost against the optimum.", "Pause before the last leg. Ask how a cheap early move can force an expensive return."], ["Transform an instance, preserve yes and no, then use the target solver.", "Draw the arrow from known problem to target. Ask which solver would let us solve the original problem."], ["Distinguish solving, verifying, and proving hardness.", "Give a tour and a budget. Contrast checking the tour with finding one and keep P versus NP open."]],labHTML="<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content=\"width=device-width,initial-scale=1\"><title>Insertion Sort \u00b7 CS332<\/title>\n<style>\n*{box-sizing:border-box}body{margin:0;color:#202421;background:#f6f5f0;font:16px/1.5 Arial,sans-serif;--orange:#ff5a19;--teal:#00755e;--line:#cecdc5}main{max-width:1550px;margin:auto;padding:2.4vw 3.8vw}header,.row,.transport,.stats,.modes,.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);padding-bottom:15px}.end{margin-left:auto}.micro,label,summary,.num{font: bold 12px/1.5 'Courier New',monospace;letter-spacing:1.2px;text-transform:uppercase}.brand{display:flex;align-items:center;gap:4px}.brand i{width:6px;height:21px;background:#212421;border-radius:1px}.brand i:nth-child(2){height:14px;background:var(--orange)}.brand i:nth-child(3){height:9px}.brand b{margin-left:8px}h1,h2,p{margin:0}h1{font-size:clamp(42px,4.25vw,76px);line-height:1.06;letter-spacing:-.065em;margin:12px 0}h1 span{color:var(--orange)}h2{font-size:27px;line-height:1.15;letter-spacing:-.04em;margin:14px 0 10px}p{color:#505450}button,select,input{font:inherit;color:inherit}button,select{cursor:pointer;background:linear-gradient(#fffefa,#e6e4db);border:1px solid #c5c3ba;border-radius:7px;padding:9px 14px;box-shadow:0 2px 0 #bcbab0,0 3px 5px #17191213;font-weight:600;font-size:14px}button:hover{filter:brightness(.96)}button:active{transform:translateY(2px);box-shadow:none}button:disabled{opacity:.45;cursor:default}button:focus-visible{outline:3px solid #e56428;outline-offset:3px}.intro{margin:25px 0 24px;align-items:end}.intro p{font-size:18px}.layout{display:grid;grid-template-columns:minmax(0,2.2fr) minmax(308px,1fr);gap:3vw}.panel{background:linear-gradient(145deg,#eeede6,#dedcd1);box-shadow:inset 0 2px 0 #fff,0 4px 0 #b4b2a7,0 12px 24px #32290b14;border:1px solid #c5c2b7;border-radius:19px;overflow:hidden}.paneltop{padding:19px 22px 0}.led:before{content:\"\";display:inline-block;width:9px;height:9px;border-radius:50%;background:#00a680;box-shadow:0 0 0 3px #0089601a;margin-right:9px}.screw{height:13px;width:13px;border-radius:50%;box-shadow:inset 0 1px 3px #5557,0 1px #fff;background:linear-gradient(135deg,#cecdc6 44%,#84847f 46% 53%,#e3e2da 55%)}#scene{width:100%;display:block;touch-action:manipulation}svg text{font-family:Arial,sans-serif;user-select:none}svg .mono{font:bold 14px monospace;letter-spacing:1px}.transport{padding:15px 20px 20px;border-top:1px solid #c8c6bd;box-shadow:inset 0 1px #ffffffb0}.transport button{min-height:42px}.orange{background:linear-gradient(#ff7439,#ff5515);box-shadow:0 3px #ad3911,0 5px 8px #e6561e33;border-color:#ed5213;color:#231908;min-width:105px}.dark,[aria-pressed=true]{background:#242724;color:white;box-shadow:0 2px #080b09;border-color:#101310}.scrub{width:100%;accent-color:#262924;margin:0;cursor:pointer}.bar{width:100%}.stats{justify-content:space-around;background:#252925;color:#f5f4ed;padding:13px 0;margin:0 20px 18px;border-radius:9px;box-shadow:inset 0 3px 6px #0008}.stats div{display:flex;flex-direction:column;text-align:center;gap:3px;flex:1}.stats div+div{border-left:1px solid #ffffff27}.stats b{font:24px monospace;color:#aff2d2}.stats .micro{color:#d0d5cb;font-size:11px}.stats div:first-child b{color:#ff9356}aside{padding:3px 0}aside p{min-height:80px}.tag{color:#b43b09}.titleline{padding-bottom:11px;border-bottom:1px solid var(--line)}.code{font:clamp(13px,1.06vw,17px)/1.7 monospace;margin:11px 0 19px}.code div{padding:4px 6px;white-space:pre;border-left:3px solid transparent}.code i{font-style:normal;color:#777a74;margin-right:13px}.code .on{background:#ffdfc9;border-color:var(--orange);color:#742705;font-weight:bold}.tip{border-top:1px solid var(--line);padding:15px 0 0;font-size:15px}.tip b{color:var(--teal)}.modes{gap:6px}.modes button{font-size:13px;padding:8px 10px}.lower{margin:30px 0 0;display:grid;grid-template-columns:1fr 1fr;gap:3vw}.lower>div{border-top:1px solid #b8b8ac;padding:18px 0}.lower p{font-size:15px;margin:8px 0}input[type=text]{padding:10px;width:245px;max-width:100%;border:1px solid #bab9b2;background:#fffef9;border-radius:6px;font:16px monospace}#feedback{color:#943407;min-height:24px;font-weight:bold;font-size:14px}#practice{margin:8px 0}#practice button{margin:3px;font:14px monospace}details{border-top:1px solid var(--line);padding:16px 0}summary{cursor:pointer}a{color:var(--teal)}.compare{display:grid;grid-template-columns:95px 1fr 50px;gap:10px;align-items:center;font-size:14px;margin:10px 0}.compare i{height:9px;background:#deddd5;border-radius:2px}.compare em{display:block;height:100%;background:#137a67;border-radius:2px}.compare:first-of-type em{background:var(--orange)}footer{font-size:14px;color:#555}#subtitle{display:none}body.big .layout{display:block;max-width:1100px;margin:auto}body.big aside,body.big .lower,body.big footer,body.big .intro{display:none}body.big #subtitle{display:block;margin:16px;font-size:18px}body.big #scene{max-height:49vh}body.big main{padding:12px}body.big header{margin-bottom:10px}\n@media(max-width:1010px){.layout,.lower{grid-template-columns:1fr}main{max-width:820px}.intro .end{margin-left:0}aside{margin-top:18px}aside p{min-height:0}.code{font-size:15px}#subtitle{display:block;margin:18px 0 0}.wide{display:none}}\n@media(max-width:580px){main{padding:14px}.intro{margin:14px 0}.intro p{font-size:15px}.micro{font-size:10px}.transport{gap:7px;padding:10px}.transport button,.transport select{font-size:13px;min-width:0;padding:8px 10px}.stats{margin:0 8px 10px;gap:0}.stats .micro{font-size:9px;letter-spacing:0}.stats b{font-size:18px}.paneltop{padding:12px 10px 0}.modes button{font-size:12px;padding:7px}.modes{gap:5px}header{gap:7px}.code{font-size:13px}h1{font-size:42px}.screw{display:none}.bar{gap:4px}.panel{border-radius:12px}}\n@media(min-width:1011px){main{padding-top:16px}.intro{margin:16px 0}h1{margin:6px 0}#scene{max-height:calc(100dvh - 505px);min-height:240px}.transport{padding:10px 18px 16px;gap:9px}.stats{margin-bottom:12px;padding:10px 0}.paneltop{padding-top:14px}}\n@media(min-width:1011px) and (max-height:790px){.intro{margin:10px 0}h1{font-size:40px}.intro p{font-size:16px}header{padding-bottom:8px}.transport{gap:6px}.stats{padding:6px 0;margin-bottom:9px}#scene{max-height:calc(100dvh - 435px)}.code div{padding:2px 4px}aside p{min-height:60px}h2{font-size:23px}.code{margin:6px 0 10px}.paneltop{padding-top:10px}}\n<\/style>\n<main><header><div class=brand><i><\/i><i><\/i><i><\/i><b>CS332<\/b><\/div><span class=\"micro wide\">Design and Analysis of Algorithms<\/span><span class=\"end micro\">Dr. Zakir Khan<\/span><button id=expand>Focus \u2922<\/button><\/header>\n<div class=\"row intro\"><div><div class=\"micro tag\">04\u3000 /\u3000 Elementary sorting<\/div><h1>Insertion sort<span>.<\/span><\/h1><p>Lift one key. Slide larger values right. Find its place.<\/p><\/div><div class=\"modes end\" id=presets><button>Mixed<\/button><button>Sorted<\/button><button>Reverse<\/button><button>Duplicates<\/button><\/div><\/div>\n<div class=layout><div><section class=panel>\n<div class=\"row paneltop\"><i class=screw><\/i><span class=\"micro led\" id=phase><\/span><span class=\"end micro\" id=pass><\/span><i class=screw><\/i><\/div>\n<svg id=scene viewBox=\"0 0 860 366\" role=img aria-label=\"Array with lifted key, open slot and sorted prefix\">\n<defs>\n<linearGradient id=ceramic x2=\".16\" y2=\"1\"><stop stop-color=\"#fffffb\"/><stop offset=\"1\" stop-color=\"#dfddd2\"/><\/linearGradient>\n<linearGradient id=fire x2=\".25\" y2=\"1\"><stop stop-color=\"#ff914f\"/><stop offset=\"1\" stop-color=\"#ff5613\"/><\/linearGradient>\n<linearGradient id=rail x2=\"0\" y2=\"1\"><stop stop-color=\"#111412\"/><stop offset=\"1\" stop-color=\"#393b37\"/><\/linearGradient>\n<pattern id=dots width=16 height=16 patternUnits=userSpaceOnUse><circle cx=8 cy=8 r=.85 fill=\"#686861\" opacity=\".22\"/><\/pattern>\n<filter id=shadow x=\"-60%\" y=\"-50%\" width=\"220%\" height=\"230%\"><feDropShadow dx=0 dy=6 stdDeviation=4 flood-opacity=\".27\"/><\/filter>\n<marker id=arrow viewBox=\"0 0 10 10\" refX=9 refY=5 markerWidth=6 markerHeight=6 orient=auto-start-reverse><path d=\"M0 0L10 5L0 10Z\" fill=\"#df4c10\"/><\/marker><\/defs>\n<rect x=10 y=5 width=840 height=350 fill=\"url(#dots)\"/>\n<g id=board><\/g><g id=wires><\/g><g id=tiles><\/g><\/svg>\n<div class=stats><div><span class=micro>Key<\/span><b id=key><\/b><\/div><div><span class=micro>Comparisons<\/span><b id=checks><\/b><\/div><div><span class=micro>Shifts<\/span><b id=shifts><\/b><\/div><div><span class=micro>Sorted<\/span><b id=sorted><\/b><\/div><\/div>\n<div class=transport><div class=bar><span class=micro id=step><\/span><span class=\"micro end\" id=status><\/span><\/div><input id=scrub type=range min=0 class=scrub aria-label=\"Execution step\"><button id=reset title=\"Restart\">\u21ba<\/button><button id=prev aria-label=\"Previous operation\">\u25c0<\/button><button id=play class=orange>\u25b6 Play<\/button><button id=next>Step \u2192<\/button><button id=skip title=\"Complete this pass\">Pass \u21e5<\/button><select class=end id=speed aria-label=\"Speed\"><option value=.5>0.5\u00d7<\/option><option value=1 selected>1\u00d7<\/option><option value=1.5>1.5\u00d7<\/option><option value=2>2\u00d7<\/option><\/select><\/div><\/section><p id=subtitle><\/p><\/div>\n<aside><div class=\"row titleline\"><b class=micro>Guided walkthrough<\/b><button class=end id=tryIt aria-pressed=false>Try it yourself<\/button><\/div><div aria-live=polite><h2 id=action><\/h2><p id=explain><\/p><\/div><div id=practice hidden><\/div><div id=feedback><\/div>\n<div class=micro>Live pseudocode<\/div><div class=code id=code><\/div><div class=tip><b id=noteTitle><\/b> <span id=note><\/span><\/div><\/aside><\/div>\n<div class=lower><div><label for=values>Experiment with your own array<\/label><p>Enter 3\u20138 integers from 0 to 99. Letters distinguish equal keys.<\/p><form class=row id=custom><input type=text id=values aria-label=\"Custom array\"><button class=dark>Load array<\/button><button type=button id=random>Shuffle<\/button><\/form><p id=error role=alert><\/p><\/div>\n<div><b class=micro>Shift cost\u3000 /\u3000 complete run<\/b><div id=chart><\/div><p id=cost><\/p><\/div><\/div>\n<footer><details><summary>Correctness\u3000 /\u3000 Why the sorted prefix grows<\/summary><p>A single value is sorted. Before pass i, positions 0 to i \u2212 1 hold the original first i values in order. Save the next key and move only larger values one position right. Filling the opening restores every value and extends the ordered prefix by one. After n \u2212 1 passes it covers the whole array. Equal values stay in their original order because the test is strictly greater.<\/p><\/details>\n<details><summary>Analysis\u3000 /\u3000 Time, space and counting rules<\/summary><p>Each pass costs constant overhead plus the number of shifts. Each shift removes one inversion, a pair out of order. For I inversions the total time is \u0398(n + I). Sorted input requires n \u2212 1 key comparisons and zero shifts. Reverse distinct input needs n(n \u2212 1)/2 of each. A uniform random permutation of distinct keys averages n(n \u2212 1)/4 shifts. Best time \u0398(n), expected and worst time \u0398(n\u00b2) under these assumptions. The algorithm uses \u0398(1) extra space. This player stores snapshots for replay.<\/p><p>The counters exclude index tests and final key writes. The empty slot marks a logical opening. In memory it can still hold an obsolete value until overwritten.<\/p><\/details>\n<details><summary>Sources and design<\/summary>CS332 \u00b7 <a href=\"https://drzakircs.github.io/CS332_DAA_Course_Portal/\">Course portal<\/a> \u00b7 Cormen et al., Introduction to Algorithms, 4th ed., \u00a72.1\u20132.2. Original SVG and JavaScript inspired by the tactile algorithm scenes in <a href=\"https://github.com/Aaryan1524/Visualize\">Visualize<\/a>. Keyboard controls use Space and the left and right arrows outside input fields.<\/details><\/footer><\/main>\n<script>\nconst $=id=>document.getElementById(id),set=(id,x)=>$(id).textContent=x\nconst presets=[[8,3,6,2,7,4,5],[2,3,4,5,6,7,8],[8,7,6,5,4,3,2],[5,3,5,2,3,5,2]]\nlet A,N,F,k,timer,manual=false,anim=[],last\nconst x=i=>430+(i-(N-1)/2)*100\nfunction model(a){\nlet row=a.map((_,i)=>i),steps=[],c=0,s=0\nfor(let i=1;i<a.length;i++){\nlet key=row[i],j=i-1;row[i]=null\nfunction frame(line,title,body){steps.push({i,key,j,line,title,body,c,s,row:row.slice(),hole:row.indexOf(null)})}\nframe(1,'Lift '+a[key]+' out of the row.',(i===1?'The first tile is already sorted. ':'The first '+i+' values are in order. ')+'Keep '+a[key]+' in a separate register. Its old slot is open. Look one position left.')\nwhile(j>=0){\nlet y=a[row[j]],b=a[key];c++\nframe(2,y+' > '+b+' ? '+(y>b?'Yes.':'No.'),y>b?y+' belongs after '+b+'. Move it one slot right to make room.':y===b?'These keys tie. Stop here so the earlier equal key stays first.':'The left neighbor is smaller. All earlier keys are at most '+y+', so the search can stop.')\nif(y<=b)break\nrow[j+1]=row[j];row[j]=null;j--;s++\nframe(3,'Slide '+y+' to the right.',j<0?'The opening reached index 0. There is no left neighbor to compare.':'The gap moves left. Keep '+b+' in the register and inspect the next neighbor, '+a[row[j]]+'.')\n}\nrow[j+1]=key\nframe(4,i===a.length-1?'The array is sorted.':'Place '+a[key]+' at index '+(j+1)+'.',i===a.length-1?'All '+a.length+' values are in order. This run took '+c+' key comparisons and '+s+' shifts. Try another arrangement to see how the work changes.':'The sorted prefix now contains '+(i+1)+' values. The remaining tiles have not moved.')\n}return steps}\nfunction text(x,y,t,color='#33372f',size=15){return '<text x=\"'+x+'\" y=\"'+y+'\" text-anchor=\"middle\" font-size=\"'+size+'\" font-weight=\"bold\" fill=\"'+color+'\">'+t+'<\/text>'}\nfunction load(a,p=-1){\npause();A=a;N=a.length;F=model(a);k=0;last=null\n$('values').value=a.join(', ');set('error','');$('scrub').max=F.length-1\nArray.from($('presets').children).forEach((b,i)=>b.setAttribute('aria-pressed',p===i))\nlet h='<rect x=\"'+(x(0)-58)+'\" y=\"183\" width=\"'+(N*100+16)+'\" height=\"120\" rx=\"16\" fill=\"#fff9\"/><rect x=\"'+(x(0)-58)+'\" y=\"180\" width=\"'+(N*100+16)+'\" height=\"120\" rx=\"16\" fill=\"url(#rail)\"/>'\n$('tiles').innerHTML=a.map((v,i)=>{\nh+='<rect x=\"'+(x(i)-44)+'\" y=\"192\" width=\"88\" height=\"96\" rx=\"10\" fill=\"#111412\" stroke=\"#484c46\"/>'+text(x(i),324,i,'#5e605a',16)\nlet b=a.filter(n=>n===v).length>1?String.fromCharCode(97+a.slice(0,i).filter(n=>n===v).length):''\nreturn '<g id=\"tile'+i+'\"><rect class=\"base\" x=\"-42\" y=\"-42\" width=\"84\" height=\"89\" rx=\"10\" filter=\"url(#shadow)\"/><rect class=\"top\" x=\"-42\" y=\"-44\" width=\"84\" height=\"84\" rx=\"10\" stroke=\"#fff9\"/><rect class=\"mark\" x=\"-13\" y=\"25\" width=\"26\" height=\"5\" rx=\"2\"/>'+text(0,9,v,'#242521',38)+text(29,-22,b,'#292b28',14)+'<\/g>'\n}).join('')\n$('board').innerHTML=h\nlet max=N*(N-1)/2\n$('chart').innerHTML=[['Your input',F.at(-1).s],['Sorted',0],['Reverse \u00b9',max]].map(([l,n])=>'<div class=\"compare\">'+l+'<i><em style=\"width:'+100*n/max+'%\"><\/em><\/i><b>'+n+'<\/b><\/div>').join('')\nset('cost','\u00b9 Distinct keys, same length. Each shift fixes one out-of-order pair. Extra storage stays constant.')\nrender(false)}\nfunction render(motion=true){\nlet f=F[k],{row,i,key,line,hole,j}=f,held=hole>=0,end=k===F.length-1,sorted=i+(!held?1:0),target=held?row.slice(0,i+1).filter(t=>t!==null&&A[t]<=A[key]).length:-1\nmotion=motion&&!matchMedia('(prefers-reduced-motion:reduce)').matches\nlet hx=x(hole),w=''\nif(held){\nw+=text(hx,24,'KEY','#a43b0b',15)+'<rect x=\"'+(hx-40)+'\" y=\"196\" width=\"80\" height=\"87\" rx=\"8\" fill=\"#ff661719\" stroke=\"#ff793b\" stroke-width=\"2\" stroke-dasharray=\"6 5\"/>'\nw+=text(hx,246,'GAP','#ff995e',15)\nif(j>=0&&line!==3){\nlet z=x(j)\nw+='<path d=\"M'+(hx-45)+' 78 Q '+z+' 78 '+z+' 183\" stroke=\"#d44a12\" stroke-width=\"3\" fill=\"none\" marker-end=\"url(#arrow)\"/>'\nlet mid=hx>430?hx-210:hx+160\nw+=text(mid,85,A[row[j]]+' > '+A[key]+' ?','#252724',27)\n}else w+='<path d=\"M'+hx+' 134 V176\" stroke=\"#dd4b10\" stroke-width=\"3\" marker-end=\"url(#arrow)\"/>'\n}else w+=text(430,96,end?'All tiles in order':'Pass '+i+' complete','#00755e',29)\nfor(let z=0;z<=i;z++)if(row[z]!==null)w+='<rect x=\"'+(x(z)-42)+'\" y=\"336\" rx=\"2\" width=\"84\" height=\"5\" fill=\"#008568\"/>'\nw+=text(430,361,held?'Green marks  \u2022  ordered values around the gap':'Sorted prefix  \u2022  '+sorted+' tiles','#006b55',15)\n$('wires').innerHTML=w\nlet current=[]\nfor(let id=0;id<N;id++){\nlet tile=$('tile'+id),pos=row.indexOf(id),up=pos<0,xx=up?hx:x(pos),yy=up?82:240,active=up||(!held&&key===id),mark=pos>=0&&pos<=i,look=pos===j&&held&&j>=0&&line===2\ntile.querySelector('.top').setAttribute('fill',active?'url(#fire)':'url(#ceramic)')\ntile.querySelector('.top').setAttribute('stroke',look?'#ff671e':'#ffffffaa')\ntile.querySelector('.top').setAttribute('stroke-width',look?5:1)\ntile.querySelector('.mark').setAttribute('fill',active?'#983608':mark?'#008568':'#c3c0b5')\ntile.querySelector('.base').setAttribute('fill',active?'#bc410a':'#a29e93')\ntile.getAnimations().forEach(a=>a.cancel())\nlet tr=(x,y)=>'translate('+x+'px,'+y+'px)'\ntile.style.transform=tr(xx,yy)\nif(!last&&up&&!matchMedia('(prefers-reduced-motion:reduce)').matches)tile.animate([{transform:tr(xx,240)},{transform:tr(xx,82)}],{duration:750,easing:'cubic-bezier(.3,0,.2,1)'});if(motion&&last){let [ox,oy]=last[id];if(ox!==xx||oy!==yy)tile.animate([{transform:tr(ox,oy)},{transform:tr((ox+xx)/2,(oy+yy)/2-(ox===xx?0:13))},{transform:tr(xx,yy)}],{duration:510,easing:'cubic-bezier(.26,.02,.17,1)'})}\ncurrent.push([xx,yy])\n}\nlast=current\n$('tiles').append($('tile'+key))\nset('key',held?A[key]:'\u2014');set('checks',f.c);set('shifts',f.s);set('sorted',sorted+' / '+N)\nset('phase',['','Lift','Compare','Shift','Insert'][line]);set('pass','Pass '+i+' / '+(N-1));set('step','Step '+(k+1)+' / '+F.length)\nset('action',f.title);set('explain',f.body);set('subtitle',f.title+' '+f.body)\n$('scrub').value=k;$('prev').disabled=!k;$('next').disabled=$('skip').disabled=end\n$('code').innerHTML=['for i = 1 to n \u2212 1','  key = A[i];  j = i \u2212 1','  while j \u2265 0 and A[j] > key','    A[j+1] = A[j];  j = j \u2212 1','  A[j+1] = key'].map((t,l)=>'<div class=\"'+(l===line?'on':'')+'\"><i>'+(l+1)+'<\/i>'+t+'<\/div>').join('')\nset('noteTitle',line===2?'Stability.':'Loop invariant.');set('note',line===2?'Only a strictly larger value moves right. Equal keys keep their original order.':'At the start of pass i, the first i elements are sorted. Inserting one key extends that guarantee by one.')\n$('practice').hidden=!manual||!held;set('feedback','')\nif(manual&&held){\n$('practice').innerHTML='<b>Where should '+A[key]+' land?<\/b><br>'+Array.from({length:i+1},(_,n)=>'<button data-index=\"'+n+'\">'+n+'<\/button>').join('')\n$('practice').onclick=e=>{let b=e.target.closest('button');if(!b)return;let z=+b.dataset.index;if(z!==target){set('feedback',z<target?'Try farther right. Keep smaller and equal keys before this one.':'Try farther left. Larger keys must follow this one.')}else{set('feedback','Correct. Watch the key travel to index '+z+'.');run(true)}}\n}\nbuttons()\n}\nfunction buttons(){set('play',timer?'\u2161 Pause':k===F.length-1?'\u21bb Replay':'\u25b6 Play');set('status',timer?'Running':k===F.length-1?'Complete':'Paused')}\nfunction pause(){clearTimeout(timer);timer=null}\nfunction move(n){pause();let old=k;k=Math.min(F.length-1,Math.max(0,n));render(Math.abs(old-k)<=1)}\nfunction run(one=false){\nif(timer){pause();buttons();return}\nif(k===F.length-1)move(0)\nfunction tick(){k++;if(k===F.length-1||one&&F[k].line===4)pause();else timer=setTimeout(tick,(one?1350:2900)/+$('speed').value);render()}\ntimer=setTimeout(tick,(one?1000:2100)/+$('speed').value);buttons()\n}\n$('play').onclick=()=>run();$('next').onclick=()=>move(k+1);$('prev').onclick=()=>move(k-1);$('reset').onclick=()=>move(0)\n$('skip').onclick=()=>move(F.findIndex((f,n)=>n>k&&f.line===4))\n$('scrub').oninput=e=>move(+e.target.value)\n$('tryIt').onclick=()=>{manual=!manual;$('tryIt').setAttribute('aria-pressed',manual);if(manual&&F[k].line===4)move((k+1)%F.length);else move(k)}\n$('expand').onclick=()=>set('expand',document.body.classList.toggle('big')?'Exit focus':'Focus \u2922')\nArray.from($('presets').children).forEach((b,i)=>b.onclick=()=>load(presets[i],i))\n$('custom').onsubmit=e=>{e.preventDefault();let a=$('values').value.trim().split(/[,\\s]+/);if(a.length<3||a.length>8||a.some(n=>!/^\\d{1,2}$/.test(n)))return set('error','Use 3\u20138 whole numbers between 0 and 99.');load(a.map(Number))}\n$('random').onclick=()=>{let a=A.slice();for(let i=a.length-1;i;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}load(a)}\ndocument.onkeydown=e=>{if(['INPUT','SELECT'].includes(e.target.tagName))return;if(e.key==='ArrowRight')move(k+1);if(e.key==='ArrowLeft')move(k-1);if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();run()}}\nload(presets[0],0)\n<\/script><\/html>\n";
+;
+const $=id=>document.getElementById(id), lessons=[],esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+function add(m,t,q,i,time,space,code,run){lessons.push({m,t,q,i,time,space,code,run})}
+function txt(x,y,t,s=16,c='var(--ink)'){return '<text x="'+x+'" y="'+y+'" font-size="'+s+'" text-anchor="middle" dominant-baseline="middle" font-weight="600" fill="'+c+'">'+esc(t)+'</text>'}
+function box(x,y,w,h,t,k=''){
+const c=k==='hot'?'#c1440a':k==='ok'?'#007054':'#9c9d93',r=Math.min(7,h/4)
+return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+(k==='ok'?'#c6ecdc':k==='hot'?'url(#fire)':'url(#ceramic)')+'" stroke="'+c+'" stroke-width="'+(k?2:1)+'" style="filter:drop-shadow(0 2px 0 '+c+')"/>'+txt(x+w/2,y+h/2+1,t,Math.min(17,h*.6,w*1.44/Math.max(1,String(t).length)),k==='ok'?'#00543f':'#212420')}
+function edge(x,y,u,v,k=''){return '<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="var(--'+(k=='hot'?'accent':k=='ok'?'good':'muted')+')" stroke-width="'+(k?3:1.7)+'"/>'}
+
+;
+;(()=>{
+const M='Algorithm foundations',data=[[6,3,8,4,9,2,5],[9,8,7,6,5,4,3],[2,3,4,5,6,7,8]]
+function track(x,y,w,h){return '<rect x="'+x+'" y="'+(y+2)+'" width="'+w+'" height="'+h+'" rx="13" fill="#fffefa"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="13" fill="url(#rail)"/>'}
+function pulse(x,y,xx,yy){return '<circle cx="'+xx+'" cy="'+yy+'" r="5" fill="#fa6c28"><animate attributeName="cx" from="'+x+'" to="'+xx+'" dur=".65s" fill="freeze"/><animate attributeName="cy" from="'+y+'" to="'+yy+'" dur=".65s" fill="freeze"/></circle>'}
+function bars(a,j,k){
+let maxMode=k>=0
+let svg=track(33,60,554,239)
+for(let x=0;x<=10;x+=2)svg+='<path d="M43 '+(282-21*x)+'h534" stroke="#ffffff24"/>'+txt(607,282-21*x,x,12,'var(--muted)')
+if(maxMode)svg+='<path d="M43 '+(282-21*a[k])+'h534" stroke="#47deb9" stroke-dasharray="5 5" stroke-width="2"/>'
+return svg+a.map((x,i)=>{
+let y=282-x*21,c=i===j?'url(#fire)':i===k?'#6be0bc':'url(#ceramic)',ix=80+77*i;
+return '<rect x="'+(ix-28)+'" y="'+y+'" width="56" height="'+(21*x)+'" rx="7" fill="'+c+'"/>'+txt(ix,y+20,x,20,'#1e211e')+txt(ix,315,i,15,'var(--muted)')+(i===j?'<path d="M'+(ix-7)+' '+(y-15)+'h14l-7 11Z" fill="#ff803a"><animateTransform attributeName="transform" type="translate" values="0 -7;0 0;0 -2;0 0" dur=".6s"/></path>':'')
+}).join('')+txt(310,350,maxMode?'Orange pointer  •  scan index       Mint line  •  current maximum':'Orange pointer  •  current test      Numbers below  •  indices',14,'var(--muted)')}
+add(M,'Finding the maximum','A sensor sends seven readings. Can you identify the peak in a single pass?','The largest reading must survive every comparison. Each other reading must lose at least once, so n − 1 comparisons are necessary.','Θ(n) · n − 1 comparisons','Θ(1) auxiliary',['best ← 0','for i ← 1 to n − 1','  if A[i] > A[best]','    best ← i','return A[best]'],(e,v)=>{
+let a=data[v],b=0
+function frame(l,i,h,d){e(l,h,d,txt(173,26,'Peak  '+a[b]+'   •   index '+b,19,'var(--good)')+txt(454,26,l===2?a[i]+' > '+a[b]+' ?':l===4?'Return '+a[b]:l===0?'Initialize':'New maximum',19,'var(--accent)')+bars(a,i,b),'Comparisons  '+Math.max(0,i<0?6:i)+' / 6')}
+frame(0,0,'Start with a candidate','The input is a nonempty list of numbers. The output must be an actual reading at least as large as every other one. Keep its index in best.')
+for(let i=1;i<a.length;i++){frame(2,i,'Compare '+a[i]+' with '+a[b],a[i]>a[b]?'The new reading is larger. Replace the candidate next.':'The candidate still dominates every reading seen so far.');if(a[i]>a[b]){b=i;frame(3,i,'Update the peak','Store index '+i+'. Earlier readings need no further inspection.')}}
+frame(4,-1,'Peak located at index '+b,'Return '+a[b]+'. The scan has a finite number of precise operations. Only two indices were needed, independent of input length.')
+})
+add(M,'Contracts & control flow','Decide whether a positive integer is even. Trace the branch that proves your answer.','A precondition restricts valid inputs. A postcondition specifies what the result guarantees. Each branch must establish it.','Θ(1) for a machine word','Θ(1)',['require n > 0 and integral','r ← n mod 2','if r = 0: return even','else: return odd'],(e,v)=>{
+let n=[14,17,22][v],r=n%2
+for(let j of [0,1,2+r])e(j,['Define the problem','Test the remainder','Return even','Return odd'][j],['Begin with a valid integer. Specify the output before designing the procedure.','Division by two leaves either 0 or 1. The decision selects exactly one path.',n+' = 2 × '+(n/2)+'. A zero remainder establishes divisibility.',n+' = 2 × '+Math.floor(n/2)+' + 1. The remainder rules out divisibility.'][j],edge(320,86,320,131,j>=1?'ok':'')+edge(305,191,160,278,j===2?'hot':'')+edge(335,191,480,278,j===3?'hot':'')+(j===1?pulse(320,86,320,131):j>1?pulse(r?335:305,191,r?480:160,278):'')+box(225,32,190,54,'Input   '+n,j===0?'hot':'ok')+box(205,131,230,60,'n mod 2 = 0 ?',j===1?'hot':'')+txt(180,224,'YES',15,j===2?'var(--accent)':'var(--muted)')+txt(460,224,'NO',15,j===3?'var(--accent)':'var(--muted)')+box(70,278,180,56,'Even',j===2?'ok':'')+box(390,278,180,56,'Odd',j===3?'ok':''),'Remainder  '+(j?r:'?'))
+})
+add(M,'Loop invariants','Prove that a running total is correct after every iteration.','Initialization proves the claim before the loop. Maintenance extends it by one item. Termination turns the claim into the required answer.','Θ(n)','Θ(1)',['s ← 0','for each x in A','  s ← s + x','return s'],(e,v)=>{
+let a=data[v],s=0
+for(let i=0;i<=a.length;i++){if(i)s+=a[i-1];e(i?2:0,i?'Maintain the prefix sum':'Initialize the invariant',i?'Adding '+a[i-1]+' extends the proven prefix from '+(i-1)+' to '+i+' items. The unprocessed suffix shrinks by one.':'Before the first iteration the prefix is empty. Its sum is zero.',txt(320,35,'Processed  '+i+' / 7',21)+track(33,133,574,87)+a.map((x,k)=>box(49+79*k,145,66,62,x,k===i-1?'hot':k<i?'ok':'')+txt(82+79*k,242,k,14,'var(--muted)')).join('')+(i?edge(82+79*(i-1),87,82+79*(i-1),131,'hot')+pulse(82+79*(i-1),87,82+79*(i-1),131)+txt(82+79*(i-1),73,'+ '+a[i-1],18,'var(--accent)'):'')+txt(320,284,'RUNNING TOTAL',13,'var(--muted)')+txt(320,318,(a.slice(0,i).join(' + ')||'0')+' = '+s,23),'s = '+s)}
+e(3,'Terminate','No elements remain. The invariant now covers the entire input, so returning s meets the postcondition.',track(33,133,574,87)+a.map((x,k)=>box(49+79*k,145,66,62,x,'ok')).join('')+txt(320,75,'All seven values processed',20)+txt(320,284,'Total = '+s,24,'var(--good)'),'7 additions')
+})
+add(M,'Recursion & induction','Evaluate n! by delegating a smaller problem to each call.','Base case 0! = 1. Assuming the smaller call returns (k − 1)!, multiplication by k gives k!. Decreasing k guarantees termination.','Θ(n) arithmetic operations','Θ(n) call stack',['if n = 0: return 1','p ← factorial(n − 1)','return n × p'],(e,v)=>{
+let n=4+v,p=1
+function draw(k,up){
+let y=39+(n-k)*45
+return track(35,18,310,45*(n+1)+10)+Array.from({length:n+1},(_,i)=>i>n-k?'':box(45,26+i*45,290,37,(n-i)+'!'+(n-i===k&&up?' = '+p:'   waits for '+(n-i-1)+'!'),n-i===k?'hot':'')).join('')+txt(480,77,up?'RETURN':'CALL',16,'var(--muted)')+txt(480,127,up?k?k+' × '+p/k+' = '+p:'0! = 1':k+'! → '+(k-1)+'!',24,'var(--accent)')+txt(480,212,'STACK DEPTH',14,'var(--muted)')+txt(480,252,n-k+1,30,'var(--good)')+edge(353,y+5,376,y+5,'hot')+pulse(up?353:376,y+5,up?376:353,y+5)
+}
+for(let k=n;k>0;k--)e(1,'Reduce to '+(k-1)+'!','Keep '+k+' on the stack while the smaller call runs.',draw(k,false),'Depth '+(n-k+1))
+for(let k=0;k<=n;k++){let old=p;p*=k||1;e(k?2:0,k?'Return '+p:'Reach the base case',k?k+' × '+old+' completes this call. Its caller can now continue.':'Return 1 without making another call.',draw(k,true),'Result so far  '+p)}
+})
+add(M,'Input size & search cases','Search a list for a key. Switch examples to compare first, last and middle hits.','For a uniformly distributed successful position the mean is (1 + … + n)/n = (n + 1)/2. A missing key takes n tests. Choosing a probability model matters.','Best Θ(1) · average and worst Θ(n) under uniform successful search','Θ(1)',['for i ← 0 to n − 1','  if A[i] = key: return i','return absent'],(e,v)=>{
+let a=data[0],b=[0,6,3][v];e(0,'Set the target','Begin at the left edge. The list is unsorted, so a larger value cannot rule out later positions.',txt(320,30,'Key = '+a[b],20)+bars(a,-1,-1),'n = 7   ·   Tests = 0');for(let i=0;i<=b;i++)e(1,i===b?'Found at index '+i:'Inspect index '+i,'Count equality tests as the basic operation. '+(i===b?'Stop here. Input length stayed fixed while the position determined the work.':'This value differs from the key. Move right.'),txt(320,30,'Key = '+a[b],20)+bars(a,i,-1),'n = 7   ·   Tests = '+(i+1))
+e(1,'Compare cases','At n = 7 the uniform successful mean is four tests. Input size is the number of items here. For graphs we usually need both vertex and edge counts.',[1,4,7].map((x,i)=>txt(98,93+i*90,['Best','Mean','Worst'][i])+box(165,65+i*90,x*60,55,x,[0,2,1][v]===i?'hot':'')).join(''),'Observed tests  '+(b+1))
+})
+})()
+
+;
+;(()=>{
+const G='Growth & bounds',R='Recurrences',M='var(--muted)',A='var(--accent)',B='var(--good)',series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join(''), log=Math.log2;
+const meter=(x,y,w,h,r,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
+const sweep=(x,y,w,h,c)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="4" fill="'+c+'"><animate attributeName="width" from="0" to="'+w+'" dur=".52s" fill="freeze"/></rect>'
+const beam=(x,y,xx,yy,c)=>'<path d="M'+x+' '+y+'L'+xx+' '+yy+'" stroke="'+c+'" stroke-width="3" stroke-linecap="round" pathLength="1" stroke-dasharray="1 1"><animate attributeName="stroke-dashoffset" from="1" to="0" dur=".55s" fill="freeze"/></path>'
+add(G,'Orders of growth','Which cost becomes impractical first as the input doubles?','Compare rates at large n. A polynomial nᵏ with fixed k eventually grows more slowly than 2ⁿ.','Model dependent','One counter per model',['Choose n ≥ 2','Evaluate seven cost functions','Double n and compare','Identify the fastest growth'],(emit,v)=>{
+const names=['1','log₂ n','n','n log₂ n','n²','n³','2ⁿ'],f=n=>[1,log(n),n,n*log(n),n*n,n**3,2**n];
+for(let n=2;n<=8*2**v;n*=2){
+const a=f(n),p=f(n/2),max=log(Math.max(...a));
+let svg=txt(320,24,'n = '+n+'   ·   Bar length tracks log₂(cost)',16)+series(7,i=>{
+let y=57+i*41,w=335*log(a[i])/max;
+return txt(52,y,names[i],15)+meter(94,y-13,347,26,8,'url(#rail)')+sweep(100,y-8,Math.max(2,w),16,i===6?'url(#fire)':'#5ed0b2')+txt(500,y,a[i].toLocaleString('en-US'),14)+txt(593,y,n===2?'—':'×'+ +(a[i]/p[i]).toFixed(2),13,M)
+})+txt(320,356,'Bars rescale at each n    •    Operation count    •    Growth factor',14,M);
+if(n===2)emit(0,'Start small','Use the same input size for every model. The bars will use a logarithmic scale. A cost of one appears as a small tick.',txt(320,48,'Input size  n = 2',22)+series(7,i=>box(62+134*(i%4)+(i>3?67:0),100+99*Math.floor(i/4),114,62,names[i],i===6?'hot':''))+txt(320,315,'Seven models • one input',18,M),'n = 2');
+emit(n===2?1:2,'Compare at n = '+n,n===2?'For two items the cubic count exceeds the exponential count. One small sample can be misleading.':'Linear work doubles, quadratic work quadruples and exponential work squares its previous count. The logarithm gains just one.',svg,'2ⁿ = '+a[6].toLocaleString('en-US'));
+if(n===8*2**v)emit(3,'Look beyond a single input','Doubling from '+n+' to '+2*n+' multiplies cubic work by 8 and exponential work by '+a[6].toLocaleString('en-US')+'. Compare growth even when the larger curve has yet to overtake.',svg,'Next cubic ratio ×8')
+}
+});
+function bounds(lower){
+add(G,lower?'Omega & tight bounds':'Big O & thresholds',lower?'Can a second curve trap the cost from below?':'Find the point after which a scaled line covers every cost.',lower?'Θ requires both bounds for all sufficiently large n. A lower bound alone may be loose.':'Big O is an eventual upper bound. The comparison function may grow faster than the actual cost.', 'Θ(n) example','O(1) counter',['Model f(n) = an + b','Pick c and test c·n','Solve for the threshold','Check all larger n algebraically','Classify the bound',...(lower?['Compare f(n)/n² with zero','Compare f(n)/1 with infinity']:[])],(emit,v)=>{
+let a=2+v,b=3+v,c=a+1;
+for(let k=0;k<=4;k++){
+let X=i=>55+53*i,Y=j=>306-235*j/(10*c),n=[1,2,b,b+2,10][k],f=a*n+b;
+let svg=txt(143,27,'f(n) = '+a+'n + '+b,16,A)+txt(325,27,'Upper '+c+'n',16,B)+(lower?txt(498,27,'Lower '+a+'n',16,M):'')+edge(55,60,55,306)+edge(55,306,600,306)+series(10,i=>txt(X(i+1),328,i+1,13,M))+txt(608,328,'n',14)+txt(28,65,'cost',13);
+let line=(s,t,color)=>beam(55,Y(t),585,Y(10*s+t),color);
+if(k>=2)svg+=meter(X(b),56,X(10)-X(b),249,2,'#11987617')+'<path d="M'+X(b)+' 56V306" stroke="'+B+'" stroke-dasharray="3 4"/>'+txt(X(b)+30,67,'n₀ = '+b,13,B)
+svg+=line(a,b,A)+(k?line(c,0,B):'')+(lower&&k?line(a,0,M):'')+edge(X(n),306,X(n),Y(f),'hot')+'<circle cx="'+X(n)+'" cy="'+Y(f)+'" r="6" fill="'+A+'"/>'+txt(320,356,'n = '+n+'     f(n) = '+f+(k?'     upper = '+c*n:''),15);
+emit(k,['Count the cost','Test a small input','Find the crossing','Prove the tail','Read the bound'][k],['Each item adds '+a+' operations after a setup cost of '+b+'. The slope is constant.','At n = 2 the upper candidate misses by '+(b-2)+'. Big O permits a finite prefix of exceptions.','Solving '+a+'n + '+b+' ≤ '+c+'n gives n ≥ '+b+'. Both lines meet at this threshold.','The upper gap is n − '+b+', nonnegative forever after the crossing.'+(lower?' The lower gap is always '+b+', so f(n) is also Ω(n).':''),lower?'Together the two lines prove Θ(n). The weaker Ω(1) also holds but does not capture growth.':'Choose c = '+c+' and n₀ = '+b+' to prove O(n). O(n²) also holds since n ≤ n² for n ≥ 1.'][k],svg,'n = '+n)
+}
+if(lower){
+for(let t=0;t<2;t++){
+let ns=[1,4,16,64],ratios=ns.map(n=>(a*n+b)/(t?1:n*n)),top=Math.max(...ratios);
+let plot=txt(320,30,'f(n) = '+a+'n + '+b,18)+txt(320,70,t?'f(n) / 1 → ∞':'f(n) / n² → 0',22,A)+series(ns.length,j=>txt(88,119+50*j,'n = '+ns[j],15,M)+meter(140,104+50*j,346,30,7,'url(#rail)')+sweep(146,110+50*j,334*ratios[j]/top,18,t?'#67d9b8':'url(#fire)')+txt(546,119+50*j,+ratios[j].toFixed(3),16))+txt(320,332,t?'f(n) ∈ ω(1)':'f(n) ∈ o(n²)',22,B);
+emit(5+t,t?'Little omega · strictly faster':'Little o · strictly slower',t?'The ratio to 1 is '+a+'n + '+b+'. It eventually exceeds every fixed positive constant. This proves ω(1). The ratio to n tends to '+a+', so ω(n) fails.':'Divide by n². Both '+a+'/n and '+b+'/n² approach zero. The sum eventually falls below every positive constant. This proves o(n²).',plot,t?'Strict lower comparison':'Strict upper comparison')
+}
+}
+})}
+bounds(false);bounds(true);
+add(G,'Counting loops','What changes when the inner loop depends on the outer index?','Add sequential costs. For nested loops, sum the inner count for every outer iteration. Early return can stop the total at one.','Θ(n²) full triangle','Θ(1) counters',['for i = 1…n: visit','repeat this pass','for i = 1…n:','    for j = 1…i: visit','sum 1 + 2 + … + n'],(emit,v)=>{
+let n=4+v;
+function grid(rows,limit,tri){
+return txt(320,21,tri?'Row i visits columns 1 through i':'Column j',15,M)+meter(307-n*25,37,n*50+20,rows*44+15,12,'url(#rail)')+series(rows,r=>txt(275-n*25,67+r*44,'i='+ (r+1),14,M)+series(n,i=>tri&&i>r?txt(342-n*25+i*50,67+r*44,'·',18,'#aaa'):box(320-n*25+i*50,48+r*44,44,38,i+1,r<limit?(r===limit-1?'hot':'ok'):'')))+txt(320,341,tri?'Columns beyond i are skipped':'Each pass visits all '+n+' elements',16,M)
+}
+emit(0,'Count one pass','A single loop touches each of the '+n+' positions once. Count one visit per position.',grid(1,1,false),'n = '+n);
+emit(1,'Add consecutive passes','Two separate passes cost n + n = '+2*n+' visits. The constant factor leaves linear growth unchanged.',grid(2,2,false),'2n = '+2*n);
+emit(2,'Nest the loops','A full square would cost '+n*n+' visits. Limit the inner loop to j ≤ i instead.',grid(n,0,true),'0 visits');
+for(let i=1;i<=n;i++)emit(3,'Process row '+i,'This row adds '+i+' visits to the previous '+i*(i-1)/2+'.'+(i===1?' A search that succeeds immediately could stop here.':''),grid(n,i,true),i*(i+1)/2+' visits');
+emit(4,'Sum the triangle','Pair two copies of this triangle to form a rectangle of n by n + 1 cells. Half gives n(n + 1)/2 = '+n*(n+1)/2+'.',grid(n,n,true),'Θ(n²)')
+});
+add(R,'Expansion & substitution','How many constant-cost calls does repeated halving require?','Expansion suggests a formula. Substitution proves it by induction for every power of two.','Θ(log n)','Θ(log n) stack',['T(1) = 1','T(n) = T(n/2) + 1','Expand until n/2ᵏ = 1','Assume T(n/2) = log₂(n/2) + 1','Substitute and simplify'],(emit,v)=>{
+let n=8*2**v,d=log(n),draw=(k,t)=>txt(320,57,'T('+n+')   •   One unit per call',20)+meter(308-50*(d+1),130,100*(d+1)+12,87,12,'url(#rail)')+series(k+1,i=>box(320-50*(d+1)+100*i,144,88,60,'T('+n/2**i+')',i===k?'hot':'ok')+txt(364-50*(d+1)+100*i,233,'+1',16,M))+txt(320,302,t,20,A);
+emit(0,'Set the base case','A single item needs one unit. Assume positive powers of two so every split is exact.',txt(320,68,'One item remains',18,M)+box(210,132,220,80,'T(1) = 1','hot')+txt(320,270,'Stop dividing here',17,B),'n = '+n);
+for(let k=1;k<=d;k++)emit(k===d?2:1,'Halve the problem','After '+k+' divisions, '+n/2**k+' items remain. Each expanded call contributes one unit outside its child.',draw(k,'T('+n+') = T('+n/2**k+') + '+k),k+' divisions');
+emit(3,'State the hypothesis','At n = 1 the formula gives 1. Assume it holds for the smaller input n/2.',draw(d,'T(n/2) = log₂(n/2) + 1'),'Base verified');
+emit(4,'Prove the step','Because log₂(n/2) = log₂ n − 1, adding the parent cost yields log₂ n + 1. This closes the induction.',draw(d,'T(n) = log₂ n − 1 + 1 + 1 = '+(d+1)),d+1+' calls')
+});
+add(R,'Merge sort recurrence tree','How much work is hidden across all the branches?','Each level touches n items. Halving gives log₂ n internal levels plus the leaves.','Θ(n log n)','Θ(n) buffer + Θ(log n) stack',['T(1) = 1','T(n) = 2T(n/2) + n','Sum work across a level','Add leaf costs','Multiply levels by n'],(emit,v)=>{
+let n=2**(v+1),d=log(n),svg=txt(320,24,'Node = local cost    •    Model with unit-cost leaves',16,M);
+for(let i=0;i<=d;i++){
+let count=2**i,y=66+i*77,x=j=>22+(j+.5)*484/count;
+svg+=series(count,j=>(i?beam(22+(Math.floor(j/2)+.5)*968/count,y-60,x(j),y-17,'var(--muted)'):'')+box(x(j)-23,y-17,46,34,n/count,i===d?'ok':'hot'))+txt(564,y,count+' × '+n/count+' = '+n,15);
+if(i===0)emit(0,'Define a leaf','An input of size one costs one unit. Larger inputs must split before reaching leaves.',txt(320,76,'Base case',18,M)+box(228,135,184,68,'T(1) = 1','ok')+txt(320,270,'Input size 1  •  Cost 1',17,B),'n = '+n);
+emit(i===d?3:i===0?1:2,i===d?'Add all leaves':'Level '+i,'There are '+count+' nodes of size '+n/count+'. '+(i===d?'Each is a base case.':'Each splits in two and pays its size to combine results.'),svg,'Total '+(i+1)*n)
+}
+emit(4,'Combine all levels','The exact model counts '+d+' merge levels plus one leaf level. T(n) = n log₂ n + n. Actual merge constants can differ.',svg+txt(320,355,n+' × '+(d+1)+' = '+n*(d+1),18,A),'Θ(n log n)')
+});
+add(R,'Master theorem','Switch examples to locate the dominant cost in each of the three classic cases.','Use T(n) = aT(n/b) + f(n), a ≥ 1, b > 1 and eventually positive work. Unequal splits and gaps without the required separation need other tools.','Depends on case','Depends on implementation',['Read a, b and f(n)','Compute p = logᵦ a','Compare f(n) with nᵖ','Check the case conditions','Report the tight bound'],(emit,v)=>{
+let a=[4,2,2][v],p=log(a),q=v===2?2:1,f=q===2?'n²':'n',r=[1,2,3][v],ans=['Θ(n²)','Θ(n log n)','Θ(n²)'][v],cost=i=>a**i*(16/2**i)**q,peak=Math.max(cost(0),cost(4));
+for(let k=0;k<5;k++){
+let svg=txt(320,32,'T(n) = '+a+'T(n/2) + '+f,21)+txt(320,66,'n = 16    •    Total local work by level',15,M)+series(5,i=>{let h=156*cost(i)/peak;return box(48+i*114,260-h,88,h,'',k<2?'':v===1||i===(v===0?4:0)?'hot':'ok')+txt(92+i*114,250-h,cost(i),15)+txt(92+i*114,284,i===4?'Leaves':i===0?'Root':'Level '+i,14,M)})+txt(320,337,k===4?ans:k===3?['Leaves dominate','Equal cost at each level','Root dominates'][v]:k===2?['1 < 2','1 = 1','2 > 1'][v]+'   •   exponent vs p':k?'p = '+p+'    •    f(n) = '+f:'a = '+a+'    •    b = 2',20,A);
+emit(k,['Read the split','Find the benchmark','Compare powers','Verify case '+r,'Conclude case '+r][k],['Each node makes '+a+' calls of half the size and pays '+f+' outside them. Use T(1) = 1.','The leaf count scales as nᵖ where p = log₂ '+a+' = '+p+'.','The exponent in f(n) is '+q+', '+['below','equal to','above'][v]+' the benchmark '+p+'.',['The gap is a full power. f(n) = O(nᵖ⁻¹), so leaves dominate.','Work matches Θ(nᵖ) on every level. Summing logarithmically many levels adds a log factor.','The gap is a full power. Regularity holds because 2f(n/2) = f(n)/2, so the root dominates.'][v],'The tight bound is '+ans+'. The recurrence specifies work. Memory also depends on allocation and call order.'][k],svg,'Case '+r)
+}
+})
+})();
+
+;
+;(()=>{
+const simple='Elementary sorting', split='Divide and conquer', linear='Distribution sorting';
+const data=v=>v===3?customArray.slice():[[5,2,6,1,4,3],[1,2,3,4,5,6],[6,5,4,3,2,1]][v];
+function routeDot(x,y,u,v){
+ x-=12;y-=12;u-=12;v-=12;const bend=(y+v)/2
+ return '<g aria-hidden="true"><style>@media(prefers-reduced-motion:reduce){.sorttravel{display:none}}</style><circle class="sorttravel" cx="12" cy="12" r="6" fill="#ff7125" stroke="#f7f6ed" stroke-width="2" opacity="0"><animateMotion dur=".66s" path="M'+x+' '+y+' C '+x+' '+bend+' '+u+' '+bend+' '+u+' '+v+'"/><animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.08;0.85;1" dur=".66s"/></circle></g>'
+}
+const plate=(x,y,w,h,b,r=8)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+b+'"/>'
+const cx=(i,n=6)=>320+Math.min(82,564/n)*(i-(n-1)/2);
+function row(a,y,active=[],done=[]){
+ const w=Math.min(82,564/a.length),len=w*a.length;
+ return plate(313-len/2,y-6,len+14,56,'url(#rail)',11)+a.map((n,i)=>{
+ let x=cx(i,a.length),hot=active.includes(i),ok=done.includes(i)
+ if(n==='·'||n===null)return plate(x-w/2+4,y+1,w-8,41,'#111310')+txt(x,y+21,n===null?'GAP':'·',n===null?13:22,'#ffae6e')
+ return plate(x-w/2+4,y+4,w-8,39,hot?'#bb4512':ok?'#097661':'#a5a299')+plate(x-w/2+4,y,w-8,39,hot?'url(#fire)':'url(#ceramic)')+txt(x,y+20,n,20,'#20231f')+(ok?plate(x-11,y+33,22,4,'#00755e',2):'')
+ }).join('')
+}
+const range=(l,r)=>Array.from({length:Math.max(0,r-l+1)},(_,i)=>i+l);
+function scene(a,active,done,label,aux='',max=6,hold=null){
+ let base=a.map((n,i)=>{
+ const x=cx(i),h=110*n/max,c=active.includes(i)?'url(#fire)':done.includes(i)?'var(--good)':'#5d655e';
+ return txt(x,21,'i = '+i,14,'var(--muted)')+plate(x-30,37,60,119,'#85857726',7)+(n===null?'':plate(x-28,153-h,56,h,c,6)+plate(x-19,159-h,38,2,'#ffffff8f',1))
+ }).join('')
+ if(hold!==null){
+ let x=cx(a.indexOf(null))
+ base+=txt(x,57,'KEY',14,'var(--accent)')+plate(x-32,79,64,54,'#ad4515')+plate(x-32,74,64,54,'url(#fire)')+txt(x,102,hold,26,'#201d19')+edge(x,136,x,157,'hot')
+ }
+ return base+row(a,166,active,done)+txt(320,247,label,17)+aux
+}
+function meter(c,w){
+ return plate(133,275,374,66,'url(#rail)',10)+txt(225,293,'COMPARISONS',12,'#e4e5de')+txt(415,293,'ARRAY WRITES',12,'#e4e5de')+txt(225,321,c,22,'#ff9865')+txt(415,321,w,22,'#aaf2db')+edge(320,286,320,329)
+}
+function elementary(name,q,h,t,code,algo){
+ add(simple,name,q,h,t,'Θ(1)',code,(emit,v)=>{
+ let a=data(v),n=a.length,c=0,w=0;
+ function show(l,title,info,hot,ok,label,key=null){
+ emit(l,title,info,scene(a,hot,ok,label,meter(c,w),6,key),c+' comparisons · '+w+' writes')
+ }
+ const swap=(i,j)=>{[a[i],a[j]]=[a[j],a[i]];w+=2};
+ show(0,'Read the input','The height of each bar represents its key. Follow the highlighted positions as the ordered region grows.',[],[],'Sort from smallest to largest');
+ algo(a,n,show,swap,()=>c++,()=>w++);
+ show(code.length-1,'Check the order','Every adjacent pair is in order. Try another input and compare the operation counts.',[],range(0,n-1),'Sorted • '+a.join('  '));
+ })
+}
+elementary('Insertion sort','Keep a sorted prefix as new keys arrive.','One key starts sorted. Inserting the next key preserves order and all values. At termination the prefix spans the array. Strict comparison keeps ties stable.','Best Θ(n) · avg (uniform distinct)/worst Θ(n²)',['for i = 1 … n−1','  key = A[i], j = i−1','  while j ≥ 0 and A[j] > key','    A[j+1] = A[j], j−−','  A[j+1] = key','return A'],(a,n,s,swap,cmp,write)=>{
+ for(let i=1;i<n;i++){
+ let k=a[i],j=i-1;a[i]=null;
+ s(1,'Lift '+k,'Save the key outside the array. The keys on its left are already sorted.',[i],range(0,j),'Saved key = '+k,k);
+ while(j>=0){
+ cmp();s(2,'Compare with '+a[j],a[j]>k?'The left neighbor is larger. Move it right to open a space.':'The left neighbor can stay. Insert the key immediately after it.',[j],range(0,i),a[j]+' > '+k+' ?   '+(a[j]>k?'Yes, shift right':'No, insert here'),k);
+ if(a[j]<=k)break;
+ a[j+1]=a[j];a[j]=null;write();j--;
+ s(3,'Shift one place','The gap moves left under the saved key. Only the neighbor moved in memory.',[j+1],range(0,i),'Saved key = '+k+'   •   gap at '+(j+1),k);
+ }
+ a[j+1]=k;write();s(4,'Extend the prefix','Place the saved key in the gap. All '+(i+1)+' prefix entries are now sorted.',[j+1],range(0,i),'Sorted prefix [0 … '+i+']')
+ }
+});
+elementary('Selection sort','Sort while limiting the number of exchanges.','Scanning the entire suffix always costs n(n−1)/2 comparisons, even on sorted input. At most n−1 swaps suffice. A distant swap can reorder equal keys.','All cases Θ(n²)',['for i = 0 … n−2','  m = i','  for j = i+1 … n−1','    if A[j] < A[m]: m = j','  if m ≠ i: swap(i, m)','return A'],(a,n,s,swap,cmp)=>{
+ for(let i=0;i<n-1;i++){
+ let m=i;
+ s(1,'Start a new scan','Find the minimum of the unsorted suffix starting at index '+i+'.',[i],range(0,i-1),'Candidate = '+a[m]);
+ for(let j=i+1;j<n;j++){
+ cmp();let old=m;if(a[j]<a[m])m=j;
+ s(3,'Inspect '+a[j],m===j?'A smaller key replaces the old candidate.':'Keep the smallest key seen so far.',[old,j],range(0,i-1),'Minimum so far = '+a[m]+' at '+m)
+ }
+ if(m!==i)swap(i,m);
+ s(4,'Fix position '+i,m===i?'The minimum is already in place.':'Exchange positions '+i+' and '+m+'. This minimum will never move again.',[],range(0,i),'Fixed prefix length = '+(i+1))
+ }
+});
+elementary('Bubble sort','Push large values right using only neighboring exchanges.','Each pass fixes the largest remaining key. A pass without exchanges proves all adjacent pairs are ordered. Unlike selection sort, this version stops early.','Best Θ(n) · avg (uniform distinct)/worst Θ(n²)',['for end = n−1 … 1','  changed = false','  for i = 0 … end−1','    if A[i] > A[i+1]','      swap neighbors, changed = true','  if not changed: break','return A'],(a,n,s,swap,cmp)=>{
+ for(let e=n-1;e>0;e--){
+ let changed=false;
+ for(let i=0;i<e;i++){
+ cmp();let flip=a[i]>a[i+1];
+ s(3,'Compare neighbors',flip?'The larger key is on the left. Exchange the pair.':'The pair is already in order. Advance one place.',[i,i+1],range(e+1,n-1),'Pass '+(n-e)+'    •    '+a[i]+' > '+a[i+1]+' ?    '+(flip?'Swap':'Keep'));
+ if(flip){swap(i,i+1);changed=true;s(4,'Exchange','The larger of these two keys moves one place toward the end.',[i,i+1],range(e+1,n-1),'Pass '+(n-e))}
+ }
+ s(5,changed?'Seal the suffix':'Stop early',changed?'The largest remaining key reached index '+e+'.':'No exchange occurred. The entire array is sorted.',[],range(changed?e:0,n-1),'Pass '+(n-e)+' complete');
+ if(!changed)break;
+ }
+});
+add(split,'Merge sort','Turn two ordered runs into a single ordered sequence.','Each head is the smallest remaining key of its run. Taking the smaller head preserves order. Taking the left on ties preserves stability. Two halves plus a linear merge give T(n) = 2T(n/2) + Θ(n) for even n.','All cases Θ(n log n)','Θ(n)',['sort(lo, hi)','  if lo ≥ hi: return','  mid = floor((lo + hi)/2)','  sort(lo, mid)','  sort(mid+1, hi)','  take smaller head into buffer','  append remaining keys','  copy buffer to A[lo … hi]'],(emit,v)=>{
+ const a=data(v);let c=0;
+ function rec(l,r,d){
+ let m=(l+r)>>1,b=[];
+ function step(line,title,info,h=[],label='Buffer',from=null){
+ emit(line,title,info,scene(a,h,line===7?range(l,r):[],'Range ['+l+' … '+r+']    •    '+label,row(b.concat(Array(r-l+1-b.length).fill('·')),279,b.length?[b.length-1]:[],range(0,b.length-2))+txt(320,351,'BUFFER   /   '+b.length+' of '+(r-l+1),13,'var(--muted)'))+(from===null?'':routeDot(cx(from),213,cx(b.length-1,r-l+1),277)),c+' comparisons · depth '+d);
+ }
+ if(l===r){step(1,'Base case','A single key is already sorted.',[l]);return}
+ step(2,'Divide the range','Split at index '+m+'. Solve the left half first, then the right half.',range(l,m),'Left ['+l+' … '+m+']');
+ rec(l,m,d+1);rec(m+1,r,d+1);
+ let i=l,j=m+1;
+ while(i<=m||j<=r){
+ let both=i<=m&&j<=r;
+ if(both)c++;
+ let h=both?[i,j]:[i<=m?i:j],k=j>r||i<=m&&a[i]<=a[j]?i++:j++;
+ b.push(a[k]);
+ step(both?5:6,'Append '+a[k],both?'Compare the two highlighted heads. Copy the smaller key and advance only its pointer.':'One run is empty. Copy the next remaining key without another comparison.',h,'Buffer',k)
+ }
+ a.splice(l,b.length,...b);
+ step(7,d?'Copy back':'Merge complete','The buffer contains all keys from this range in sorted order. Copy them back into the array.',[],'Sorted run');
+ }
+ rec(0,a.length-1,0)
+});
+for(const random of [false,true])add(split,random?'Randomized quicksort':'Quicksort','Partition by a pivot and recurse only outside its final position.',random?'A uniform random pivot makes expected time Θ(n log n) for distinct keys on any fixed input. An unlucky sequence can still give quadratic time. Examples use reproducible draws.':'A last pivot on sorted input splits off just one key each time. Balanced partitions rival merge sort without its linear buffer, but quicksort can be unstable.',random?'Expected Θ(n log n) · worst Θ(n²)':'Best/avg (uniform distinct) Θ(n log n) · worst Θ(n²)','Stack Θ(log n) balanced · Θ(n) worst',['if lo ≥ hi: return',random?'swap(random(lo, hi), hi)':'choose last key','pivot = A[hi], i = lo','for j = lo … hi−1','  if A[j] ≤ pivot: swap(i++, j)','swap(i, hi)','sort(lo, i−1), sort(i+1, hi)'],(emit,v)=>{
+ let a=data(v),done=[],c=0,seed=74833+v*19229;
+ const swap=(i,j)=>{[a[i],a[j]]=[a[j],a[i]]};
+ function rec(l,r,d){
+ if(l>r)return;
+ const s=(line,title,info,h,label)=>emit(line,title,info,scene(a,h,done,label,a.map((_,z)=>plate(cx(z)-36,276,72,8,z>=l&&z<=r?'var(--accent)':done.includes(z)?'var(--good)':'#bdbdb5',4)).join('')+txt(320,314,'Subarray ['+l+' … '+r+']    •    Depth '+d,16,'var(--muted)')),c+' comparisons');
+ if(l===r){done.push(l);s(0,'Singleton','A one-key range needs no partition.',[],'Fixed '+a[l]);return}
+ let p=random?l+Math.floor(((seed=seed*16807%2147483647)/2147483647)*(r-l+1)):r;
+ s(1,'Choose '+a[p],random?'Draw a pivot index from this range and move its key to the end.':'Use the final key as a boundary value.',[p],'Pivot index = '+p);
+ swap(p,r);let k=a[r],i=l;
+ s(2,'Begin partition','Keys smaller than or equal to the pivot will collect on the left.',[r],'Pivot = '+k);
+ for(let j=l;j<r;j++){
+ c++;let x=a[j],take=x<=k;
+ if(take)swap(i++,j);
+ s(4,'Inspect '+x,take?'Move this key to the left region and grow that region by one.':'This key stays in the greater-than region.',[take?i-1:j,r],'Pivot = '+k+'    •    Left size = '+(i-l));
+ }
+ swap(i,r);done.push(i);s(5,'Lock pivot '+k,'All keys in this range to its left are at most '+k+'. All to its right are larger.',[i],'Fixed index = '+i);
+ rec(l,i-1,d+1);rec(i+1,r,d+1)
+ }
+ rec(0,5,0);emit(6,'Partitions complete','All ranges have returned. Compare the count for a sorted input with the other pivot policy.',scene(a,[],done,'Sorted • '+a.join('  ')),c+' comparisons')
+});
+add(linear,'Counting sort','Sort integer keys by counting each value directly.','Use a small integer range of size k. Cumulative counts locate the last free slot for each key. Filling right to left preserves equal-key order, bypassing the comparison sorting lower bound.','Θ(n + k)','Θ(n + k)',['C[0 … k−1] = 0','for x in A: C[x]++','for i = 1 … k−1: C[i] += C[i−1]','for x in reverse(A): B[--C[x]] = x','return B'],(emit,v)=>{
+ let a=[[3,1,3,0,2,1],[0,0,1,1,3,4],[4,2,1,1,0,0]][v],c=Array(5).fill(0),out=Array(6).fill('·');
+ let tag=a.map((n,i)=>n+(a.indexOf(n)===a.lastIndexOf(n)?'':String.fromCharCode(97+a.slice(0,i).filter(x=>x===n).length)))
+ function step(l,t,b,i,j,k){
+ emit(l,t,b,txt(320,21,'Input   ·   letters track ties')+row(tag,43,[i])+c.map((_,x)=>txt(320+82*(x-2),129,'key '+x,14)).join('')+row(c,145,[j])+txt(320,232,'Output')+row(out,258,[k],out.map((x,p)=>x==='·'?-1:p))+a.map((_,z)=>txt(cx(z),330,z,14,'var(--muted)')).join('')+(l===1?routeDot(cx(i),85,cx(j,5),144):l===3?routeDot(cx(j,5),188,cx(k),258):''),out.filter(x=>x!=='·').length+' of 6 placed');
+ }
+ step(0,'Allocate counts','Create one counter for each possible value from 0 through 4.');
+ a.forEach((x,i)=>{c[x]++;step(1,'Count '+x,'Increment the counter indexed by this key.',i,x)});
+ for(let i=1;i<5;i++){c[i]+=c[i-1];step(2,'Find block boundaries',c[i]+' input keys are at most '+i+'.',null,i)}
+ for(let i=5;i>=0;i--){let x=a[i],j=--c[x];out[j]=tag[i];step(3,'Place '+x,'Decrement its boundary. The new value '+j+' is its output index.',i,x,j)}
+ step(4,'Read the output','Each key now occupies a slot in its own ordered block.');
+});
+for(let radix of [false,true])add(linear,radix?'Radix sort':'Bucket sort',radix?'Sort two-digit integers one digit at a time.':'Distribute keys into ordered ranges before sorting locally.',radix?'Stable passes keep the order established by less significant digits. For d digits in base b, each counting pass costs Θ(n + b).':'With Θ(n) equal-width buckets and independent uniform keys, expected load is constant. Concentrating keys in one bucket can make insertion sorting quadratic.',radix?'Θ(d(n + b))':'Expected Θ(n) · worst Θ(n²)',radix?'Θ(n + b)':'Θ(n + buckets)',radix?['for place in [1, 10]','  append x to queue[digit(x, place)]','  concatenate queues in digit order','return A']:['make five buckets for [0, 100)','for x in A: append to bucket[x div 20]','insertion sort each bucket','concatenate buckets in order','return A'],(emit,v)=>{
+ let a=[[42,13,31,22,11,40],[14,23,30,42,53,91],[95,94,93,92,91,90]][v];
+ for(let place of radix?[1,10]:[1]){
+ let count=radix?10:5,b=Array.from({length:count},()=>[]);
+ function step(l,title,body,i,j){
+ let path='',visual=txt(320,25,radix?place===1?'Ones digit':'Tens digit':'Keys from 0 to 99')+row(a,41,[i]);
+ b.forEach((list,k)=>{
+ let x=radix?12+315*(k%2):115,y=110+48*(radix?Math.floor(k/2):k);visual+=plate(x-5,y-4,radix?309:365,44,'url(#rail)',7);
+ visual+=box(x,y,radix?40:92,36,radix?k:k*20+'–'+(k*20+19),j===k?'hot':'');
+ if(j===k&&l===1)path=routeDot(cx(i),84,x+(radix?45:98)+(list.length-1)*43+20,y);
+ list.forEach((n,z)=>visual+=box(x+(radix?45:98)+z*43,y,40,36,n,j===k&&z===list.length-1&&l===1?'hot':'ok'))
+ });
+ emit(l,title,body,visual+path,radix?'Pass '+(place===1?1:2)+' / 2':b.flat().length+' distributed')
+ }
+ step(0,'Prepare buckets',radix?'Read the selected place value from each integer, starting with the ones digit.':'Split the key range into five consecutive intervals of width 20.');
+ a.forEach((x,i)=>{let k=radix?Math.floor(x/place)%10:Math.floor(x/20);b[k].push(x);step(1,'Route '+x,radix?'Digit '+k+' selects its queue. Append at the end to retain input order.':'The integer quotient of '+x+' divided by 20 is '+k+'. Use bucket '+k+'.',i,k)});
+ if(!radix)b.forEach((list,k)=>{for(let i=1;i<list.length;i++){
+ let x=list[i],j=i;
+ while(j&&list[j-1]>x){list[j]=list[j-1];j--}
+ list[j]=x;step(2,'Order one bucket','Insert '+x+' at local index '+j+' in the sorted prefix.',null,k)
+ }});
+ a=b.flat();step(radix?2:3,'Gather in order',radix&&place===1?'The ones digits are ordered. Keep this sequence for the tens pass.':'Concatenate from lowest to highest bucket. The top row is the sorted result.');
+ }
+});
+})();
+
+;
+;(()=>{
+add('Distribution sorting','Sorting synthesis','Compare four comparison sorts on identical keys. Which one benefits most from existing order?','Insertion and early-exit bubble sort use n − 1 comparisons on ordered keys. Selection always scans every suffix. Merge trades a buffer for predictable growth. Counting and radix can escape comparison bounds by using key structure.','Insertion and bubble Θ(n) best, Θ(n²) worst and average for random permutations. Selection Θ(n²). Merge Θ(n log n).','Merge Θ(n) buffer. Other three Θ(1) auxiliary.',['Fix a shared input','Insert each key into a sorted prefix','Select the minimum of each suffix','Bubble until no swaps occur','Merge sorted halves','Compare totals, then change the input'],(e,v)=>{
+let a=[[5,2,6,1,4,3],[1,2,3,4,5,6],[6,5,4,3,2,1]][v],counts=[],b,c
+function show(h,d){
+const rect=(x,y,w,h,c,r=4)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="'+r+'" fill="'+c+'"/>'
+let svg=rect(148,9,344,44,'url(#rail)',8)+a.map((n,i)=>rect(155+i*55,14,50,33,'url(#ceramic)')+txt(180+i*55,31,n,18,'#22241f')).join('')
+svg+=['Insertion','Selection','Bubble','Merge'].map((x,i)=>{
+ let y=92+i*65,leader=counts.length===5&&counts[i]===Math.min(...counts.slice(0,4)),hot=counts.length===i+1,color=leader?'#58dfba':hot?'url(#fire)':'url(#ceramic)'
+ return txt(78,y,x,17)+rect(142,y-19,465,38,'url(#rail)',8)+Array.from({length:15},(_,j)=>rect(149+j*27,y-12,23,24,j<counts[i]?color:'#464942',3)).join('')+txt(580,y+1,counts[i]||'–',20,leader?'#58dfba':'#faf9f2')
+}).join('')+txt(320,343,'Each illuminated segment counts one comparison.',15,'var(--muted)')
+e(counts.length,h,d,svg,'Key comparisons only  ·  n = 6')
+}
+show('Fix the comparison','Count only comparisons between keys. Copy the input before each run so one method cannot help the next.')
+b=a.slice();c=0
+for(let i=1;i<b.length;i++){let j=i;while(j>0){c++;if(b[j-1]<=b[j])break;[b[j-1],b[j]]=[b[j],b[j-1]];j--}}
+counts.push(c);show('Insertion sort','An already sorted prefix lets the inner loop stop as soon as the predecessor is small enough.')
+counts.push(15);show('Selection sort','Scanning suffixes costs 5 + 4 + 3 + 2 + 1 comparisons regardless of order.')
+b=a.slice();c=0
+for(let i=5;i>0;i--){let changed=false;for(let j=0;j<i;j++){c++;if(b[j]>b[j+1]){[b[j],b[j+1]]=[b[j+1],b[j]];changed=true}}if(!changed)break}
+counts.push(c);show('Bubble sort','A pass without exchanges proves the list is sorted. Otherwise the next pass can skip the largest remaining key.')
+c=0
+function merge(x){if(x.length<2)return x;let m=x.length>>1,l=merge(x.slice(0,m)),r=merge(x.slice(m)),out=[];while(l.length&&r.length){c++;out.push(l[0]<=r[0]?l.shift():r.shift())}return out.concat(l,r)}
+merge(a);counts.push(c);show('Merge sort','Only compare while both runs have keys. The remainder can be copied directly.')
+counts.push(null);show('Read the trade-off','Green marks the fewest comparisons on this input. A small trace cannot establish a general bound. Switch examples to test ordered and reversed inputs.')
+})
+})()
+
+;
+;(()=>{
+const mod="Heaps & balanced trees", data=v=>[[4,8,3,9,1,6,7],[5,2,7,8,3,4],[2,4,1,7,5,8,9]][v].slice()
+const point=i=>{let d=Math.floor(Math.log2(i+1));return [320+(i-1.5*2**d+1.5)*586/2**d,57+d*61]}
+const signal=(x,y,u,v,active=false)=>{
+ let d='M'+x+' '+y+' L'+u+' '+v
+ return '<path d="'+d+'" stroke="'+(active?'var(--accent)':'#96978c')+'" stroke-width="'+(active?3:2.2)+'" fill="none"/>'+(active?'<path d="'+d+'" stroke="#fff6be" stroke-width="3" stroke-dasharray="10 110" pathLength="120"><animate attributeName="stroke-dashoffset" from="0" to="-120" dur="1.2s" repeatCount="indefinite"/></path>':'')
+}
+function dial(x,y,value,k='',r=21){
+ let ink=k==='ok'?'var(--good)':'#242621',tone=k==='hot'?'fire':'ceramic'
+ return '<circle cx="'+x+'" cy="'+(y+2)+'" r="'+(r+2)+'" fill="'+(k==='ok'?'var(--good)':k==='hot'?'#9d360e':'#6a6c62')+'" filter="url(#shadow)"/><circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="url(#'+tone+')" stroke="#fffc" stroke-width="1.4"/>'+txt(x,y+1,value,r-2,ink)
+}
+function scene(a,hot=[],n=a.length,caption="Max heap",done=[]){
+ const w=68,left=320-a.length*w/2
+ let top=txt(320,14,caption,16),layers="",row='<rect x="'+(left-8)+'" y="276" width="'+(a.length*w+16)+'" height="65" rx="12" fill="url(#rail)"/>'
+ a.forEach((x,i)=>{
+ let [cx,cy]=point(i),k=hot.includes(i)?"hot":i>=n||done.includes(i)?"ok":"",rx=left+i*w
+ if(i<n){
+ let parent=(i-1)>>1
+ if(i)top+=signal(...point(parent),cx,cy,hot.includes(i)&&hot.includes(parent))
+ layers+=dial(cx,cy,x,k)
+ if(hot.includes(i))layers+=txt(cx+36,cy,'['+i+']',13,'var(--accent)')
+ }
+ row+=box(rx+5,284,w-10,46,x,k)+txt(rx+w/2,355,'['+i+']',14,'var(--muted)')
+ })
+ if(n===0)top+=txt(320,125,'All keys are in order',26,'var(--good)')+txt(320,172,a.join('   ≤   '),22)
+ return top+layers+row
+}
+add(mod,"From array to heap","Locate each child without storing pointers.","A complete tree fills each level from the left. A max heap puts the largest key first, a min heap the smallest. Siblings can appear in either order.","Index lookup Θ(1)","Θ(1) extra per lookup",["Place the root at index 0","left = 2i + 1, right = 2i + 2","Check parent against children","Read the extreme at index 0"],(emit,v)=>{
+ let a=[[9,6,8,4,1,3,7],[2,4,3,8,5,7],[9,7,8,1,4,2,5]][v],type=v===1?"Min heap":"Max heap",done=[]
+ let show=(i,h,e,hot)=>emit(i,h,e,scene(a,hot,a.length,type,done),a.length+" keys")
+ show(0,"A complete tree","Read the array from left to right, one level at a time. The root is at index 0. Compare the two siblings below it. They need no mutual ordering.",[0])
+ for(let i=0;2*i+1<a.length;i++){
+ let kids=[2*i+1,2*i+2].filter(j=>j<a.length)
+ show(1,"Find the children","At index "+i+", the existing child indices are "+kids.join(" and ")+". Ignore indices beyond the array.",[i,...kids])
+ done.push(i,...kids)
+ show(2,"Check the order",a[i]+" is "+(v===1?"at most ":"at least ")+kids.map(j=>a[j]).join(" and ")+". Each child points back to its parent via floor((j − 1)/2).",[i])
+ }
+ show(3,"Read the root","The order holds along every path. The "+(v===1?"minimum":"maximum")+" is "+a[0]+". A priority queue can inspect it immediately.",[0])
+})
+function sink(a,i,n,step){
+ while(2*i+1<n){
+ let j=2*i+1,hasRight=j+1<n
+ if(hasRight&&a[j+1]>a[j])j++
+ step(0,hasRight?"Choose the larger child":"Check the only child","Compare parent "+a[i]+" with "+a[j]+". "+(a[i]>=a[j]?"The local order holds.":"This child belongs higher."),[i,j])
+ if(a[i]>=a[j])return
+ ;[a[i],a[j]]=[a[j],a[i]]
+ step(1,"Exchange the keys","Move "+a[i]+" up. Continue from index "+j+" to check the displaced key.",[i,j])
+ i=j
+ }
+}
+function build(a,step=()=>{}){for(let i=(a.length>>1)-1;i>=0;i--)sink(a,i,a.length,step)}
+add(mod,"Build a max heap","Transform an unordered array into a priority queue.","Leaves need no work. At height h there are at most ⌈n / 2^(h + 1)⌉ nodes with O(h) work each. Summing gives linear construction time.","Build Θ(n) · sift O(log n)","Θ(1) extra",["Start at floor(n/2) − 1","Compare with largest child","Swap if larger and descend","Continue toward the root"],(emit,v)=>{
+ let a=data(v),s=0
+ const show=(l,h,e,k)=>emit(l,h,e,scene(a,k,a.length,"Bottom-up construction"),s+" swaps")
+ show(0,"Skip all leaves","Start at the last parent, index "+((a.length>>1)-1)+". Its child subtrees are already heaps.",[(a.length>>1)-1])
+ build(a,(l,h,e,k)=>{s+=l;show(l+1,h,e,k)})
+ show(3,"Root restored","The parent of every child is at least as large. The maximum is "+a[0]+".",[0])
+})
+add(mod,"Priority queue operations","Insert an urgent task and dispatch the highest priority.","Deletion at a known index replaces the key with the last one. Sift up if it beats its parent, otherwise sift down. Finding an arbitrary key can take Θ(n).","Insert, extract, delete O(log n)","Θ(1) extra with capacity",["Append the new key","While larger, swap with parent","Remove root and promote last","Sift down","Delete a selected key","Restore heap order"],(emit,v)=>{
+ let a=data(v);build(a)
+ const show=(l,h,e,k)=>emit(l,h,e,scene(a,k,a.length,"Higher number = higher priority"),a.length+" tasks")
+ show(0,"Inspect the current queue","The root has priority "+a[0]+". The next open array index is "+a.length+". Insert "+(12+v)+" there.",[0])
+ a.push(12+v);let i=a.length-1
+ show(0,"Append at the next opening","Add priority "+a[i]+" at index "+i+". This keeps the tree complete.",[i])
+ while(i&&a[i]>a[(i-1)>>1]){
+ let p=(i-1)>>1;[a[i],a[p]]=[a[p],a[i]]
+ show(1,"Bubble up","Priority "+a[p]+" moves above "+a[i]+". Check its new parent next.",[p,i]);i=p
+ }
+ show(2,"Inspect the top priority","The newly inserted task has reached the root. Save "+a[0]+" as the return value before replacing it.",[0])
+ let max=a[0];a[0]=a.pop()
+ show(2,"Extract "+max,"Move the final key to index 0. Only its downward path can now be out of order.",[0])
+ sink(a,0,a.length,(_,h,e,k)=>show(3,h,e,k))
+ let drop=a[1];a[1]=a.pop()
+ show(4,"Cancel priority "+drop,"Replace the task at index 1 with "+a[1]+". The root still dominates it, so check below.",[1])
+ sink(a,1,a.length,(_,h,e,k)=>show(5,h,e,k))
+ show(5,"Queue ready","The next task has priority "+a[0]+". No full sort was needed.",[0])
+})
+add(mod,"Heap sort","Sort in place by shrinking a max heap.","The green suffix is sorted and final. Unlike standard array merge sort, heap sort uses constant extra space. Unlike insertion sort, it need not preserve equal-key order.","Worst Θ(n log n)","Θ(1) extra",["Build a max heap","Swap root with last active key","Select larger child","Sift down if needed","Finish at size one"],(emit,v)=>{
+ let a=data(v),n=a.length;build(a)
+ const show=(l,h,e,k)=>emit(l,h,e,scene(a,k,n,"Active heap  /  sorted suffix"),a.length-n+" placed")
+ show(0,"Start with the maximum","Bottom-up construction puts "+a[0]+" at the root. The tree shows the active keys. The rail below also keeps the sorted suffix.",[0])
+ while(n>1){
+ n--;[a[0],a[n]]=[a[n],a[0]]
+ show(1,"Fix "+a[n]+" in place","Move the maximum into index "+n+". Exclude that cell from the next sift.",[0])
+ sink(a,0,n,(l,h,e,k)=>show(l+2,h,e,k))
+ }
+ n=0;show(4,"The smallest key remains","The first position is now final. Read the sorted array from left to right.",[])
+})
+add(mod,"AVL insertion & rotations","Keep a binary search tree shallow after each insertion.","Balance factor is left height minus right height. An inner bend needs two rotations. Each rotation preserves in-order key order and repairs local height.","Insertion O(log n)","O(log n) recursive stack",["Insert by search order","Check balance on return","Straighten an inner bend","Rotate the unbalanced root","Verify search order"],(emit,v)=>{
+ let keys=[[30,20,10],[30,10,20],[10,30,20]][v],root=null
+ const height=t=>t?1+Math.max(height(t.l),height(t.r)):0,b=t=>height(t.l)-height(t.r)
+ function show(l,h,e,t){
+ let lines=txt(320,19,"Balance = height(left) − height(right)",16),nodes=""
+ function draw(x,i){
+ if(!x)return
+ let [cx,cy]=point(i);cy=1.86*cy-36
+ if(i){let [px,py]=point((i-1)>>1);lines+=signal(px,1.86*py-36,cx,cy,x===t)}
+ nodes+=dial(cx,cy,x.k,x===t?"hot":l===4?"ok":"",27)+txt(cx+(cx>500?-60:60),cy,"b = "+b(x),15,Math.abs(b(x))>1?"var(--accent)":"var(--ink)")
+ draw(x.l,i*2+1);draw(x.r,i*2+2)
+ }
+ draw(root,0);emit(l,h,e,lines+nodes+txt(320,356,"Insert   "+keys.join("  →  ")), "Height "+height(root)+"   ·   Root balance "+b(root))
+ }
+ for(let k of keys){
+ let node={k},x=root
+ if(!x)root=node
+ else while(x){let d=k<x.k?'l':'r';show(0,"Search for a free link",k+(d==="l"?" is smaller than ":" is larger than ")+x.k+". Follow the "+(d==="l"?"left":"right")+" link.",x);if(!x[d]){x[d]=node;break}x=x[d]}
+ show(0,"Insert "+k,"Follow smaller keys left and larger keys right to an empty link.",node)
+ show(1,"Check the ancestors","Root balance is "+b(root)+". "+(Math.abs(b(root))>1?"Its magnitude exceeds one.":"The height difference is allowed."),root)
+ }
+ function rotate(t,d){let r=d==='l'?'r':'l',p=t[d];t[d]=p[r];p[r]=t;return p}
+ let d=b(root)>0?'l':'r',r=d==='l'?'r':'l'
+ if(root[d][r]){root[d]=rotate(root[d],r);show(2,"Rotate the child "+(r==='l'?'right':'left'),"Promote the middle key inside the heavy subtree. The long path is now straight.",root[d])}
+ root=rotate(root,d);show(3,"Rotate "+(d==='l'?'right':'left'),"Promote 20. The previous root becomes a child.",root)
+ show(4,"Balance restored","In-order traversal still gives 10, 20, 30. Every balance factor is zero.",null)
+})
+add("Lossless compression","Huffman prefix codes","Encode four symbols with as few weighted bits as possible.","Only leaves represent symbols, so no code is a prefix of another. A min-priority queue builds the tree in O(k log k) time for k distinct symbols. Bit counts omit the codebook.","Build O(k log k)","Tree Θ(k)",["Count symbol frequencies","Take two lightest trees","Combine and reinsert","Label left 0, right 1","Encode with leaf paths","Decode until a leaf, then reset"],(emit,v)=>{
+ let forest=[[2,3,5,11],[4,6,7,8],[1,2,5,9]][v].map((w,i)=>({w,s:"ABCD"[i]})),codes={},total=0
+ function show(l,h,e,nodes=[],label=""){
+ let x=0,lines="",shapes=""
+ function draw(t,d,path){
+ let y=42+78*d,c
+ if(t.s){c=95+150*x++;codes[t.s]=path}
+ else{
+ let a=draw(t.a,d+1,path+"0"),b=draw(t.b,d+1,path+"1");c=(a+b)/2
+ for(let [j,u] of [a,b].entries())lines+=signal(c,y,u,y+78,nodes.includes(j?t.b:t.a)||nodes.includes(t)&&l===2)+(l>=3?txt((c+u)/2+(j?15:-15),y+42,j,16):"")
+ }
+ shapes+=t.s?box(c-40,y-20,80,40,t.s+" · "+t.w,nodes.includes(t)?"hot":"ok"):dial(c,y,t.w,nodes.includes(t)?"hot":"",20)
+ return c
+ }
+ forest.forEach(t=>draw(t,0,""))
+ emit(l,h,e,lines+shapes+txt(320,342,label||"Frequencies  •  smallest first",15),forest.length+" tree"+(forest.length===1?"":"s")+"   ·   "+total+" weighted bits")
+ }
+ show(0,"Start with single symbols","Each leaf shows a symbol and its frequency. A fixed-width encoding would use two bits per symbol.")
+ while(forest.length>1){
+ let [a,b]=forest
+ show(1,"Choose the two minima","Take weights "+a.w+" and "+b.w+". They will share a parent.",[a,b])
+ let p={a,b,w:a.w+b.w};forest.splice(0,2,p);forest.sort((x,y)=>x.w-y.w);total+=p.w
+ show(2,"Combine into "+p.w,"Each symbol below this parent gains one bit. The accumulated cost is now "+total+" bits.",[p])
+ }
+ show(3,"Read paths from the root","Go left for 0 and right for 1. Stop at a symbol.",[],"Left = 0     •     Right = 1")
+ let table=[..."ABCD"].map(s=>s+" = "+codes[s]).join("     "),bits=codes.A+codes.D
+ show(4,"Encode AD","Write "+codes.A+" then "+codes.D+" to obtain "+bits+". The entire source takes "+total+" bits versus "+2*forest[0].w+" fixed-width bits.",[],table)
+ let t=forest[0],out=""
+ for(let i=0;i<bits.length;i++){
+ t=bits[i]==="0"?t.a:t.b
+ if(t.s)out+=t.s
+ show(5,"Read bit "+bits[i],t.s?"Emit "+t.s+" and return to the root.":"An internal node needs another bit.",[t],"Read "+bits.slice(0,i+1)+"     •     Output "+(out||"—"))
+ if(t.s)t=forest[0]
+ }
+})
+})()
+
+;
+;(()=>{
+const S='Design strategies',D='Dynamic programming',label=(y,t)=>txt(320,y,t,16,'var(--muted)'),motion=()=>typeof matchMedia!=='function'||!matchMedia('(prefers-reduced-motion: reduce)').matches,
+socket=(x,y,w,h,c='url(#rail)',r=10)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${c}"/>`,
+light=(x,y,c='#ff7330')=>`<circle cx="${x}" cy="${y}" r="3.2" fill="${c}">${motion()?'<animate attributeName="opacity" values=".3;1;.3;1" dur=".9s" fill="freeze"/>':''}</circle>`,
+grid=(a,b,M,i,j,path=[],reads=[])=>{
+ const w=Math.min(86,584/(b.length+1)),h=Math.min(48,241/(a.length+1)),x=320-w*(b.length+1)/2,y=182-h*(a.length+1)/2
+ const X=c=>x+w*(c+1.5),Y=r=>y+h*(r+1.5)
+ let s=socket(x-6,y-6,(b.length+1)*w+12,(a.length+1)*h+12)
+ s+=socket(x+9,y+h/2-3,w-18,6,'#050906',3)+light(x+14,y+h/2,'#5dd8b3')
+ b.forEach((v,c)=>s+=txt(X(c),Y(-1),v,16,c===j?'#ff9960':'#eeeade'))
+ a.forEach((v,r)=>{
+ s+=txt(X(-1),Y(r),v,Math.min(16,(w-5)/String(v).length*1.5),r===i?'#ff9960':'#eeeade')
+ b.forEach((_,c)=>{
+ const u=X(c)-w/2+3,t=Y(r)-h/2+3,active=r===i&&c===j,past=path.some(([rr,cc])=>rr===r&&cc===c),read=reads.some(([rr,cc])=>rr===r&&cc===c)
+ const val=M[r][c],empty=val==null&&!active
+ s+=socket(u,t+2,w-6,h-6,empty?'#101410':'#090b08',6)
+ if(!empty){
+ s+=socket(u,t,w-6,h-8,active?'url(#fire)':read||past?'#9cebcc':'url(#ceramic)',6)
+ s+=txt(X(c),Y(r),val??'?',Math.min(18,h*.48),'#171d19')
+ if(read||past)s+=socket(X(c)-10,t+h-13,20,3,'#006749',1.5)
+ }else s+=txt(X(c),Y(r),'·',16,'#9b9e95')
+ })
+ })
+ for(let [rr,cc] of reads){
+ let sx=X(cc),sy=Y(rr)+h/2-2,ex=X(j),ey=Y(i)+h/2-2
+ // A signal travels through the gutters from each dependency to the active answer.
+ let bend=sx+w/2,pathD='M'+sx+' '+sy+'H'+bend+'V'+ey+'H'+ex
+ s+='<path d="'+pathD+'" stroke="#44f0c3" stroke-width="1.8" fill="none"/>'
+ if(motion())s+='<circle cx="'+sx+'" cy="'+sy+'" r="3" fill="#fff8d4"><animateMotion dur=".72s" fill="freeze" path="M0 0H'+(bend-sx)+'V'+(ey-sy)+'H'+(ex-sx)+'"/></circle>' 
+ }
+ return s
+},range=n=>Array.from({length:n},(_,i)=>i),matrix=(n,m)=>range(n).map(()=>Array(m).fill(null))
+add(S,'Greedy interval scheduling','Reserve one room for as many activities as possible. Touching endpoints are allowed.','An earliest finish can replace the first activity in an optimal schedule without blocking later choices. This exchange proves the greedy choice for equal rewards.','O(n log n)','O(n) with output',['Sort by finish time','Set last end to −∞','Check start ≥ last end','Accept and update end','Skip conflicting activity','Return chosen activities'],(emit,v)=>{
+ const a=[[[1,4],[0,2],[2,5],[4,7],[5,8],[8,10]],[[0,9],[1,2],[2,3],[2,5],[3,6],[7,9]],[[1,3],[0,5],[4,6],[6,7],[7,10],[5,8]]][v].map(([l,r],i)=>[l,r,'ABCDEF'[i]])
+ let end=-Infinity,p=[]
+ function show(k,t,d,i){
+ let s=socket(62,49,535,265)+range(11).map(j=>txt(80+j*49,29,j,15)+'<path d="M'+(80+j*49)+' 54v254" stroke="#616b61" stroke-width="1" stroke-dasharray="4 5"/>').join('')
+ if(end>=0)s+=edge(80+49*end,44,80+49*end,315,'hot')+light(80+49*end,45)
+ a.forEach(([l,r,c],j)=>s+=txt(37,71+j*43,c)+box(80+l*49,55+j*43,(r-l)*49,32,l+'–'+r,j===i?'hot':p.includes(c)?'ok':''))
+ emit(k,t,d,s+label(344,'Accepted   '+(p.join(' → ')||'—')),'Activities selected: '+p.length)
+ }
+ show(0,'Inspect the requests','A long reservation may block several short ones. Order these requests by their ending times.')
+ a.sort((x,y)=>x[1]-y[1]);show(1,'Read from the top','The room is initially free. After each selection, the vertical mark shows the next free time.')
+ a.forEach(([l,r,c],i)=>{
+ show(2,'Check '+c,'Start '+l+' must be at least '+(isFinite(end)?end:'−∞')+'.',i)
+ if(l>=end){p.push(c);end=r;show(3,'Reserve '+c,'The room becomes available at '+r+'.')}
+ else show(4,'Skip '+c,'This activity begins before the room becomes free.',i)
+ });show(5,'Maximum schedule','Each accepted activity leaves as much time as possible for the rest.')
+})
+add(S,'Choosing a strategy','Make exact change with the fewest coins. Does the largest affordable coin always work?','Brute force tries all choices. Divide and conquer suits independent parts. Here smaller amounts recur, so store each optimum and reuse it.','O(kT) for k coins','O(T) for target T',['Take largest affordable coin','Set best[0] = 0','For each amount a','  best[a] = 1 + min(best[a−c])','Compare both answers'],(emit,v)=>{
+ let C=[[4,3,1],[5,4,1],[6,4,1]][v],T=[6,8,8][v],p=[],a=T,B=[0],P=[0]
+ function show(k,t,d,i=-1){
+ let plan=[]
+ for(let rem=i;rem>0;rem-=P[rem])plan.push(P[rem])
+ function coins(name,y,arr,col){
+ let s=txt(111,y,name,17),pos=320-34*(arr.length-1)
+ arr.forEach((z,h)=>{let x=pos+68*h;s+='<circle cx="'+x+'" cy="'+(y+3)+'" r="25" fill="#68645a"/><circle cx="'+x+'" cy="'+y+'" r="25" fill="url(#ceramic)" stroke="'+col+'" stroke-width="3"/>'+txt(x,y,z,22,'#171c19')})
+ return s+txt(533,y,'Sum '+arr.reduce((s,n)=>s+n,0),16,col)
+ }
+ emit(k,t,d,label(20,'Target '+T+'    •    Denominations   '+C.join('   '))+coins('Greedy',79,p,'var(--accent)')+grid(['Min'],range(T+1),[B],0,i,[],i>0?[[0,i-P[i]]]:[])+coins(i===T?'Optimal':'Best so far',294,plan,'var(--good)'),'Coins used   •   Greedy '+p.length+'   /   DP '+(B[T]??'…'))}
+ while(a){let c=C.find(c=>c<=a);p.push(c);a-=c;show(0,'Take '+c,'The local rule leaves '+a+' to pay. It never revisits its choice.')}
+ show(1,'Start with zero','Zero coins pay amount zero.',0)
+ for(let i=1;i<=T;i++){
+ let c=C.filter(x=>x<=i).reduce((q,x)=>B[i-x]<B[i-q]?x:q)
+ B[i]=1+B[i-c];P[i]=c
+ show(3,'Solve amount '+i,'Try each affordable first coin. Coin '+c+' leaves '+(i-c)+', which needs '+B[i-c]+' more.',i)}
+ show(4,'A counterexample','Greedy uses '+p.length+' coins. The optimal plan uses '+B[T]+'. Local choices need a proof.',T)
+})
+add(D,'Memoization and tabulation','Compute Fibonacci numbers without solving the same subproblem twice.','Memoization fills a cache on demand. Tabulation orders states so dependencies are ready. Keeping just the latest pair reduces tabulation to constant extra words.','Θ(n) additions','Θ(n) words',['F(0) = 0, F(1) = 1','If cached, reuse F(i)','Visit i−1 and i−2','Cache their sum','Fill table left to right'],(emit,v)=>{
+ const n=5+v,A=[0,1],B=[0,1],stack=[]
+ const show=(k,i,d)=>emit(k,['Base cases','Cache hit','Descend','Store F('+i+')','Bottom up'][k],d,label(38,'Goal   F('+n+')')+grid(['Memo','Table'],range(n+1),[A,B],+(k===4),i,[],[3,4].includes(k)?[[+(k===4),i-2],[+(k===4),i-1]]:[])+label(286,stack.length?'Call stack   •   newest on the right':'Call stack   •   empty')+stack.map((q,z)=>box(320+(z-stack.length/2)*67,307,61,39,'F('+q+')',z===stack.length-1?'hot':'')).join(''),'Memo entries: '+A.length)
+ show(0,0,'Both methods start with the same two known values.')
+ function f(i){
+ stack.push(i)
+ if(A[i]!=null)show(1,i,'F('+i+') is already '+A[i]+'. Return immediately.')
+ else {show(2,i,'Compute F('+(i-1)+') and F('+(i-2)+') first.');let a=f(i-1),b=f(i-2);A[i]=a+b;show(3,i,a+' + '+b+' = '+A[i]+'. Future calls can reuse this result.')}
+ stack.pop();return A[i]}
+ f(n)
+ for(let i=2;i<=n;i++){B[i]=B[i-1]+B[i-2];show(4,i,'F('+i+') = '+B[i-1]+' + '+B[i-2]+' = '+B[i]+'. No recursive calls are needed.')}
+})
+add(D,'0–1 knapsack','Maximize value within capacity W. Use each item at most once.','Both alternatives read the previous row, so an item cannot be counted twice. Time depends on the numeric capacity, making the algorithm pseudo-polynomial.','Θ(nW)','Θ(nW)',['Initialize row 0 and column 0','skip = K[i−1,w]','take = vᵢ + K[i−1,w−wᵢ] if fit','K[i,w] = max(skip, take)','Trace changed rows backward'],(emit,v)=>{
+ let W=5+v,A=[[2,4],[3,5],[4,8],[1,2]],M=matrix(5,W+1),p=[],r=[]
+ M[0].fill(0);M.forEach(x=>x[0]=0)
+ function show(k,t,d,i,j){emit(k,t,d,label(34,'Item (weight, value)     A (2,4)    B (3,5)    C (4,8)    D (1,2)')+grid(['∅','A','B','C','D'],range(W+1),M,i,j,p,k===3?[[i-1,j],...(j>=A[i-1][0]?[[i-1,j-A[i-1][0]]]:[])]:[])+label(339,'Capacity '+W+'    •    Selected   '+(r.join(' + ')||'—')),'Best at capacity: '+(M[4][W]??'…'))}
+ show(0,'Define the state','K[i,w] is the best value using only the first i items with capacity w.',0,0)
+ A.forEach(([a,b],z)=>{let i=z+1
+ for(let j=1;j<=W;j++){
+ let s=M[z][j],t=j>=a?M[z][j-a]+b:-Infinity;M[i][j]=Math.max(s,t)
+ show(3,'Item '+'ABCD'[z]+' · capacity '+j,'Skip for '+s+'. '+(j<a?'Too heavy to take.':'Take for '+b+' + '+M[z][j-a]+' = '+t+'.')+' Store '+M[i][j]+'.',i,j)
+ }})
+ let j=W
+ for(let i=4;i;i--){let u=j,c='ABCD'[i-1],take=M[i][j]!==M[i-1][j];if(take){r.push(c);j-=A[i-1][0]}p.push([i,u]);show(4,(take?'Pack ':'Skip ')+c,(take?'The value changes from '+M[i][u]+' to '+M[i-1][u]+' if this item is excluded. ':'The same value is available one row above. ')+'Capacity left is '+j+'.',i,u)}
+})
+add(D,'Rod cutting','Choose piece lengths that maximize selling revenue with no cutting cost.','After choosing the first piece, the remaining rod must be cut optimally. Repeated lengths are allowed.','Θ(n²)','Θ(n)',['R[0] = 0','Try every first piece k ≤ j','R[j] = max(price[k] + R[j−k])','Follow stored first cuts'],(emit,v)=>{
+ let P=[0,1,5,8,9,10,17,17,20].slice(0,7+v),n=P.length-1,R=[0],C=[0],parts=[]
+ function show(k,t,d,i,j){let x=48,s=''
+ for(let [idx,z] of parts.concat(j?[j]:[]).entries()){let w=544*z/n;s+=box(x,20,w-3,38,z,idx<parts.length?'ok':'hot');x+=w}
+ for(let h=0;h<=n;h++)s+=edge(48+h*544/n,61,48+h*544/n,69)
+ emit(k,t,d,s+grid(['Price','Best','First'],range(n+1),[P,R,C],k===3?2:1,i,[],k===2?[[0,C[i]],[1,i-C[i]]]:[])+label(334,'Pieces   '+(parts.join(' + ')||'uncut')),'Revenue: '+(R[n]??'…'))}
+ show(0,'Length zero','An empty rod earns nothing. Columns represent lengths.',0,n)
+ for(let i=1;i<=n;i++){
+ let a=range(i).map(k=>P[k+1]+R[i-k-1]);R[i]=Math.max(...a);C[i]=1+a.indexOf(R[i])
+ show(2,'Length '+i,'First-piece options yield '+a.join(', ')+'. Save the best revenue and first length '+C[i]+'.',i,n)}
+ for(let j=n;j;){let i=j;parts.push(C[j]);j-=C[j];show(3,'Sell length '+C[i],j+' units remain. The saved choices recover an optimal plan.',i,j)}
+})
+add(D,'Matrix-chain ordering','Parenthesize four matrices to minimize scalar multiplications without reordering them.','Every final multiplication splits the chain into two shorter chains. Both must already use their cheapest order.','Θ(n³)','Θ(n²)',['M[i,i] = 0','Increase interval length','Try each last split k','Keep cheapest split','Read split tree'],(emit,v)=>{
+ let a=[[10,30,5,60,2],[3,8,4,5,9],[20,3,6,2,8]][v],M=matrix(4,4),N=matrix(4,4),b=[...'ABCD']
+ b.forEach((c,i)=>{M[i][i]=0;N[i][i]=c})
+ function show(k,t,d,i,j,split){emit(k,t,d,label(35,b.map((c,z)=>c+' '+a[z]+'×'+a[z+1]).join('    ·    '))+grid(b,b,M,i,j,[],split==null?[]:[[i,split],[split+1,j]])+label(340,'Best order so far    '+N[i][j]),'Full chain cost: '+(M[0][3]??'…'))}
+ show(0,'One matrix','No multiplication is needed on the diagonal. A cell spans its row through its column.',0,0)
+ for(let l=1;l<4;l++)for(let i=0;i+l<4;i++){
+ let j=i+l
+ for(let k=i;k<j;k++){
+ let u=M[i][k],w=M[k+1][j],m=a[i]*a[k+1]*a[j+1],s=u+w+m
+ let better=s<(M[i][j]??Infinity);if(better){M[i][j]=s;N[i][j]='('+N[i][k]+N[k+1][j]+')'}
+ show(better?3:2,b[i]+' through '+b[j]+' · split after '+b[k],'Left '+u+' + right '+w+' + final product '+a[i]+'×'+a[k+1]+'×'+a[j+1]+' = '+s+'. Best so far: '+M[i][j]+'.',i,j,k)
+ }}
+ show(4,'Optimal order','Read the innermost pairs first. This plan uses '+M[0][3]+' scalar multiplications.',0,3)
+})
+add(D,'Longest common subsequence','Find the longest ordered sequence shared by two strings. Gaps are allowed.','A matching last symbol extends the diagonal prefix. On a mismatch at least one last symbol must be skipped. This supports sequence comparison and text diffs.','Θ(mn)','Θ(mn)',['Set empty prefixes to 0','Match: diagonal + 1','Mismatch: max(up, left)','Backtrack to an empty prefix'],(emit,v)=>{
+ let [a,b]=[['ABCD','ACBD'],['STONE','TONE'],['AGGT','GAT']][v],M=matrix(a.length+1,b.length+1),p=[],r=''
+ M[0].fill(0);M.forEach(x=>x[0]=0)
+ function show(k,t,d,i,j){emit(k,t,d,label(32,a+'   ×   '+b)+grid(['∅',...a],['∅',...b],M,i,j,p,k===1?[[i-1,j-1]]:k===2?[[i-1,j],[i,j-1]]:[])+label(341,'Recovered suffix    '+(r||'—')),'LCS length: '+(M[a.length][b.length]??'…'))}
+ show(0,'Prefix lengths','Rows and columns extend prefixes by one symbol. An empty prefix shares zero symbols.',0,0)
+ for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++){
+ let m=a[i-1]===b[j-1];M[i][j]=m?1+M[i-1][j-1]:Math.max(M[i-1][j],M[i][j-1])
+ show(m?1:2,a[i-1]+' vs '+b[j-1],(m?'Extend the diagonal value '+M[i-1][j-1]+' by one.':'Compare '+M[i-1][j]+' above with '+M[i][j-1]+' to the left. Choose the larger value.')+' Store '+M[i][j]+'.',i,j)}
+ let i=a.length,j=b.length
+ while(i&&j){p.push([i,j]);let m=a[i-1]===b[j-1]
+ if(m){r=a[--i]+r;j--}else if(M[i-1][j]===M[i][j])i--;else j--
+ show(3,m?'Keep '+r[0]:'Skip one symbol',i&&j?'Move to the prefix that supplied this length.':'One longest shared subsequence is '+r+'.',i,j)}
+})
+})();
+
+;
+;(()=>{
+const G='Graph exploration',M='Spanning trees',S='Shortest paths',V=[0,1,2,3,4],N=i=>'ABCDE'[i],val=x=>x===Infinity?'∞':x,join=a=>a.map(N).join('  ')||'—';
+const P=[[48,184],[151,70],[151,287],[261,184],[353,287]];
+function data(v,neg=false){
+ let weights=[[4,6,1,2,5,6,3],[6,2,3,3,2,7,5],[2,8,2,6,1,3,4]][v];
+ return [[0,1],[0,2],[1,2],[1,3],[2,3],[2,4],[3,4]].map(([a,b],i)=>[a,b,neg&&i===2?-3:weights[i]])
+}
+const ink='var(--ink)',hot='var(--accent)',ok='var(--good)',muted='var(--muted)';
+const plate=(x,y,w,h)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="11" fill="url(#rail)" stroke="#ffffffa6" stroke-width="2"/>';
+const pulse=(x,y,u,v)=>'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="#ffc655" stroke-width="4" stroke-linecap="round" pathLength="100" stroke-dasharray="5 103" stroke-dashoffset="6" class="graphPulse"/>';
+const motion='<style>@media(prefers-reduced-motion:no-preference){.graphPulse{animation:cs332Route 1.25s ease-in-out 1}@keyframes cs332Route{from{stroke-dashoffset:6}to{stroke-dashoffset:-100}}}</style>';
+function picture(E,active,marked,chosen,focus,rows,directed=false,weighted=true){
+ let svg=motion+txt(103,19,directed?'DIRECTED':'UNDIRECTED',13,muted)+txt(290,19,weighted?'WEIGHTED':'UNWEIGHTED',13,muted);
+ E.forEach(e=>{
+ let [a,b,w]=e;if(!directed&&active===a)[a,b]=[b,a];
+ let [x,y]=P[a],[u,v]=P[b],h=Math.hypot(u-x,v-y),dx=(u-x)/h,dy=(v-y)/h,l=u-29*dx,t=v-29*dy;
+ let live=focus===e,on=chosen.includes(e),c=live?hot:on?ok:muted;
+ let d='M'+x+' '+y+'L'+l+' '+t;
+ svg+='<path d="'+d+'" stroke="#ffffff95" stroke-width="8"/><path d="'+d+'" stroke="'+c+'" stroke-width="'+(live?6:on?4:2.3)+'"/>';
+ if(live)svg+=pulse(x+28*dx,y+28*dy,l,t);
+ if(directed)svg+='<path d="M'+l+' '+t+' l'+(-12*dx-6*dy)+' '+(-12*dy+6*dx)+' l'+12*dy+' '+(-12*dx)+'Z" fill="'+c+'"/>';
+ if(weighted)svg+='<circle cx="'+(x+u)/2+'" cy="'+(y+v)/2+'" r="15" fill="#faf8ef" stroke="'+c+'"/>'+txt((x+u)/2,(y+v)/2+1,w,16,c);
+ });
+ V.forEach(i=>{let [x,y]=P[i],selected=i===active,inTree=marked.includes(i),c=selected?hot:inTree?ok:muted;
+ svg+='<circle cx="'+x+'" cy="'+(y+2)+'" r="28" fill="url(#rail)"/><circle cx="'+x+'" cy="'+(y-1)+'" r="24" fill="url(#'+(selected?'fire':'ceramic')+')" stroke="'+c+'" stroke-width="3"/>'+txt(x,y-3,N(i),20,'#202421')+'<path d="M'+(x-7)+' '+(y+14)+'h14" stroke="'+c+'" stroke-width="4" stroke-linecap="round"/>'});
+ svg+=txt(198,345,focus?N(focus[0])+(directed?' → ':' — ')+N(focus[1])+(weighted?'     ·     weight '+focus[2]:'     ·     discovery edge'):E.length+' edges    ·    5 vertices',15,focus?hot:muted);
+ if(typeof rows==='string')return svg+rows;
+ return svg+txt(513,35,rows[0],16,muted)+rows.slice(1).map((r,i)=>box(400,59+i*50,226,40,r[0],r[1])).join('')
+}
+function rows(d,prev,k){
+ let x=txt(435,37,'Node',14,muted)+txt(512,37,'Cost',14,muted)+txt(591,37,'Via',14,muted)+plate(397,54,233,263);
+ return x+V.map(i=>[N(i),val(d[i]),N(prev[i])||'—'].map((z,j)=>box(404+j*74,62+i*51,70,43,z,k===i?'hot':d[i]!==Infinity?'ok':'')).join('')).join('')
+}
+function visits(q,seen,depth,dfs){
+ let s=txt(513,41,dfs?'Stack    ·    top →':'Queue    ·    ← front',16,muted)+txt(513,145,'Discovery order',16,muted)+txt(513,246,dfs?'Depth from root':'Hops from A',16,muted);
+ return s+[q,seen].map((a,i)=>plate(396,55+i*104,234,58)+a.map((z,j)=>box(404+44*j,63+i*104,40,42,N(z),i?'ok':j===(dfs?a.length-1:0)?'hot':'')).join('')).join('')+V.map(i=>txt(425+i*44,275,N(i),15,muted)+box(405+i*44,289,40,40,depth[i]??'–',depth[i]===undefined?'':'ok')).join('')
+}
+add(G,'Graph representations','How can one network become a list or a matrix?','An undirected edge has two entries. A directed edge has only its outgoing entry. With weights, reserve ∞ for a missing connection so zero remains a valid cost.','O(V + E) list build','Θ(V²) matrix',( ['Create one row per vertex','Read every outgoing connection','Write a 1 for each neighbor','Compare lookup and storage'] ),(emit,v)=>{
+ let E=data(v),direct=v===1;if(v===2)E=E.filter(e=>e[1]!==4);
+ let adj=V.map(i=>E.flatMap(([a,b])=>a===i?[b]:!direct&&b===i?[a]:[]));
+ let show=(k,m)=>picture(E,k,[],E.filter(([a,b])=>a===k||!direct&&b===k),null,m?
+ txt(510,25,'Adjacency matrix',16,muted)+plate(427,76,206,240)+V.map(i=>txt(450+40*i,59,N(i),16,muted)+txt(406,103+i*47,N(i),16,muted)+V.map(j=>box(432+40*j,83+i*47,36,40,+adj[i].includes(j),k===i?'hot':adj[i].includes(j)?'ok':'')).join('')).join(''):
+ ['Adjacency list',...V.map(i=>[N(i)+'   │   '+join(adj[i]),k===i?'hot':''])],direct,false);
+ let metric=E.length+' edges · '+(direct?'directed':'undirected');
+ emit(0,'Read the network','Letters identify vertices. Each link describes a possible move. An arrow permits travel only in its indicated direction.',show(-1,false),metric);
+ V.forEach(i=>emit(1,'Neighbors of '+N(i),adj[i].length?'From '+N(i)+' you can move directly to '+join(adj[i])+'. The list stores just these neighbors.':'This row has no outgoing connections.',show(i,false),adj[i].length+' neighbors'));
+ emit(2,'Convert to a matrix','Read row A across columns A through E. A one marks a direct link. The full table needs 25 cells even when most are zero.',show(0,true),'5 × 5 matrix');
+ emit(3,'Choose a representation','A matrix checks any pair in constant time and takes Θ(V²) space. A list stores Θ(V + E) entries, saving space when the graph is sparse.',show(-1,true),adj.flat().length+' list entries')
+});
+for(let dfs of [false,true])add(G,dfs?'Depth-first search':'Breadth-first search',dfs?'How far can you follow one branch before returning?':'How many edges separate A from each reachable vertex?',dfs?'DFS returns to a parent only after exploring every child. Restart at each unseen vertex to count undirected components. Tree depth need not be the shortest distance.':'The queue processes vertices in layers. The first discovery gives the shortest hop count on unweighted edges. DFS can reach the same vertex by a longer route.','Θ(V + E) with adjacency lists','O(V) auxiliary',[dfs?'Push a new root':'Enqueue A',dfs?'Inspect top of stack':'Remove queue front','Discover unseen neighbor',dfs?'Return when exhausted':'Finish this vertex','Report traversal'],(emit,v)=>{
+ let E=data(v).filter(e=>v===0||v===1&&e[1]!==4||v===2&&e[0]!==1),seen=[],q=[],tree=[],depth=[],components=0;
+ function show(l,title,msg,i,e){let list=visits(q,seen,depth,dfs);
+ emit(l,title,msg,picture(E,i,seen,tree,e,list,false,false),seen.length+' discovered · '+tree.length+' tree edges')}
+ for(let r of V){
+ if(seen.includes(r)||!dfs&&r!==0)continue;
+ components++;seen.push(r);q.push(r);depth[r]=0;
+ show(0,'Start at '+N(r),r?'An unseen vertex starts a separate connected component.':'Mark A immediately to prevent a second visit.',r);
+ while(q.length){
+ let i=dfs?q[q.length-1]:q.shift();
+ show(1,'Explore '+N(i),dfs?'Try the first remaining unseen neighbor. Keep the parent on the stack.':'Take the oldest waiting vertex and inspect all its neighbors.',i);
+ let child=false;
+ for(let e of E){
+ if(!e.slice(0,2).includes(i))continue;let j=e[0]+e[1]-i;
+ if(seen.includes(j))continue;
+ seen.push(j);depth[j]=depth[i]+1;tree.push(e);q.push(j);
+ show(2,N(i)+' → '+N(j),'Record '+N(i)+' as parent. '+N(j)+' enters the '+(dfs?'stack':'queue')+' at depth '+depth[j]+'.',j,e);
+ child=true;if(dfs)break
+ }
+ if(dfs&&child)continue;if(dfs)q.pop();show(3,'Finish '+N(i),'Every neighbor is already marked. '+(dfs?'Pop this vertex.':'Continue with the queue.'),i)
+ }}
+ show(4,'Traversal complete',dfs?'Found '+components+' connected component(s). The forest has one fewer edge than vertices per component.':seen.length===5?'All five vertices are reachable from A. The graph is connected.':'Any blank distance marks a vertex outside A’s component.',-1)
+});
+for(let kr of [false,true])add(M,kr?'Kruskal’s algorithm':'Prim’s algorithm','Connect all five vertices with the smallest total edge cost.',kr?'Kruskal grows a forest. An edge joining different components is safe by the cut property. Prim grows a single tree instead.':'The lightest edge crossing a cut that respects the tree can extend an optimal solution. A min-priority queue can track the cheapest connection per outside vertex.',kr?'O(E log E) with disjoint sets':'O(VE) scan','O(V + E)',[kr?'Sort edges by weight':'Start with A',kr?'Read next edge':'Find lightest crossing edge',kr?'Skip if roots match':'Check the cut','Join components','Stop after V − 1 edges'],(emit,v)=>{
+ let E=data(v),tree=[],group=V.slice(),cost=0,edges=E.slice().sort((a,b)=>a[2]-b[2]);
+ function show(l,title,msg,e){emit(l,title,msg,picture(E,e?e[1]:-1,kr?[...new Set(tree.flatMap(t=>t.slice(0,2)))]:V.filter(i=>group[i]===group[0]),tree,e,['Selected edges',...tree.map(([i,j,w])=>[N(i)+' — '+N(j)+'    ·    '+w,'ok']),['Total   '+cost,'hot']]),tree.length+' / 4 edges · cost '+cost)}
+ show(0,kr?'Begin with five sets':'Seed one tree',kr?'Read edges in nondecreasing weight order. Each vertex initially represents its own component.':'A starts inside the tree. Evaluate only edges with one endpoint inside and one outside.');
+ while(tree.length<4){
+ let e=kr?edges.shift():edges.find(([i,j])=>(group[i]===group[0])!==(group[j]===group[0])),[i,j,w]=e;
+ show(1,'Consider '+N(i)+' — '+N(j),kr?'The next lightest remaining edge costs '+w+'. Compare the component representatives.':'The minimum crossing cost is '+w+'. Internal edges cannot add a vertex.',e);
+ if(!kr)show(2,'Check the cut',N(group[i]===group[0]?i:j)+' is already inside. '+N(group[i]===group[0]?j:i)+' is outside. Joining them adds one vertex without forming a cycle.',e);
+ if(group[i]===group[j]){show(2,'Avoid a cycle','These endpoints are already connected. A second route adds unnecessary cost.',e);continue}
+ group=group.map(g=>g===group[j]?group[i]:g);tree.push(e);cost+=w;
+ show(3,'Accept '+N(i)+' — '+N(j),'Add '+w+' to the tree cost. '+(kr?'Current components: '+[...new Set(group)].map(g=>'('+join(V.filter(t=>group[t]===g))+')').join('  '):'The growing tree now contains '+join(V.filter(t=>group[t]===group[0]))+'.'),e)
+ }
+ show(4,'A minimum spanning tree','All vertices are connected with four edges. Compare the other method on this example. Equal weights can permit different optimal trees.')
+});
+for(let m of [0,1,2]){
+let bf=m===1,dag=m===2;
+add(S,['Dijkstra’s algorithm','Bellman–Ford','DAG shortest paths'][m],'Find the cheapest directed routes from A.',[
+'With nonnegative weights, a later detour cannot improve the minimum unsettled distance. A binary heap can replace the linear minimum scan.',
+'After k passes every shortest path with at most k edges has been accounted for. A reachable negative cycle permits unlimited improvements downstream.',
+'Topological order puts each predecessor first. All incoming contributions are known when a vertex is processed, even with negative weights.'
+][m],['O(V² + E) with linear min scan','O(VE)','Θ(V + E)'][m],'O(V)',['Set d[A] = 0, others = ∞',bf?'Repeat up to V − 1 passes':dag?'Visit in topological order':'Take minimum unsettled vertex','trial = d[u] + weight(u,v)','If smaller, set d[v] and parent',bf?'Check for further improvement':'Return costs and parents'],(emit,v)=>{
+ let E=data(v,!!m),d=[0,Infinity,Infinity,Infinity,Infinity],prev=[],done=[],count=0;
+ if(bf&&v===2)E[3]=[3,1,-2];
+ let show=(l,t,s,k,e)=>emit(l,t,s,picture(E,k,done,E.filter(([i,j])=>prev[j]===i),e,rows(d,prev,k),true),'Relaxation attempts · '+count);
+ show(0,'Initialize the source','A costs zero to reach. Infinity means no route has been found yet. The via column stores the predecessor.',0);
+ for(let n=0;n<(bf?4:5);n++){
+ let i=bf?-1:dag?n:V.filter(j=>!done.includes(j)).sort((a,b)=>d[a]-d[b])[0];
+ if(!bf)done.push(i);
+ show(1,bf?'Pass '+(n+1):'Process '+N(i),bf?'Scan edges from E’s incoming links back toward A. Improvements may propagate across several passes.':dag?'Order A, B, C, D, E respects every arrow. Relax the outgoing edges now.':'The smallest remaining tentative distance is '+d[i]+'. Settle this vertex.',i);
+ let changed=false;
+ for(let e of bf?E.slice().reverse():E.filter(e=>e[0]===i)){
+ let [a,b,w]=e,trial=d[a]+w;count++;
+ show(2,N(a)+' → '+N(b),val(d[a])+' + ('+w+') = '+val(trial)+'. '+(trial<d[b]?'This beats '+val(d[b])+'.':'Keep the current cost of '+val(d[b])+'.'),b,e);
+ if(trial<d[b]){changed=true;d[b]=trial;prev[b]=a;show(3,'Improve '+N(b),'Set the distance to '+trial+' and record '+N(a)+' as predecessor.',b,e)}
+ }
+ if(bf&&!changed)break
+ }
+ function route(){let z=[4];while(z[0]!==0&&z.length<=5)z.unshift(prev[z[0]]);return z}
+ let bad=bf&&E.find(([a,b,w])=>d[a]+w<d[b]);
+ show(4,bad?'Negative cycle detected':'Shortest distances',bad?'B → C → D → B costs −4. A can reach that cycle, so repeating it makes the cost to E arbitrarily small. Displayed costs are provisional.':(bf?'No edge can improve further. ':'')+'E costs '+d[4]+'. Follow via entries backward to A, then reverse the sequence to get '+route().map(N).join(' → ')+'.',bad?bad[1]:4,bad)
+})
+}
+add(S,'Floyd–Warshall','Find costs between every ordered pair.','At stage k, paths may use only the first k vertices internally. A negative diagonal after completion signals a negative cycle. Unlike Dijkstra, this method tolerates negative edges.','Θ(V³)','Θ(V²)',['Initialize diagonal and edge costs','Allow intermediate k','Compare D[i,j] with D[i,k] + D[k,j]','Keep the smaller distance','Return all pairs'],(emit,v)=>{
+ let E=data(v,v===1),D=V.map(i=>V.map(j=>i===j?0:Infinity));E.forEach(([i,j,w])=>D[i][j]=w);
+ let changes=0;
+ function show(l,t,s,k,a,b){
+ let svg=motion+txt(320,18,'From row  →  to column',17)+plate(76,66,500,278);
+ V.forEach(i=>{
+ svg+=txt(129+i*98,51,N(i),17)+txt(54,96+i*54,N(i),17);
+ V.forEach(j=>svg+=box(85+j*98,74+i*54,88,44,val(D[i][j]),a===i&&b===j?'hot':a!=null?(i===a&&j===k||i===k&&j===b?'ok':''):k===i||k===j?'ok':''))
+ });
+ if(a!=null){
+ let X=j=>129+j*98,Y=i=>96+i*54;
+ svg+=pulse(X(k),Y(a)-18,X(b),Y(a)-18)+pulse(X(b)+36,Y(k),X(b)+36,Y(a));
+ }
+ emit(l,t,s,svg,changes+' improvements')
+ }
+ show(0,'Only direct routes','Start with zero on the diagonal, edge weights for direct links and infinity elsewhere.');
+ for(let k of V){
+ show(1,'Allow '+N(k),'Use the highlighted column to enter '+N(k)+' and the highlighted row to leave it. Check every ordered pair.',k);
+ for(let i of V)for(let j of V){
+ let p=D[i][k]+D[k][j];
+ if(p<D[i][j]){
+ show(2,N(i)+' → '+N(k)+' → '+N(j),D[i][k]+' + ('+D[k][j]+') = '+p+', better than '+val(D[i][j])+'.',k,i,j);
+ D[i][j]=p;changes++;show(3,'Replace the cell','The new distance from '+N(i)+' to '+N(j)+' is '+p+'.',k,i,j)
+ }}
+ }
+ show(4,'Read any pair','Every intermediate is allowed. A to E costs '+D[0][4]+'. Infinity still marks unreachable pairs.')
+});
+})();
+
+;
+;(()=>{
+const S='String matching', H='Hard problems', join=a=>a.join(''), letter=i=>'ABCDE'[i]
+const words=v=>v===3?customWords:[['ACCABABAC','ABA'],['BACAAACA','ACA'],['ABCBACBAC','BAC']][v]
+const ink='var(--ink)',orange='var(--accent)',green='var(--good)',grey='var(--muted)'
+function rail(x,y,w,h){return '<rect x="'+x+'" y="'+(y+2)+'" width="'+w+'" height="'+h+'" rx="13" fill="#fffc"/><rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="13" fill="url(#rail)"/>'}
+function travel(x,y,u,v){
+if(typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches)return ''
+return '<circle cx="'+x+'" cy="'+y+'" r="5" fill="#ff6c23" stroke="#fff" stroke-width="1.4"><animateMotion path="M 0 0 L '+(u-x)+' '+(v-y)+'" dur=".72s" repeatCount="1" fill="freeze"/></circle>'}
+function strip(s,p,i,j,note,found){
+let x=320-27*(s.length-1),left=x+54*i,target=left+54*j,w=p.length*54
+let a=txt(320,24,'TEXT   /   '+s.length+' characters',14,grey)+rail(x-32,68,s.length*54+10,63)+
+join([...s].map((c,k)=>txt(x+54*k,51,k,13)+box(x+54*k-23,76,46,45,c,j>=0&&j<p.length&&k===i+j?'hot':k>=i&&k<i+j?'ok':'')))+
+'<path d="M'+(left-24)+' 137v9 h'+(w-6)+'v-9" stroke="'+orange+'" fill="none" stroke-width="2"/>'+
+rail(left-32,172,w+10,63)+
+join([...p].map((c,k)=>box(left+54*k-23,180,46,45,c,k===j?'hot':k<j?'ok':'')))+
+txt(left+54,254,'PATTERN  /  i = '+i,14,grey)+txt(320,290,note,17)+rail(125,310,390,43)+txt(320,332,'Match offsets   ·   '+(found.join(', ')||'none yet'),17,'#b0f6d9')
+if(j>=0&&j<p.length)a+=edge(target,129,target,171,'hot')+travel(target,134,target,167)
+return a}
+add(S,'Naive matching','Find every occurrence, including overlaps.','Each failed alignment rules out just that starting offset. Advancing by one keeps overlapping matches.','O((n − m + 1)m), m ≤ n','O(1) excluding output',['for each legal offset i','  compare T[i+j] with P[j]','  stop at first mismatch','  report i if all match','return offsets'],(emit,v)=>{
+let [s,p]=words(v),hits=[],count=0
+for(let i=0;i<=s.length-p.length;i++){
+let draw=(l,h,d,j)=>emit(l,h,d,strip(s,p,i,j,'Offset '+i+'   ·   '+p+' in '+s,hits),count+' comparisons')
+if(!i)draw(0,'Align the first characters','The numbers above the text are zero-based positions. Start with the pattern on the left.',0)
+let j=0
+for(;j<p.length;j++){
+let ok=s[i+j]===p[j]; count++
+draw(ok?1:2,ok?'Equal characters':'Reject offset '+i,s[i+j]+(ok?' matches ':' differs from ')+p[j]+(ok?'. Keep this alignment.':'. Shift right by one.'),j)
+if(!ok)break
+}
+if(j===p.length){hits.push(i);draw(3,'Record a match','All characters agree. Continue scanning for further matches.',j)}
+}
+emit(4,'Read the offsets','The last legal alignment starts at n − m. Every possible start has now been tested.',strip(s,p,hits.at(-1)??(s.length-p.length),hits.length?p.length:-1,hits.length?'Review the last verified match':'No match at any offset',hits),count+' comparisons')
+})
+add(S,'Rabin–Karp','Filter candidate windows with a rolling hash.','Equal strings have equal hashes. The reverse can fail, so verify candidates character by character.','O(n + m + hm) for h hash hits','O(1) excluding output',['hash pattern and first window','if window hash = target hash','  verify characters and report matches','roll by removing left and adding right','return verified offsets'],(emit,v)=>{
+let [s,p]=words(v),hits=[],num=c=>' ABC'.indexOf(c),hash=t=>[...t].reduce((a,c)=>(3*a+num(c))%5,0),goal=hash(p),z=hash(s.slice(0,3)),checks=0,i=0
+function show(l,h,d,j=-1){emit(l,h,d,strip(s,p,i,j,'Window hash  '+z+'     /     Target  '+goal,hits),checks+' candidate checks')}
+show(0,'Encode three characters','Use A = 1, B = 2, C = 3. Hash xyz as (9x + 3y + z) mod 5. This small modulus makes collisions easy to see.')
+for(;;){
+show(1,z===goal?'Possible match':'Skip verification',z===goal?'The hashes agree. Check the letters next.':'Different hashes guarantee different strings.')
+if(z===goal){
+checks++;let w=s.slice(i,i+3),ok=w===p
+if(ok)hits.push(i)
+show(2,ok?'Verified match':'Spurious hit',w+(ok?' equals ':' differs from ')+p+'. '+(ok?'Save offset '+i+'.':'Reject this collision.'),ok?3:[...w].findIndex((c,k)=>c!==p[k]))
+}
+if(i+3===s.length)break
+let old=z,a=num(s[i]),b=num(s[i+3]);z=((z-9*a)*3+b)%5;z=(z+5)%5;i++
+show(3,'Roll the window','(('+old+' − 9 × '+a+') × 3 + '+b+') mod 5 = '+z+'. Reuse the previous hash.')
+}
+show(4,'Count verified results','Only '+hits.length+' of '+checks+' candidates passed verification. Repeated collisions can cost Θ(nm).')
+})
+add(S,'Finite automaton','Read the text once while remembering the longest matching prefix.','State q means the last q letters form a pattern prefix. Even the accepting state can lead directly to a partial match.','O(n) scan after preprocessing','O(m × alphabet size) table',['build prefix transition table','q ← transition[q, character]','if q = m then report start','return all matches'],(emit,v)=>{
+let [s,p]=words(v),q=0,hits=[],chars='ABC'
+let table=[0,1,2,3].map(k=>[...chars].map(c=>[3,2,1,0].find(j=>(p.slice(0,k)+c).endsWith(p.slice(0,j)))))
+function draw(i,from){
+let xpos=k=>320+(k-(s.length-1)/2)*51
+let a=rail(xpos(0)-31,22,s.length*51+11,54)+join([...s].map((c,k)=>txt(xpos(k),12,k,12,grey)+box(xpos(k)-21,29,42,38,c,k===i?'hot':k<=i?'ok':'')))+
+join([...('q'+chars)].map((c,j)=>txt(72+j*56,110,c,17,chars[j-1]===s[i]?orange:ink)))+
+join(table.map((row,k)=>txt(72,144+k*43,k,17,k===from?orange:ink)+join(row.map((n,j)=>box(106+j*56,126+k*43,44,34,n,k===from&&chars[j]===s[i]?'hot':'')))))+
+txt(459,110,'Prefix of '+p,17)+rail(374,133,170,64)+join([...p].map((c,k)=>box(383+k*52,141,47,46,c,k<q?'ok':'')))+
+txt(459,229,from<0?'State   '+q:'q = '+from+'    →    '+s[i]+'    →    '+q,20,orange)+txt(459,271,'Suffix   '+(p.slice(0,q)||'∅'),17)+rail(126,310,388,43)+txt(320,332,'Matches   '+(hits.join(', ')||'—'),17,'#b0f6d9')
+if(from>=0)a+=travel(265,144+from*43,378,224)
+return a}
+emit(0,'Read a transition','Rows are current states. Each column gives the next state for one letter. Build each entry by keeping the longest suffix that is also a pattern prefix.',draw(-1,-1),'Start · q = 0')
+for(let i=0;i<s.length;i++){
+let old=q;q=table[q][chars.indexOf(s[i])]
+emit(1,'Read '+s[i]+' at '+i,'From state '+old+', the highlighted cell leads to '+q+'. The matching suffix has length '+q+'.',draw(i,old),(i+1)+' transitions')
+if(q===3){hits.push(i-2);emit(2,'Accept','The complete pattern ends here. Record '+(i-2)+' and keep the state to preserve overlaps.',draw(i,old),hits.length+' matches')}
+}
+emit(3,'One lookup per letter','Unlike a hash filter, this table gives exact matches. Its construction cost is easiest to justify when reusing the pattern.',draw(s.length-1,-1),s.length+' transitions')
+})
+const cities=v=>[[[0,1],[3,1],[9,3],[7,7],[1,6]],[[0,3],[3,1],[9,3],[6,6],[2,7]],[[0,3],[3,-1],[9,2],[8,6],[3,5]]][v]
+for(let fast of [false,true])add(H,fast?'Nearest-neighbor tour':'Exact travelling salesman',fast?'How much does the nearest unvisited city cost in the long run?':'Visit each city once and return to A with minimum total distance.',fast?'A cheap next move can force an expensive return. Trying another start may help but gives no proof of optimality.':'Fixing the start removes cyclic duplicates. Symmetric distances also let us skip reverse tours. The remaining search still grows factorially.',fast?'Θ(n²)':'Θ(n!) scoring complete tours','O(n) auxiliary',fast?['start at A','choose closest unused city','close the cycle','compare with exact benchmark']:['fix A and skip reverse duplicates','score each complete route','keep the cheapest route','return the minimum'],(emit,v)=>{
+let P=cities(v),x=i=>62+P[i][0]*46,y=i=>69+P[i][1]*30,d=(i,j)=>Math.abs(P[i][0]-P[j][0])+Math.abs(P[i][1]-P[j][1]),cost=a=>a.slice(1).reduce((s,c,i)=>s+d(a[i],c),0),best=Infinity,winner=[],count=0
+function draw(a){
+let r=rail(522,18,110,286)+txt(577,45,'LEGS',14,'#fff')
+let b=''
+for(let i=1;i<a.length;i++){
+let u=a[i-1],t=a[i],last=i===a.length-1
+r+=edge(x(u),y(u),x(t),y(t),last?'hot':'ok')
+if(last)b=travel(x(u),y(u),x(t),y(t))
+r+=txt(577,50+i*44,letter(u)+' → '+letter(t)+'   '+d(u,t),15,last?'#ff9b60':'#b0f6d9')
+}
+return r+b+join(P.map(([u,v],i)=>box(x(i)-22,y(i)-20,44,38,letter(i),i===a.at(-1)?'hot':a.includes(i)?'ok':'')+txt(x(i),y(i)+34,'('+u+', '+v+')',13)))+txt(320,349,a.map(letter).join(' → ')+'     ·     '+cost(a)+' units',19)}
+emit(0,'Set out from A','Use Manhattan distance |Δx| + |Δy|. The lines show visit order. Each city can only appear once before the return.',draw([0]),'5 cities')
+let used=new Set([0])
+function visit(a){
+if(a.length<P.length){for(let c of [1,4,2,3])if(!used.has(c)){a.push(c);used.add(c);visit(a);used.delete(c);a.pop()}return}
+if(a[1]>a.at(-1))return
+a=[...a,0];let n=cost(a),better=n<best;count++
+if(better){best=n;winner=a}
+if(!fast)emit(better?2:1,better?'Keep this tour':'Keep the incumbent','This circuit costs '+n+'. The cheapest so far costs '+best+'.',draw(a),count+' / 12 tours')
+}
+visit([0])
+if(!fast){emit(3,'Optimality by exhaustion','All 4! / 2 distinct circuits were scored. No shorter tour remains.',draw(winner),'Minimum '+best);return}
+let a=[0]
+while(a.length<5){
+let u=a.at(-1),left=[1,2,3,4].filter(i=>!used.has(i)),next=left.reduce((c,t)=>d(u,c)<=d(u,t)?c:t);a.push(next);used.add(next)
+emit(1,'Travel to '+letter(next),'Distances from '+letter(u)+' are '+left.map(i=>letter(i)+' = '+d(u,i)).join(', ')+'. Break ties alphabetically.',draw(a),cost(a)+' units')
+}
+a.push(0);emit(2,'Return to A','The final edge adds '+d(a[4],0)+' units. Every city is visited.',draw(a),'Greedy '+cost(a))
+emit(3,'Inspect the exact optimum','Enumeration gives '+best+' units. The heuristic spent '+(cost(a)-best)+' extra units. The quadratic bound excludes this separate benchmark.',draw(winner),'Gap +'+(cost(a)-best))
+})
+add(H,'Polynomial reductions','Turn a Hamiltonian cycle question into a tour budget question.','A ≤ₚ B means a polynomial transformation preserves yes and no answers. A solver for B would solve A, so the direction matters.','Θ(n²) transformation','Θ(n²) output',['read undirected graph G','complete graph with costs 1 and 2','set budget to vertex count','map answers both ways','transfer hardness'],(emit,v)=>{
+let G=[['AB','BC','CD','AD'],['AB','BC','CD'],['AB','AC','BC','BD','CD']][v],X=[195,445,445,195],Y=[68,68,260,260]
+let draw=k=>{
+let route=[[0,1,2,3,0],[0,1,2,3,0],[0,1,3,2,0]][v]
+let z=txt(320,18,k<3?['Source graph','Complete weighted graph','Threshold test'][k]:v===1?'Cheapest cycle costs 5  ·  NO':'Cycle costs 4  ·  YES',17,k<3?ink:v===1?orange:green)
+for(let i=0;i<4;i++)for(let j=i+1;j<4;j++){
+let ok=G.includes(letter(i)+letter(j))
+if(!ok&&!k)continue
+let chosen=route.some((u,l)=>u===i&&route[l+1]===j||u===j&&route[l+1]===i)
+z+='<g opacity="'+(k>=3&&!chosen?'.2':'1')+'">'+edge(X[i],Y[i],X[j],Y[j],ok?'ok':'hot')
+if(chosen&&k>=3)z+=travel(X[i],Y[i],X[j],Y[j])
+if(k)z+=box(X[i]*.68+X[j]*.32-15,Y[i]*.68+Y[j]*.32-15,30,30,ok?1:2,ok?'ok':'hot')
+z+='</g>'
+}
+return z+join(X.map((x,i)=>box(x-21,Y[i]-20,42,40,letter(i))))+txt(320,335,k>2?route.map(letter).join(' → ')+'    /    Budget = 4':k>1?'Budget = 4':k?'Original = 1    ·    Added = 2':'Original graph')}
+;[['Start with a known hard problem','Hamiltonian cycle asks whether a cycle visits every vertex once before returning. This decision problem is NP-complete.'],['Assign costs','Keep the same vertices. Give original edges cost 1 and every missing edge cost 2. Inspect each pair once.'],['Choose the threshold','Every tour uses four edges. The only way to stay within four units is to use four original edges.'],['Check both directions','An original cycle costs exactly four. Conversely a tour within budget uses only original edges. '+['A B C D A works.','A has only one original neighbor. No cycle exists.','A B D C A works.'][v]],['Transfer the result','For n vertices set budget n. This proves decision TSP is NP-hard. Checking a proposed tour in polynomial time also places it in NP.']].forEach(([a,b],i)=>emit(i,a,b,draw(i),'Step '+(i+1)+' / 5'))
+})
+add(H,'P, NP and synthesis','Separate finding a solution from checking one.','P ⊆ NP. Whether P = NP is open. The labels below show membership without assuming a strict separation.','By problem and input encoding','By algorithm',['identify decision question','look for a polynomial solver','check certificates','prove hardness by reduction','combine properties','choose a strategy'],(emit,v)=>{
+let labels=['Decision','P','NP','NP-hard','NP-complete','Strategy'],rows=[
+['Ask a yes or no question','Decision TSP asks whether some tour costs at most B. Optimization TSP asks for the minimum cost. P and NP classify decision problems.','Tour cost ≤ B?'],
+['Solve in polynomial time','P contains decision problems solvable deterministically in polynomial time in input length. BFS decides reachability in O(V + E) with adjacency lists.','Reachability by BFS'],
+['Verify a witness','NP contains decision problems whose yes answers have polynomial-size certificates checkable in polynomial time. For a tour, check every city once and sum the encoded costs.','Tour + budget check'],
+['Show at least equal difficulty','Every problem in NP must reduce to an NP-hard target. Reducing an already NP-complete problem suffices by composition. Optimization TSP is also hard since its optimum answers budget questions.','Hamiltonian cycle → decision TSP'],
+['Combine both conditions','NP-complete means NP-hard and in NP. A polynomial solver for any NP-complete problem would imply P = NP.','Decision TSP'],
+[['Follow the graph','For an unweighted graph, BFS uses a queue. Its layers give shortest hop counts. A tour must also track visited cities, so a distance alone cannot represent its state.','BFS → minimum hops'],['Choose a strategy','Distinct subproblems suggest divide and conquer. Repeated states suggest dynamic programming. To justify greedy selection, prove a safe local choice.','Merge sort · LCS · Prim'],['Audit the result','Prove the invariant first. Then count operations, account for storage and specify assumptions. A heuristic tour gives an upper bound on the minimum, not a proof of optimality.','Correctness → cost → limits']][v]]
+function logic(i,m){
+const link=(a,b,c,d,on)=>edge(a,b,c,d,on?'hot':'')+(on?travel(a,b,c,d):'')
+let z=link(112,84,112,146,i===1)+link(112,200,112,251,i===2)+link(527,84,527,146,i===3)+link(197,278,238,278,i===4)+link(527,200,404,270,i===4)
+let node=(x,y,l,n)=>box(x-84,y-24,168,48,l,n===i?'hot':n<i?'ok':'')
+return z+node(112,60,'Decision',0)+node(112,173,'P',1)+node(112,278,'NP',2)+node(527,60,'Reduction',3)+node(527,173,'NP-hard',3)+node(320,278,'NP-complete',4)
++txt(200,113,'efficient solver',14,grey)+txt(171,227,'P ⊆ NP',15,green)+txt(437,113,'from a hard task',14,grey)+txt(320,229,'BOTH',14,green)
++rail(60,317,520,42)+txt(320,339,m,17,'#b0f6d9')}
+rows.forEach(([h,d,m],i)=>emit(i,h,d,logic(i,m),'Focus '+(i+1)+' / 6'))
+})
+})();
+
+;
+;const mods=[...new Set(lessons.map(l=>l.m))],D=document.body,put=(id,t)=>$(id).textContent=t,lessMotion=()=>matchMedia('(prefers-reduced-motion:reduce)').matches
+let id=-1,f=0,v=0,trace=[],timer=null,done=new Set(),L,pin=null,practice=false,teacher=false
+let memory={},customArray=[4,6,2,5,1,3],customWords=['ABABACABA','ABA']
+const supports=k=>k>=12&&k<=17||k>=44&&k<=46
+function parseInput(k,str){
+let parts=str.toUpperCase().trim().split(/[ ,]+/)
+if(k>=44){if(parts.length!==2||!/^[ABC]{3,9}$/.test(parts[0])||!/^[ABC]{3}$/.test(parts[1]))return false;customWords=parts}
+else{if(parts.length!==6||parts.some(x=>!/^[1-6]$/.test(x)))return false;customArray=parts.map(Number)}
+return true}
+function customData(k){return (k>=44?customWords:customArray).join(',')}
+function ex(){return v===3?'Custom':'Example '+'ABC'[v]}
+$('custom').onclick=()=>{put('tip',id>=44?'Enter a text (3–9 letters), then a comma and a three-letter pattern. Use A, B or C.':'Use six values from 1 to 6, separated by commas. Try repeated values or reverse order.');$('userInput').value=customData(id);put('warning','');openBox('inputBox')}
+$('inputForm').onsubmit=e=>{e.preventDefault();if(!parseInput(id,$('userInput').value))return put('warning','Check the input length and allowed values.');go(id,3)}
+$('shuffle').onclick=()=>{let a=Array.from({length:id>=44?9:6},()=>id>=44?'ABC'[Math.floor(Math.random()*3)]:1+Math.floor(Math.random()*6));$('userInput').value=id>=44?a.join('')+','+a.slice(2,5).join(''):a.join(',')}
+$('atlas').onclick=()=>{
+openBox('gallery')
+$('cards').innerHTML=mods.map((m,j)=>{
+let items=lessons.filter(l=>l.m===m),k=lessons.indexOf(items[0]),frames=[]
+let demo=[0,6,10,12,15,19,23,27,28,31,36,38,40,46,47][j]
+lessons[demo].run((...r)=>frames.push(r),0)
+return '<button onclick="go('+k+')"><span class=tag>Module '+String(j+1).padStart(2,'0')+'　/　'+items.length+' lessons</span>'+svgFor(frames[Math.floor(frames.length*.6)][3],m,'m'+j+'-')+'<b>'+esc(m)+' →</b></button>'
+}).join('')}
+
+function read(key){try{return localStorage.getItem('studio3'+key)||memory[key]||''}catch{return memory[key]||''}}
+function write(key,value){memory[key]=value;try{localStorage.setItem('studio3'+key,value);return true}catch{return false}}
+try{done=new Set(JSON.parse(read('done')||'[]'))}catch{}
+function pause(){clearTimeout(timer);timer=null;buttons()}
+function closeBox(){document.querySelector('dialog[open]')?.close()}
+function openBox(q){pause();closeBox();$(q).showModal()}
+function sidebar(){
+let q=$('search').value.trim().toLowerCase()
+$('list').innerHTML=mods.map((m,j)=>{
+let rows=lessons.map((l,k)=>l.m===m&&(l.m+' '+l.t+' '+l.q+' '+l.i).toLowerCase().includes(q)?'<button class="'+(k===id?'active':'')+'" onclick="go('+k+')"><span>'+(done.has(k)?'✓':k===id?'▸':'○')+'</span>'+esc(l.t)+'</button>':'').join('')
+return rows?'<details '+(q||m===L.m?'open':'')+'><summary>'+String(j+1).padStart(2,'0')+'　'+esc(m)+'</summary>'+rows+'</details>':''}).join('')||'No matching lessons'
+$('progress').max=lessons.length;$('progress').value=done.size;put('count',mods.length+' modules · '+done.size+' of '+lessons.length+' lessons completed')
+}
+function notes(){return (teacher?'teach':'learn')+id}
+function guide(){
+teacher=$('role').selectedIndex===1
+D.classList.toggle('teacher',teacher)
+put('walk',teacher?'Instructor view':'Walkthrough')
+put('prompt',teacher?'Demonstrate.':'Remember.')
+put('cue',guides[id][+teacher])
+put('noteLabel',teacher?'My teaching notes':'My study notes')
+$('notes').value=read(notes())
+put('saved','Private to this browser')
+$('helpText').innerHTML=teacher?'<h3>Present a lesson</h3><ol><li>Open Modules and choose a lesson. State the goal below its title before starting.</li><li>Use the teaching prompt below the procedure. Pause just before a decision. Ask the class to explain the next change.</li><li>Use Focus for the large animated board. Exit Focus to inspect the highlighted procedure and costs.</li><li>Pin an interesting state, then run a contrasting example. Explain which assumption changed. Use your notes for the next class.</li></ol>':'<h3>Study a lesson</h3><ol><li>Read the goal and locate the active objects. Step forward once and explain the change in your own words.</li><li>Try it yourself lets you select the next highlighted line. A wrong choice leaves the diagram in place so you can reason it out.</li><li>Read Remember before replaying. Try another example and explain which steps repeat.</li><li>Review the cost and write what stayed true. In Insertion sort, open Hands-on lab to enter your own numbers.</li></ol>'
+}
+function go(k,a=0,b=0){
+closeBox();clearTimeout(timer);timer=null
+if(k!==id){pin=null;practice=false;$('extra').hidden=true}
+$('custom').hidden=!supports(k);if(a===3)$('extra').hidden=false
+id=k;L=lessons[k];v=a;trace=[];L.run((...r)=>trace.push(r),a)
+$('example').selectedIndex=v;put('title',L.t);document.title=L.t+' · CS332'
+put('crumb','Module '+String(mods.indexOf(L.m)+1).padStart(2,'0')+'　/　'+L.m)
+put('quest',L.q);put('time',L.time);put('space',L.space);put('insight',L.i)
+$('hands').hidden=id!==12;put('position','Lesson '+(k+1)+' / '+lessons.length)
+$('prev').disabled=!k;$('later').disabled=k===lessons.length-1
+$('slider').max=trace.length-1;$('search').value='';guide()
+draw(Math.min(b,trace.length-1));window.scrollTo(0,0)
+}
+function svgFor(s,h,prefix=''){
+let html='<svg viewBox="0 0 640 370" role="img" aria-label="'+esc(h).replaceAll('"','&quot;')+'">'+defs+s+'</svg>'
+if(prefix)html=html.replaceAll('id="','id="'+prefix).replaceAll('url(#','url(#'+prefix)
+return lessMotion()?html.replace(/<animate[^>]*\/>/gi,''):html
+}
+function animate(old,svg,adj){
+if(lessMotion())return
+const group=root=>{let map=new Map()
+for(let el of root.querySelectorAll('text,rect,circle')){
+ if(el.closest('defs')||el.hasAttribute('transform')||el.querySelector('animateMotion'))continue
+ let key=el.tagName+'-'+(el.tagName==='text'?el.textContent:el.nextElementSibling?.tagName==='text'?el.nextElementSibling.textContent:'')
+ if(!key.endsWith('-')){if(!map.has(key))map.set(key,[]);map.get(key).push(el)}
+}return map}
+let before=adj?group(old):new Map()
+for(let [key,els] of group(svg))els.forEach((el,i)=>{
+let prev=before.get(key)?.[i],dx=0,dy=0
+if(prev&&before.get(key).length===els.length){
+dx=+(prev.getAttribute('x')||prev.getAttribute('cx'))-+(el.getAttribute('x')||el.getAttribute('cx'))
+dy=+(prev.getAttribute('y')||prev.getAttribute('cy'))-+(el.getAttribute('y')||el.getAttribute('cy'))}
+if((dx||dy)&&Math.abs(dy)<160&&Math.abs(dx)<380&&els.length===1){
+let tr=(a,b)=>'translate('+a+'px,'+b+'px)'
+el.animate([{transform:tr(dx,dy)},{transform:tr(dx/2,dy/2-(dx>0?12:0))},{transform:tr(0,0)}],{duration:530,easing:'cubic-bezier(.26,.02,.17,1)'})}
+else if(!prev||/fire|accent|#c1440a/.test(el.outerHTML))el.animate([{opacity:.4},{opacity:1}],{duration:320})
+})
+}
+function buttons(){
+let end=f===trace.length-1
+$('back').disabled=!f;$('next').disabled=$('finish').disabled=end
+put('play',end?'↻ Replay':timer?'Ⅱ Pause':'▶ Play')
+put('state',end?'Complete':timer?'Playing':'Paused')
+put('pin',pin?'Replace pin':'Pin step');$('showPair').hidden=!pin
+$('tryIt').setAttribute('aria-pressed',practice);D.classList.toggle('practice',practice)
+put('tryIt',practice?'Exit practice':'Try it yourself')
+put('feedback',practice&&!end&&!timer?'Choose the next highlighted line below.':'')
+}
+function draw(n){
+let old=$('visual').firstChild,adj=old&&Math.abs(f-n)===1&&$('visual').dataset.lesson===id+'-'+v
+f=n;let [line,h,d,s,m]=trace[n],last=n===trace.length-1
+if(last){clearTimeout(timer);timer=null;done.add(id);write('done',JSON.stringify([...done]))}
+put('heading',h);put('desc',d);put('caption',L.t+' · '+h+' — '+d)
+$('visual').dataset.lesson=id+'-'+v
+$('visual').innerHTML=svgFor(s,h);animate(old,$('visual').firstChild,adj)
+put('stageName',D.classList.contains('focus')?L.t:ex()+'　/　Line '+(line+1))
+put('metric',m);$('slider').value=n;put('step','Step '+(n+1)+' of '+trace.length)
+$('code').innerHTML=L.code.map((c,j)=>'<button tabindex="'+(practice?0:-1)+'" data-line="'+j+'" class="'+(j===line?'on':'')+'"><i>'+(j+1)+'</i>'+esc(c)+'</button>').join('')
+buttons()
+try{history.replaceState(null,'','#/'+(id+1)+'/'+(v+1)+'/'+(n+1)+(v===3?'/'+customData(id):''))}catch{}
+}
+function move(n){pause();draw(Math.max(0,Math.min(trace.length-1,n)))}
+function play(){if(timer)return pause();if(f===trace.length-1)draw(0)
+function tick(){timer=setTimeout(()=>{draw(f+1);if(timer)tick()},Math.max(2300,trace[f][2].length*54)/+$('speed').value)}
+tick();buttons()}
+$('speed').onchange=()=>{if(timer){pause();play()}}
+$('play').onclick=play;$('next').onclick=()=>move(f+1);$('back').onclick=()=>move(f-1);$('reset').onclick=()=>move(0);$('finish').onclick=()=>move(trace.length-1)
+$('prev').onclick=()=>go(id-1);$('later').onclick=()=>go(id+1);$('slider').oninput=e=>move(+e.target.value);$('example').onchange=e=>go(id,e.target.selectedIndex)
+$('search').oninput=sidebar
+$('focusBtn').onclick=()=>{put('focusBtn',D.classList.toggle('focus')?'Exit focus':'Focus');put('stageName',D.classList.contains('focus')?L.t:ex()+'　/　Line '+(trace[f][0]+1));window.scrollTo(0,0)}
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{if(!D.classList.contains('focus'))$('focusBtn').click()}}
+$('menu').onclick=()=>{sidebar();openBox('map');$('list').querySelector('.active')?.scrollIntoView({block:'center'})}
+$('guide').onclick=()=>openBox('help')
+$('role').onchange=()=>{pause();guide();if(D.classList.contains('focus'))$('focusBtn').click()}
+$('notes').oninput=()=>put('saved',write(notes(),$('notes').value)?'Saved in this browser':'Temporary note · storage unavailable')
+$('hands').onclick=()=>{openBox('lab');let frame=document.querySelector('iframe');if(!frame.srcdoc)frame.srcdoc=labHTML}
+$('lab').onclose=()=>{let w=document.querySelector('iframe').contentWindow;w.pause?.();w.buttons?.()}
+$('tryIt').onclick=()=>{pause();practice=!practice;if(practice&&f===trace.length-1)draw(0);else draw(f)}
+$('code').onclick=e=>{let el=e.target.closest('button');if(!practice||!el||f===trace.length-1)return
+pause();if(+el.dataset.line===trace[f+1][0]){draw(f+1);put('feedback',f===trace.length-1?'Correct. Trace complete.':'Correct. Choose the next line.')}
+else put('feedback','Try again. The next action is “'+trace[f+1][1]+'”.')}
+function snapshot(){return {data:trace[f],label:ex()+' · Step '+(f+1)}}
+$('pin').onclick=()=>{pause();pin=snapshot();buttons();put('feedback','Pinned '+pin.label+'. Change the step or example, then compare.')}
+$('showPair').onclick=()=>{openBox('compare');$('pair').innerHTML=[pin,snapshot()].map(({data:[,h,d,s,m],label},j)=>'<section><span class=tag>'+label+'</span><h2>'+esc(h)+'</h2>'+svgFor(s,h,'p'+j)+'<strong>'+esc(m)+'</strong><p>'+esc(d)+'</p></section>').join('')}
+document.onkeydown=e=>{if(document.querySelector('dialog[open]'))return
+if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();$('menu').click();$('search').focus();return}
+if(['INPUT','SELECT','TEXTAREA'].includes(e.target.tagName))return
+if(e.key===' '&&e.target.tagName==='BUTTON'&&e.target.id!=='play')return
+if([' ','ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();if(e.key===' ')play();else move(f+(e.key==='ArrowRight'?1:-1))}}
+function route(){let [k,a,b]=location.hash.slice(2).split('/').map(x=>Math.max(0,parseInt(x)-1||0));go(lessons[k]?k:0,a<3?a:a===3&&supports(k)&&parseInput(k,location.hash.split('/')[4]||'')?3:0,b||0)}
+window.onhashchange=route;route()
+
+</script></html>
